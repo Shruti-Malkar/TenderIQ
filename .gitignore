@@ -16,3 +16,9 @@ data/output/
 
 # Tender input PDFs
 data/input/*.pdf
+
+# Local/temporary files
+get-pip.py
+
+# Old duplicate ingestion folder
+src/ingestion copy/
