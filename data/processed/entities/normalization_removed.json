@@ -1,0 +1,438 @@
+[
+  {
+    "entity": {
+      "tender_id": "tender_001",
+      "bid_number": "GEM/2026/B/7442665",
+      "section_id": "tender_001_section_001",
+      "section_title": "Bid Document",
+      "page_no": 1,
+      "text": "Amrit Mahotsav",
+      "label": "person",
+      "score": 0.775,
+      "source": "gliner"
+    },
+    "reason": "invalid_or_generic_entity"
+  },
+  {
+    "entity": {
+      "tender_id": "tender_001",
+      "bid_number": "GEM/2026/B/7442665",
+      "section_id": "tender_001_section_001",
+      "section_title": "Bid Document",
+      "page_no": 3,
+      "text": "valid supporting document",
+      "label": "required document",
+      "score": 0.556,
+      "source": "gliner"
+    },
+    "reason": "invalid_or_generic_entity"
+  },
+  {
+    "entity": {
+      "tender_id": "tender_001",
+      "bid_number": "GEM/2026/B/7442665",
+      "section_id": "tender_001_section_001",
+      "section_title": "Bid Document",
+      "page_no": 4,
+      "text": "Preference to Make In India products",
+      "label": "product",
+      "score": 0.597,
+      "source": "gliner"
+    },
+    "reason": "invalid_or_generic_entity"
+  },
+  {
+    "entity": {
+      "tender_id": "tender_001",
+      "bid_number": "GEM/2026/B/7442665",
+      "section_id": "tender_001_section_001",
+      "section_title": "Bid Document",
+      "page_no": 4,
+      "text": "statutory auditor or cost auditor",
+      "label": "person",
+      "score": 0.536,
+      "source": "gliner"
+    },
+    "reason": "invalid_or_generic_entity"
+  },
+  {
+    "entity": {
+      "tender_id": "tender_001",
+      "bid_number": "GEM/2026/B/7442665",
+      "section_id": "tender_001_section_002",
+      "section_title": "Technical Specifications",
+      "page_no": 5,
+      "text": "Inspecting officer",
+      "label": "person",
+      "score": 0.951,
+      "source": "gliner"
+    },
+    "reason": "invalid_or_generic_entity"
+  },
+  {
+    "entity": {
+      "tender_id": "tender_001",
+      "bid_number": "GEM/2026/B/7442665",
+      "section_id": "tender_001_section_002",
+      "section_title": "Technical Specifications",
+      "page_no": 6,
+      "text": "Bidders",
+      "label": "person",
+      "score": 0.64,
+      "source": "gliner"
+    },
+    "reason": "invalid_or_generic_entity"
+  },
+  {
+    "entity": {
+      "tender_id": "tender_001",
+      "bid_number": "GEM/2026/B/7442665",
+      "section_id": "tender_001_section_002",
+      "section_title": "Technical Specifications",
+      "page_no": 6,
+      "text": "Part of Service delivery",
+      "label": "product",
+      "score": 0.578,
+      "source": "gliner"
+    },
+    "reason": "invalid_or_generic_entity"
+  },
+  {
+    "entity": {
+      "tender_id": "tender_001",
+      "bid_number": "GEM/2026/B/7442665",
+      "section_id": "tender_001_section_002",
+      "section_title": "Technical Specifications",
+      "page_no": 6,
+      "text": "Buyer organization",
+      "label": "organization",
+      "score": 0.565,
+      "source": "gliner"
+    },
+    "reason": "invalid_or_generic_entity"
+  },
+  {
+    "entity": {
+      "tender_id": "tender_001",
+      "bid_number": "GEM/2026/B/7442665",
+      "section_id": "tender_001_section_002",
+      "section_title": "Technical Specifications",
+      "page_no": 7,
+      "text": "Buyer Organization",
+      "label": "organization",
+      "score": 0.536,
+      "source": "gliner"
+    },
+    "reason": "invalid_or_generic_entity"
+  },
+  {
+    "entity": {
+      "tender_id": "tender_001",
+      "bid_number": "GEM/2026/B/7442665",
+      "section_id": "tender_001_section_002",
+      "section_title": "Technical Specifications",
+      "page_no": 7,
+      "text": "primary product",
+      "label": "product",
+      "score": 0.501,
+      "source": "gliner"
+    },
+    "reason": "invalid_or_generic_entity"
+  },
+  {
+    "entity": {
+      "tender_id": "tender_001",
+      "bid_number": "GEM/2026/B/7442665",
+      "section_id": "tender_001_section_002",
+      "section_title": "Technical Specifications",
+      "page_no": 8,
+      "text": "Successful Bidder",
+      "label": "person",
+      "score": 0.685,
+      "source": "gliner"
+    },
+    "reason": "invalid_or_generic_entity"
+  },
+  {
+    "entity": {
+      "tender_id": "tender_001",
+      "bid_number": "GEM/2026/B/7442665",
+      "section_id": "tender_001_section_002",
+      "section_title": "Technical Specifications",
+      "page_no": 9,
+      "text": "Bidder / OEM",
+      "label": "person",
+      "score": 0.555,
+      "source": "gliner"
+    },
+    "reason": "invalid_or_generic_entity"
+  },
+  {
+    "entity": {
+      "tender_id": "tender_001",
+      "bid_number": "GEM/2026/B/7442665",
+      "section_id": "tender_001_section_002",
+      "section_title": "Technical Specifications",
+      "page_no": 9,
+      "text": "Buyer / Consignee",
+      "label": "person",
+      "score": 0.777,
+      "source": "gliner"
+    },
+    "reason": "invalid_or_generic_entity"
+  },
+  {
+    "entity": {
+      "tender_id": "tender_001",
+      "bid_number": "GEM/2026/B/7442665",
+      "section_id": "tender_001_section_002",
+      "section_title": "Technical Specifications",
+      "page_no": 9,
+      "text": "Nominated External Inspection Agency",
+      "label": "organization",
+      "score": 0.79,
+      "source": "gliner"
+    },
+    "reason": "invalid_or_generic_entity"
+  },
+  {
+    "entity": {
+      "tender_id": "tender_001",
+      "bid_number": "GEM/2026/B/7442665",
+      "section_id": "tender_001_section_002",
+      "section_title": "Technical Specifications",
+      "page_no": 9,
+      "text": "Consignee",
+      "label": "person",
+      "score": 0.574,
+      "source": "gliner"
+    },
+    "reason": "invalid_or_generic_entity"
+  },
+  {
+    "entity": {
+      "tender_id": "tender_001",
+      "bid_number": "GEM/2026/B/7442665",
+      "section_id": "tender_001_section_002",
+      "section_title": "Technical Specifications",
+      "page_no": 9,
+      "text": "Buyer/ Consignee",
+      "label": "person",
+      "score": 0.684,
+      "source": "gliner"
+    },
+    "reason": "invalid_or_generic_entity"
+  },
+  {
+    "entity": {
+      "tender_id": "tender_001",
+      "bid_number": "GEM/2026/B/7442665",
+      "section_id": "tender_001_section_002",
+      "section_title": "Technical Specifications",
+      "page_no": 10,
+      "text": "Buyer Organization",
+      "label": "organization",
+      "score": 0.545,
+      "source": "gliner"
+    },
+    "reason": "invalid_or_generic_entity"
+  },
+  {
+    "entity": {
+      "tender_id": "tender_001",
+      "bid_number": "GEM/2026/B/7442665",
+      "section_id": "tender_001_section_002",
+      "section_title": "Technical Specifications",
+      "page_no": 10,
+      "text": "primary product",
+      "label": "product",
+      "score": 0.535,
+      "source": "gliner"
+    },
+    "reason": "invalid_or_generic_entity"
+  },
+  {
+    "entity": {
+      "tender_id": "tender_001",
+      "bid_number": "GEM/2026/B/7442665",
+      "section_id": "tender_001_section_002",
+      "section_title": "Technical Specifications",
+      "page_no": 10,
+      "text": "The bidder",
+      "label": "person",
+      "score": 0.557,
+      "source": "gliner"
+    },
+    "reason": "invalid_or_generic_entity"
+  },
+  {
+    "entity": {
+      "tender_id": "tender_002",
+      "bid_number": "GEM/2026/B/7473513",
+      "section_id": "tender_002_section_001",
+      "section_title": "General",
+      "page_no": 17,
+      "text": "Inspecting officer",
+      "label": "person",
+      "score": 0.872,
+      "source": "gliner"
+    },
+    "reason": "invalid_or_generic_entity"
+  },
+  {
+    "entity": {
+      "tender_id": "tender_002",
+      "bid_number": "GEM/2026/B/7473513",
+      "section_id": "tender_002_section_002",
+      "section_title": "Technical Specifications",
+      "page_no": 18,
+      "text": "Inspecting officer",
+      "label": "person",
+      "score": 0.961,
+      "source": "gliner"
+    },
+    "reason": "invalid_or_generic_entity"
+  },
+  {
+    "entity": {
+      "tender_id": "tender_002",
+      "bid_number": "GEM/2026/B/7473513",
+      "section_id": "tender_002_section_002",
+      "section_title": "Technical Specifications",
+      "page_no": 19,
+      "text": "Purchaser",
+      "label": "person",
+      "score": 0.759,
+      "source": "gliner"
+    },
+    "reason": "invalid_or_generic_entity"
+  },
+  {
+    "entity": {
+      "tender_id": "tender_002",
+      "bid_number": "GEM/2026/B/7473513",
+      "section_id": "tender_002_section_002",
+      "section_title": "Technical Specifications",
+      "page_no": 20,
+      "text": "TECHNICALLY QUALIFIED BIDDERS",
+      "label": "person",
+      "score": 0.667,
+      "source": "gliner"
+    },
+    "reason": "invalid_or_generic_entity"
+  },
+  {
+    "entity": {
+      "tender_id": "tender_003",
+      "bid_number": "GEM/2026/B/7525405",
+      "section_id": "tender_003_section_002",
+      "section_title": "Technical Specifications",
+      "page_no": 31,
+      "text": "Amrit Mahotsav",
+      "label": "person",
+      "score": 0.866,
+      "source": "gliner"
+    },
+    "reason": "invalid_or_generic_entity"
+  },
+  {
+    "entity": {
+      "tender_id": "tender_004",
+      "bid_number": "GEM/2026/B/7611355",
+      "section_id": "tender_004_section_001",
+      "section_title": "General",
+      "page_no": 34,
+      "text": "H-1",
+      "label": "person",
+      "score": 0.514,
+      "source": "gliner"
+    },
+    "reason": "invalid_or_generic_entity"
+  },
+  {
+    "entity": {
+      "tender_id": "tender_004",
+      "bid_number": "GEM/2026/B/7611355",
+      "section_id": "tender_004_section_001",
+      "section_title": "General",
+      "page_no": 34,
+      "text": "Primary product",
+      "label": "product",
+      "score": 0.684,
+      "source": "gliner"
+    },
+    "reason": "invalid_or_generic_entity"
+  },
+  {
+    "entity": {
+      "tender_id": "tender_004",
+      "bid_number": "GEM/2026/B/7611355",
+      "section_id": "tender_004_section_001",
+      "section_title": "General",
+      "page_no": 34,
+      "text": "Highest quoting bidder",
+      "label": "person",
+      "score": 0.674,
+      "source": "gliner"
+    },
+    "reason": "invalid_or_generic_entity"
+  },
+  {
+    "entity": {
+      "tender_id": "tender_004",
+      "bid_number": "GEM/2026/B/7611355",
+      "section_id": "tender_004_section_002",
+      "section_title": "Technical Specifications",
+      "page_no": 36,
+      "text": "The Seller",
+      "label": "person",
+      "score": 0.679,
+      "source": "gliner"
+    },
+    "reason": "invalid_or_generic_entity"
+  },
+  {
+    "entity": {
+      "tender_id": "tender_004",
+      "bid_number": "GEM/2026/B/7611355",
+      "section_id": "tender_004_section_002",
+      "section_title": "Technical Specifications",
+      "page_no": 39,
+      "text": "Seller(s)",
+      "label": "person",
+      "score": 0.504,
+      "source": "gliner"
+    },
+    "reason": "invalid_or_generic_entity"
+  },
+  {
+    "entity": {
+      "tender_id": "tender_004",
+      "bid_number": "GEM/2026/B/7611355",
+      "section_id": "tender_004_section_003",
+      "section_title": "Bid Document",
+      "page_no": 96,
+      "text": "Amrit Mahotsav",
+      "label": "person",
+      "score": 0.775,
+      "source": "gliner"
+    },
+    "reason": "invalid_or_generic_entity"
+  },
+  {
+    "entity": {
+      "tender_id": "tender_001",
+      "bid_number": "GEM/2026/B/7442665",
+      "section_id": "tender_001_section_001",
+      "section_title": "Bid Document",
+      "page_no": 3,
+      "text": "IRDE",
+      "label": "government department",
+      "score": 0.693,
+      "source": "gliner",
+      "normalized": true,
+      "original_label": "government ministry"
+    },
+    "reason": "duplicate"
+  }
+]

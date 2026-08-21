@@ -1,0 +1,622 @@
+[
+  {
+    "vector_index": 0,
+    "chunk_id": "tender_001_section_001_chunk_0000",
+    "tender_id": "tender_001",
+    "bid_number": "GEM/2026/B/7442665",
+    "section_id": "tender_001_section_001",
+    "section_title": "Bid Document",
+    "page_start": 1,
+    "page_end": 4
+  },
+  {
+    "vector_index": 1,
+    "chunk_id": "tender_001_section_001_chunk_0001",
+    "tender_id": "tender_001",
+    "bid_number": "GEM/2026/B/7442665",
+    "section_id": "tender_001_section_001",
+    "section_title": "Bid Document",
+    "page_start": 3,
+    "page_end": 4
+  },
+  {
+    "vector_index": 2,
+    "chunk_id": "tender_001_section_001_chunk_0002",
+    "tender_id": "tender_001",
+    "bid_number": "GEM/2026/B/7442665",
+    "section_id": "tender_001_section_001",
+    "section_title": "Bid Document",
+    "page_start": 4,
+    "page_end": 5
+  },
+  {
+    "vector_index": 3,
+    "chunk_id": "tender_001_section_002_chunk_0000",
+    "tender_id": "tender_001",
+    "bid_number": "GEM/2026/B/7442665",
+    "section_id": "tender_001_section_002",
+    "section_title": "Technical Specifications",
+    "page_start": 5,
+    "page_end": 5
+  },
+  {
+    "vector_index": 4,
+    "chunk_id": "tender_001_section_002_chunk_0001",
+    "tender_id": "tender_001",
+    "bid_number": "GEM/2026/B/7442665",
+    "section_id": "tender_001_section_002",
+    "section_title": "Technical Specifications",
+    "page_start": 5,
+    "page_end": 5
+  },
+  {
+    "vector_index": 5,
+    "chunk_id": "tender_001_section_002_chunk_0002",
+    "tender_id": "tender_001",
+    "bid_number": "GEM/2026/B/7442665",
+    "section_id": "tender_001_section_002",
+    "section_title": "Technical Specifications",
+    "page_start": 5,
+    "page_end": 6
+  },
+  {
+    "vector_index": 6,
+    "chunk_id": "tender_001_section_002_chunk_0003",
+    "tender_id": "tender_001",
+    "bid_number": "GEM/2026/B/7442665",
+    "section_id": "tender_001_section_002",
+    "section_title": "Technical Specifications",
+    "page_start": 6,
+    "page_end": 7
+  },
+  {
+    "vector_index": 7,
+    "chunk_id": "tender_001_section_002_chunk_0004",
+    "tender_id": "tender_001",
+    "bid_number": "GEM/2026/B/7442665",
+    "section_id": "tender_001_section_002",
+    "section_title": "Technical Specifications",
+    "page_start": 6,
+    "page_end": 7
+  },
+  {
+    "vector_index": 8,
+    "chunk_id": "tender_001_section_002_chunk_0005",
+    "tender_id": "tender_001",
+    "bid_number": "GEM/2026/B/7442665",
+    "section_id": "tender_001_section_002",
+    "section_title": "Technical Specifications",
+    "page_start": 7,
+    "page_end": 7
+  },
+  {
+    "vector_index": 9,
+    "chunk_id": "tender_001_section_002_chunk_0006",
+    "tender_id": "tender_001",
+    "bid_number": "GEM/2026/B/7442665",
+    "section_id": "tender_001_section_002",
+    "section_title": "Technical Specifications",
+    "page_start": 7,
+    "page_end": 8
+  },
+  {
+    "vector_index": 10,
+    "chunk_id": "tender_001_section_002_chunk_0007",
+    "tender_id": "tender_001",
+    "bid_number": "GEM/2026/B/7442665",
+    "section_id": "tender_001_section_002",
+    "section_title": "Technical Specifications",
+    "page_start": 8,
+    "page_end": 8
+  },
+  {
+    "vector_index": 11,
+    "chunk_id": "tender_001_section_002_chunk_0008",
+    "tender_id": "tender_001",
+    "bid_number": "GEM/2026/B/7442665",
+    "section_id": "tender_001_section_002",
+    "section_title": "Technical Specifications",
+    "page_start": 8,
+    "page_end": 9
+  },
+  {
+    "vector_index": 12,
+    "chunk_id": "tender_001_section_002_chunk_0009",
+    "tender_id": "tender_001",
+    "bid_number": "GEM/2026/B/7442665",
+    "section_id": "tender_001_section_002",
+    "section_title": "Technical Specifications",
+    "page_start": 9,
+    "page_end": 9
+  },
+  {
+    "vector_index": 13,
+    "chunk_id": "tender_001_section_002_chunk_0010",
+    "tender_id": "tender_001",
+    "bid_number": "GEM/2026/B/7442665",
+    "section_id": "tender_001_section_002",
+    "section_title": "Technical Specifications",
+    "page_start": 9,
+    "page_end": 9
+  },
+  {
+    "vector_index": 14,
+    "chunk_id": "tender_001_section_002_chunk_0011",
+    "tender_id": "tender_001",
+    "bid_number": "GEM/2026/B/7442665",
+    "section_id": "tender_001_section_002",
+    "section_title": "Technical Specifications",
+    "page_start": 9,
+    "page_end": 10
+  },
+  {
+    "vector_index": 15,
+    "chunk_id": "tender_001_section_002_chunk_0012",
+    "tender_id": "tender_001",
+    "bid_number": "GEM/2026/B/7442665",
+    "section_id": "tender_001_section_002",
+    "section_title": "Technical Specifications",
+    "page_start": 10,
+    "page_end": 10
+  },
+  {
+    "vector_index": 16,
+    "chunk_id": "tender_001_section_002_chunk_0013",
+    "tender_id": "tender_001",
+    "bid_number": "GEM/2026/B/7442665",
+    "section_id": "tender_001_section_002",
+    "section_title": "Technical Specifications",
+    "page_start": 10,
+    "page_end": 11
+  },
+  {
+    "vector_index": 17,
+    "chunk_id": "tender_001_section_003_chunk_0000",
+    "tender_id": "tender_001",
+    "bid_number": "GEM/2026/B/7442665",
+    "section_id": "tender_001_section_003",
+    "section_title": "Office Memorandum",
+    "page_start": 110,
+    "page_end": 111
+  },
+  {
+    "vector_index": 18,
+    "chunk_id": "tender_001_section_005_chunk_0000",
+    "tender_id": "tender_001",
+    "bid_number": "GEM/2026/B/7442665",
+    "section_id": "tender_001_section_005",
+    "section_title": "Technical Document",
+    "page_start": 122,
+    "page_end": 122
+  },
+  {
+    "vector_index": 19,
+    "chunk_id": "tender_001_section_006_chunk_0000",
+    "tender_id": "tender_001",
+    "bid_number": "GEM/2026/B/7442665",
+    "section_id": "tender_001_section_006",
+    "section_title": "Work Breakdown",
+    "page_start": 131,
+    "page_end": 131
+  },
+  {
+    "vector_index": 20,
+    "chunk_id": "tender_001_section_008_chunk_0000",
+    "tender_id": "tender_001",
+    "bid_number": "GEM/2026/B/7442665",
+    "section_id": "tender_001_section_008",
+    "section_title": "Environmental Test Sequence",
+    "page_start": 136,
+    "page_end": 136
+  },
+  {
+    "vector_index": 21,
+    "chunk_id": "tender_001_section_009_chunk_0000",
+    "tender_id": "tender_001",
+    "bid_number": "GEM/2026/B/7442665",
+    "section_id": "tender_001_section_009",
+    "section_title": "EMI/EMC Tests",
+    "page_start": 136,
+    "page_end": 137
+  },
+  {
+    "vector_index": 22,
+    "chunk_id": "tender_001_section_010_chunk_0000",
+    "tender_id": "tender_001",
+    "bid_number": "GEM/2026/B/7442665",
+    "section_id": "tender_001_section_010",
+    "section_title": "Vendor Qualification Criteria",
+    "page_start": 138,
+    "page_end": 140
+  },
+  {
+    "vector_index": 23,
+    "chunk_id": "tender_002_section_001_chunk_0000",
+    "tender_id": "tender_002",
+    "bid_number": "GEM/2026/B/7473513",
+    "section_id": "tender_002_section_001",
+    "section_title": "General",
+    "page_start": 14,
+    "page_end": 17
+  },
+  {
+    "vector_index": 24,
+    "chunk_id": "tender_002_section_001_chunk_0001",
+    "tender_id": "tender_002",
+    "bid_number": "GEM/2026/B/7473513",
+    "section_id": "tender_002_section_001",
+    "section_title": "General",
+    "page_start": 17,
+    "page_end": 17
+  },
+  {
+    "vector_index": 25,
+    "chunk_id": "tender_002_section_001_chunk_0002",
+    "tender_id": "tender_002",
+    "bid_number": "GEM/2026/B/7473513",
+    "section_id": "tender_002_section_001",
+    "section_title": "General",
+    "page_start": 17,
+    "page_end": 17
+  },
+  {
+    "vector_index": 26,
+    "chunk_id": "tender_002_section_001_chunk_0003",
+    "tender_id": "tender_002",
+    "bid_number": "GEM/2026/B/7473513",
+    "section_id": "tender_002_section_001",
+    "section_title": "General",
+    "page_start": 17,
+    "page_end": 17
+  },
+  {
+    "vector_index": 27,
+    "chunk_id": "tender_002_section_001_chunk_0004",
+    "tender_id": "tender_002",
+    "bid_number": "GEM/2026/B/7473513",
+    "section_id": "tender_002_section_001",
+    "section_title": "General",
+    "page_start": 17,
+    "page_end": 17
+  },
+  {
+    "vector_index": 28,
+    "chunk_id": "tender_002_section_001_chunk_0005",
+    "tender_id": "tender_002",
+    "bid_number": "GEM/2026/B/7473513",
+    "section_id": "tender_002_section_001",
+    "section_title": "General",
+    "page_start": 17,
+    "page_end": 18
+  },
+  {
+    "vector_index": 29,
+    "chunk_id": "tender_002_section_002_chunk_0000",
+    "tender_id": "tender_002",
+    "bid_number": "GEM/2026/B/7473513",
+    "section_id": "tender_002_section_002",
+    "section_title": "Technical Specifications",
+    "page_start": 18,
+    "page_end": 19
+  },
+  {
+    "vector_index": 30,
+    "chunk_id": "tender_002_section_002_chunk_0001",
+    "tender_id": "tender_002",
+    "bid_number": "GEM/2026/B/7473513",
+    "section_id": "tender_002_section_002",
+    "section_title": "Technical Specifications",
+    "page_start": 18,
+    "page_end": 19
+  },
+  {
+    "vector_index": 31,
+    "chunk_id": "tender_002_section_002_chunk_0002",
+    "tender_id": "tender_002",
+    "bid_number": "GEM/2026/B/7473513",
+    "section_id": "tender_002_section_002",
+    "section_title": "Technical Specifications",
+    "page_start": 19,
+    "page_end": 20
+  },
+  {
+    "vector_index": 32,
+    "chunk_id": "tender_002_section_002_chunk_0003",
+    "tender_id": "tender_002",
+    "bid_number": "GEM/2026/B/7473513",
+    "section_id": "tender_002_section_002",
+    "section_title": "Technical Specifications",
+    "page_start": 20,
+    "page_end": 20
+  },
+  {
+    "vector_index": 33,
+    "chunk_id": "tender_002_section_002_chunk_0004",
+    "tender_id": "tender_002",
+    "bid_number": "GEM/2026/B/7473513",
+    "section_id": "tender_002_section_002",
+    "section_title": "Technical Specifications",
+    "page_start": 20,
+    "page_end": 20
+  },
+  {
+    "vector_index": 34,
+    "chunk_id": "tender_002_section_002_chunk_0005",
+    "tender_id": "tender_002",
+    "bid_number": "GEM/2026/B/7473513",
+    "section_id": "tender_002_section_002",
+    "section_title": "Technical Specifications",
+    "page_start": 20,
+    "page_end": 21
+  },
+  {
+    "vector_index": 35,
+    "chunk_id": "tender_002_section_002_chunk_0006",
+    "tender_id": "tender_002",
+    "bid_number": "GEM/2026/B/7473513",
+    "section_id": "tender_002_section_002",
+    "section_title": "Technical Specifications",
+    "page_start": 21,
+    "page_end": 21
+  },
+  {
+    "vector_index": 36,
+    "chunk_id": "tender_002_section_002_chunk_0007",
+    "tender_id": "tender_002",
+    "bid_number": "GEM/2026/B/7473513",
+    "section_id": "tender_002_section_002",
+    "section_title": "Technical Specifications",
+    "page_start": 21,
+    "page_end": 22
+  },
+  {
+    "vector_index": 37,
+    "chunk_id": "tender_002_section_002_chunk_0008",
+    "tender_id": "tender_002",
+    "bid_number": "GEM/2026/B/7473513",
+    "section_id": "tender_002_section_002",
+    "section_title": "Technical Specifications",
+    "page_start": 22,
+    "page_end": 22
+  },
+  {
+    "vector_index": 38,
+    "chunk_id": "tender_002_section_002_chunk_0009",
+    "tender_id": "tender_002",
+    "bid_number": "GEM/2026/B/7473513",
+    "section_id": "tender_002_section_002",
+    "section_title": "Technical Specifications",
+    "page_start": 22,
+    "page_end": 22
+  },
+  {
+    "vector_index": 39,
+    "chunk_id": "tender_002_section_003_chunk_0000",
+    "tender_id": "tender_002",
+    "bid_number": "GEM/2026/B/7473513",
+    "section_id": "tender_002_section_003",
+    "section_title": "Bid Document",
+    "page_start": 23,
+    "page_end": 23
+  },
+  {
+    "vector_index": 40,
+    "chunk_id": "tender_003_section_001_chunk_0000",
+    "tender_id": "tender_003",
+    "bid_number": "GEM/2026/B/7525405",
+    "section_id": "tender_003_section_001",
+    "section_title": "General",
+    "page_start": 23,
+    "page_end": 25
+  },
+  {
+    "vector_index": 41,
+    "chunk_id": "tender_003_section_001_chunk_0001",
+    "tender_id": "tender_003",
+    "bid_number": "GEM/2026/B/7525405",
+    "section_id": "tender_003_section_001",
+    "section_title": "General",
+    "page_start": 25,
+    "page_end": 26
+  },
+  {
+    "vector_index": 42,
+    "chunk_id": "tender_003_section_002_chunk_0000",
+    "tender_id": "tender_003",
+    "bid_number": "GEM/2026/B/7525405",
+    "section_id": "tender_003_section_002",
+    "section_title": "Technical Specifications",
+    "page_start": 27,
+    "page_end": 28
+  },
+  {
+    "vector_index": 43,
+    "chunk_id": "tender_003_section_002_chunk_0001",
+    "tender_id": "tender_003",
+    "bid_number": "GEM/2026/B/7525405",
+    "section_id": "tender_003_section_002",
+    "section_title": "Technical Specifications",
+    "page_start": 28,
+    "page_end": 28
+  },
+  {
+    "vector_index": 44,
+    "chunk_id": "tender_003_section_002_chunk_0002",
+    "tender_id": "tender_003",
+    "bid_number": "GEM/2026/B/7525405",
+    "section_id": "tender_003_section_002",
+    "section_title": "Technical Specifications",
+    "page_start": 28,
+    "page_end": 29
+  },
+  {
+    "vector_index": 45,
+    "chunk_id": "tender_003_section_002_chunk_0003",
+    "tender_id": "tender_003",
+    "bid_number": "GEM/2026/B/7525405",
+    "section_id": "tender_003_section_002",
+    "section_title": "Technical Specifications",
+    "page_start": 29,
+    "page_end": 29
+  },
+  {
+    "vector_index": 46,
+    "chunk_id": "tender_003_section_002_chunk_0004",
+    "tender_id": "tender_003",
+    "bid_number": "GEM/2026/B/7525405",
+    "section_id": "tender_003_section_002",
+    "section_title": "Technical Specifications",
+    "page_start": 29,
+    "page_end": 31
+  },
+  {
+    "vector_index": 47,
+    "chunk_id": "tender_004_section_001_chunk_0000",
+    "tender_id": "tender_004",
+    "bid_number": "GEM/2026/B/7611355",
+    "section_id": "tender_004_section_001",
+    "section_title": "General",
+    "page_start": 31,
+    "page_end": 34
+  },
+  {
+    "vector_index": 48,
+    "chunk_id": "tender_004_section_001_chunk_0001",
+    "tender_id": "tender_004",
+    "bid_number": "GEM/2026/B/7611355",
+    "section_id": "tender_004_section_001",
+    "section_title": "General",
+    "page_start": 34,
+    "page_end": 34
+  },
+  {
+    "vector_index": 49,
+    "chunk_id": "tender_004_section_001_chunk_0002",
+    "tender_id": "tender_004",
+    "bid_number": "GEM/2026/B/7611355",
+    "section_id": "tender_004_section_001",
+    "section_title": "General",
+    "page_start": 34,
+    "page_end": 34
+  },
+  {
+    "vector_index": 50,
+    "chunk_id": "tender_004_section_001_chunk_0003",
+    "tender_id": "tender_004",
+    "bid_number": "GEM/2026/B/7611355",
+    "section_id": "tender_004_section_001",
+    "section_title": "General",
+    "page_start": 34,
+    "page_end": 34
+  },
+  {
+    "vector_index": 51,
+    "chunk_id": "tender_004_section_001_chunk_0004",
+    "tender_id": "tender_004",
+    "bid_number": "GEM/2026/B/7611355",
+    "section_id": "tender_004_section_001",
+    "section_title": "General",
+    "page_start": 34,
+    "page_end": 34
+  },
+  {
+    "vector_index": 52,
+    "chunk_id": "tender_004_section_001_chunk_0005",
+    "tender_id": "tender_004",
+    "bid_number": "GEM/2026/B/7611355",
+    "section_id": "tender_004_section_001",
+    "section_title": "General",
+    "page_start": 34,
+    "page_end": 35
+  },
+  {
+    "vector_index": 53,
+    "chunk_id": "tender_004_section_002_chunk_0000",
+    "tender_id": "tender_004",
+    "bid_number": "GEM/2026/B/7611355",
+    "section_id": "tender_004_section_002",
+    "section_title": "Technical Specifications",
+    "page_start": 35,
+    "page_end": 36
+  },
+  {
+    "vector_index": 54,
+    "chunk_id": "tender_004_section_002_chunk_0001",
+    "tender_id": "tender_004",
+    "bid_number": "GEM/2026/B/7611355",
+    "section_id": "tender_004_section_002",
+    "section_title": "Technical Specifications",
+    "page_start": 36,
+    "page_end": 36
+  },
+  {
+    "vector_index": 55,
+    "chunk_id": "tender_004_section_002_chunk_0002",
+    "tender_id": "tender_004",
+    "bid_number": "GEM/2026/B/7611355",
+    "section_id": "tender_004_section_002",
+    "section_title": "Technical Specifications",
+    "page_start": 36,
+    "page_end": 37
+  },
+  {
+    "vector_index": 56,
+    "chunk_id": "tender_004_section_002_chunk_0003",
+    "tender_id": "tender_004",
+    "bid_number": "GEM/2026/B/7611355",
+    "section_id": "tender_004_section_002",
+    "section_title": "Technical Specifications",
+    "page_start": 37,
+    "page_end": 37
+  },
+  {
+    "vector_index": 57,
+    "chunk_id": "tender_004_section_002_chunk_0004",
+    "tender_id": "tender_004",
+    "bid_number": "GEM/2026/B/7611355",
+    "section_id": "tender_004_section_002",
+    "section_title": "Technical Specifications",
+    "page_start": 37,
+    "page_end": 37
+  },
+  {
+    "vector_index": 58,
+    "chunk_id": "tender_004_section_002_chunk_0005",
+    "tender_id": "tender_004",
+    "bid_number": "GEM/2026/B/7611355",
+    "section_id": "tender_004_section_002",
+    "section_title": "Technical Specifications",
+    "page_start": 37,
+    "page_end": 38
+  },
+  {
+    "vector_index": 59,
+    "chunk_id": "tender_004_section_002_chunk_0006",
+    "tender_id": "tender_004",
+    "bid_number": "GEM/2026/B/7611355",
+    "section_id": "tender_004_section_002",
+    "section_title": "Technical Specifications",
+    "page_start": 37,
+    "page_end": 39
+  },
+  {
+    "vector_index": 60,
+    "chunk_id": "tender_004_section_002_chunk_0007",
+    "tender_id": "tender_004",
+    "bid_number": "GEM/2026/B/7611355",
+    "section_id": "tender_004_section_002",
+    "section_title": "Technical Specifications",
+    "page_start": 39,
+    "page_end": 39
+  },
+  {
+    "vector_index": 61,
+    "chunk_id": "tender_004_section_003_chunk_0000",
+    "tender_id": "tender_004",
+    "bid_number": "GEM/2026/B/7611355",
+    "section_id": "tender_004_section_003",
+    "section_title": "Bid Document",
+    "page_start": 96,
+    "page_end": 96
+  }
+]
