@@ -1,25 +1,44 @@
 import json
-import os
-import re
+from pathlib import Path
 
 
 # ============================================================
-# CONFIGURATION
+# PATHS
 # ============================================================
 
-INPUT_FILE = "data/processed/metadata/tender_metadata.json"
+BASE_DIR = Path(__file__).resolve().parents[2]
 
-OUTPUT_DIR = "data/processed/chunks"
-
-OUTPUT_FILE = os.path.join(
-    OUTPUT_DIR,
-    "chunks.json"
+INPUT_FILE = (
+    BASE_DIR
+    / "data"
+    / "processed"
+    / "sections"
+    / "sections.json"
 )
 
-# Maximum words allowed in one chunk
-CHUNK_SIZE = 300
+METADATA_FILE = (
+    BASE_DIR
+    / "data"
+    / "processed"
+    / "metadata"
+    / "tender_metadata.json"
+)
 
-# Number of words to overlap between chunks
+OUTPUT_DIR = (
+    BASE_DIR
+    / "data"
+    / "processed"
+    / "chunks"
+)
+
+OUTPUT_FILE = OUTPUT_DIR / "chunks.json"
+
+
+# ============================================================
+# CHUNK CONFIGURATION
+# ============================================================
+
+CHUNK_SIZE = 300
 CHUNK_OVERLAP = 50
 
 
@@ -29,10 +48,9 @@ CHUNK_OVERLAP = 50
 
 def load_json(file_path):
 
-    if not os.path.exists(file_path):
-
+    if not file_path.exists():
         raise FileNotFoundError(
-            f"Input file not found:\n{file_path}"
+            f"File not found:\n{file_path}"
         )
 
     with open(
@@ -45,41 +63,220 @@ def load_json(file_path):
 
 
 # ============================================================
+# SAVE JSON
+# ============================================================
+
+def save_json(file_path, data):
+
+    file_path.parent.mkdir(
+        parents=True,
+        exist_ok=True
+    )
+
+    with open(
+        file_path,
+        "w",
+        encoding="utf-8"
+    ) as file:
+
+        json.dump(
+            data,
+            file,
+            indent=2,
+            ensure_ascii=False
+        )
+
+
+# ============================================================
+# NORMALIZE METADATA
+# ============================================================
+
+def build_metadata_index(metadata_data):
+
+    index = {}
+
+    # --------------------------------------------------------
+    # Case 1:
+    # {
+    #     "tenders": [...]
+    # }
+    # --------------------------------------------------------
+
+    if isinstance(metadata_data, dict):
+
+        tenders = metadata_data.get(
+            "tenders",
+            []
+        )
+
+        if isinstance(tenders, list):
+
+            for tender in tenders:
+
+                if not isinstance(tender, dict):
+                    continue
+
+                tender_id = tender.get(
+                    "tender_id"
+                )
+
+                bid_number = tender.get(
+                    "bid_number"
+                )
+
+                if tender_id:
+                    index[tender_id] = tender
+
+                if bid_number:
+                    index[bid_number] = tender
+
+        # ----------------------------------------------------
+        # Case 2:
+        # metadata keyed directly by tender_id
+        # ----------------------------------------------------
+
+        for key, value in metadata_data.items():
+
+            if isinstance(value, dict):
+
+                if key.startswith("tender_"):
+
+                    index[key] = value
+
+    # --------------------------------------------------------
+    # Case 3:
+    # metadata is a list
+    # --------------------------------------------------------
+
+    elif isinstance(metadata_data, list):
+
+        for tender in metadata_data:
+
+            if not isinstance(tender, dict):
+                continue
+
+            tender_id = tender.get(
+                "tender_id"
+            )
+
+            bid_number = tender.get(
+                "bid_number"
+            )
+
+            if tender_id:
+                index[tender_id] = tender
+
+            if bid_number:
+                index[bid_number] = tender
+
+    return index
+
+
+# ============================================================
 # CLEAN TEXT
 # ============================================================
 
 def clean_text(text):
 
-    if not text:
+    if text is None:
         return ""
 
-    # Replace multiple spaces/newlines/tabs
-    # with a single space
-    text = re.sub(
-        r"\s+",
-        " ",
-        text
+    text = str(text)
+
+    text = text.replace(
+        "\r",
+        " "
+    )
+
+    text = text.replace(
+        "\n",
+        " "
+    )
+
+    text = " ".join(
+        text.split()
     )
 
     return text.strip()
 
 
 # ============================================================
-# SPLIT LARGE TEXT
+# GET SECTION TITLE
 # ============================================================
 
-def split_large_text(
-    text,
-    chunk_size=CHUNK_SIZE,
-    overlap=CHUNK_OVERLAP
+def get_section_title(section):
+
+    """
+    Extract section title from the actual sections.json
+    structure.
+
+    Supported keys:
+        title
+        section_title
+        name
+    """
+
+    if not isinstance(section, dict):
+        return ""
+
+    title = (
+        section.get("title")
+        or section.get("section_title")
+        or section.get("name")
+        or ""
+    )
+
+    return clean_text(title)
+
+
+# ============================================================
+# GET SUBSECTION TITLE
+# ============================================================
+
+def get_subsection_title(subsection):
+
+    """
+    Extract subsection title.
+
+    Supported keys:
+        subsection_title
+        title
+        name
+    """
+
+    if not isinstance(subsection, dict):
+        return ""
+
+    title = (
+        subsection.get("subsection_title")
+        or subsection.get("title")
+        or subsection.get("name")
+        or ""
+    )
+
+    return clean_text(title)
+
+
+# ============================================================
+# WORD CHUNKING
+# ============================================================
+
+def create_word_chunks(
+    words,
+    chunk_size,
+    overlap
 ):
 
-    words = text.split()
+    if not words:
+        return []
 
-    # Text already fits inside one chunk
-    if len(words) <= chunk_size:
+    if overlap >= chunk_size:
 
-        return [text]
+        raise ValueError(
+            "CHUNK_OVERLAP must be smaller than CHUNK_SIZE."
+        )
+
+    step = chunk_size - overlap
 
     chunks = []
 
@@ -92,52 +289,82 @@ def split_large_text(
             len(words)
         )
 
-        chunk_words = words[start:end]
+        chunk_words = words[
+            start:end
+        ]
 
-        chunk = " ".join(
-            chunk_words
-        )
+        if chunk_words:
 
-        chunks.append(chunk)
+            chunks.append(
+                chunk_words
+            )
 
-        # Finished
         if end >= len(words):
-
             break
 
-        # Move forward while keeping overlap
-        start = end - overlap
+        start += step
 
     return chunks
 
 
 # ============================================================
-# CREATE SECTION CHUNKS
+# GET PAGE RANGE
 # ============================================================
 
-def create_section_chunks(section):
+def get_page_range(items):
 
-    section_items = section.get(
-        "content",
-        []
+    pages = []
+
+    for item in items:
+
+        page_no = item.get(
+            "page_no"
+        )
+
+        if isinstance(
+            page_no,
+            int
+        ):
+
+            pages.append(
+                page_no
+            )
+
+    if not pages:
+
+        return None, None
+
+    return (
+        min(pages),
+        max(pages)
     )
 
-    if not section_items:
 
-        return []
+# ============================================================
+# EXTRACT CONTENT ITEMS
+# ============================================================
 
-    chunks = []
+def extract_content_items(
+    content
+):
 
-    current_items = []
+    result = []
 
-    current_word_count = 0
+    if not isinstance(
+        content,
+        list
+    ):
 
+        return result
 
-    # --------------------------------------------------------
-    # Process every item in the section
-    # --------------------------------------------------------
+    for item in content:
 
-    for item in section_items:
+        if not isinstance(
+            item,
+            dict
+        ):
+
+            continue
 
         text = clean_text(
             item.get(
@@ -146,403 +373,224 @@ def create_section_chunks(section):
             )
         )
 
-        page_no = item.get(
-            "page_no"
-        )
-
-        item_type = item.get(
-            "type"
-        )
-
         if not text:
-
             continue
 
-
-        item_word_count = len(
-            text.split()
+        result.append(
+            {
+                "text": text,
+                "page_no": item.get(
+                    "page_no"
+                )
+            }
         )
 
-
-        # ====================================================
-        # LARGE INDIVIDUAL ITEM
-        # ====================================================
-
-        if item_word_count > CHUNK_SIZE:
-
-            # Save current chunk first
-            if current_items:
-
-                chunks.append(
-                    current_items
-                )
-
-                current_items = []
-
-                current_word_count = 0
-
-
-            # Split large item
-            small_chunks = split_large_text(
-                text
-            )
-
-            for small_chunk in small_chunks:
-
-                chunks.append([
-                    {
-                        "text": small_chunk,
-                        "page_no": page_no,
-                        "type": item_type
-                    }
-                ])
-
-            continue
-
-
-        # ====================================================
-        # CHECK CHUNK SIZE
-        # ====================================================
-
-        if (
-            current_word_count
-            + item_word_count
-            > CHUNK_SIZE
-            and current_items
-        ):
-
-            # Save current chunk
-            chunks.append(
-                current_items
-            )
-
-
-            # =================================================
-            # CREATE OVERLAP
-            # =================================================
-
-            overlap_items = []
-
-            overlap_words = 0
-
-
-            for previous_item in reversed(
-                current_items
-            ):
-
-                previous_text = previous_item.get(
-                    "text",
-                    ""
-                )
-
-                previous_word_count = len(
-                    previous_text.split()
-                )
-
-
-                if (
-                    overlap_words
-                    + previous_word_count
-                    > CHUNK_OVERLAP
-                ):
-
-                    break
-
-
-                overlap_items.insert(
-                    0,
-                    previous_item
-                )
-
-                overlap_words += (
-                    previous_word_count
-                )
-
-
-            current_items = overlap_items
-
-            current_word_count = overlap_words
-
-
-        # ====================================================
-        # ADD ITEM TO CURRENT CHUNK
-        # ====================================================
-
-        current_items.append({
-
-            "text": text,
-
-            "page_no": page_no,
-
-            "type": item_type
-
-        })
-
-        current_word_count += item_word_count
-
-
-    # ========================================================
-    # SAVE REMAINING ITEMS
-    # ========================================================
-
-    if current_items:
-
-        chunks.append(
-            current_items
-        )
-
-
-    return chunks
+    return result
 
 
 # ============================================================
-# BUILD FINAL CHUNK OBJECT
+# BUILD SECTION UNITS
 # ============================================================
 
-def build_chunk(
-    tender,
-    section,
-    chunk_items,
-    chunk_index
+def build_section_units(
+    section
 ):
 
-    texts = []
+    units = []
 
-    page_numbers = []
-
+    section_id = section.get(
+        "section_id"
+    )
 
     # --------------------------------------------------------
-    # Collect text and page numbers
+    # DIRECT SECTION CONTENT
     # --------------------------------------------------------
 
-    for item in chunk_items:
+    direct_content = extract_content_items(
+        section.get(
+            "content",
+            []
+        )
+    )
 
-        text = item.get(
-            "text",
-            ""
+    if direct_content:
+
+        units.append(
+            {
+                "subsection_id": None,
+                "subsection_title": None,
+                "content": direct_content,
+                "order": 0,
+                "first_page": (
+                    get_page_range(
+                        direct_content
+                    )[0]
+                    if get_page_range(
+                        direct_content
+                    )[0] is not None
+                    else 999999
+                )
+            }
         )
 
-        if text:
+    # --------------------------------------------------------
+    # SUBSECTIONS
+    # --------------------------------------------------------
 
-            texts.append(text)
+    subsections = section.get(
+        "subsections",
+        []
+    )
 
+    if not isinstance(
+        subsections,
+        list
+    ):
 
-        page_no = item.get(
-            "page_no"
+        subsections = []
+
+    for index, subsection in enumerate(
+        subsections,
+        start=1
+    ):
+
+        if not isinstance(
+            subsection,
+            dict
+        ):
+
+            continue
+
+        subsection_id = (
+            subsection.get(
+                "subsection_id"
+            )
+            or
+            subsection.get(
+                "id"
+            )
         )
 
-        if page_no is not None:
+        subsection_title = get_subsection_title(
+            subsection
+        )
 
-            page_numbers.append(
-                page_no
+        # ----------------------------------------------------
+        # If detector did not create subsection_id,
+        # create a stable one.
+        # ----------------------------------------------------
+
+        if not subsection_id:
+
+            subsection_id = (
+                f"{section_id}"
+                f"_subsection_"
+                f"{index:03d}"
             )
 
-
-    # --------------------------------------------------------
-    # Combine text
-    # --------------------------------------------------------
-
-    chunk_text = "\n".join(
-        texts
-    )
-
-
-    # --------------------------------------------------------
-    # Determine page range
-    # --------------------------------------------------------
-
-    if page_numbers:
-
-        page_start = min(
-            page_numbers
+        subsection_content = extract_content_items(
+            subsection.get(
+                "content",
+                []
+            )
         )
 
-        page_end = max(
-            page_numbers
+        # ----------------------------------------------------
+        # Some detector versions may store heading separately.
+        # ----------------------------------------------------
+
+        heading_text = clean_text(
+            subsection.get(
+                "text",
+                ""
+            )
         )
 
-    else:
+        if heading_text:
 
-        page_start = None
+            heading_page = subsection.get(
+                "page_no"
+            )
 
-        page_end = None
+            heading_item = {
+                "text": heading_text,
+                "page_no": heading_page
+            }
 
+            subsection_content.insert(
+                0,
+                heading_item
+            )
 
-    # ========================================================
-    # IMPORTANT: CORRECT CHUNK ID
-    # ========================================================
-    #
-    # section_id already contains:
-    #
-    # tender_001_section_001
-    #
-    # Therefore DON'T add tender_id again.
-    #
-    # Correct:
-    #
-    # tender_001_section_001_chunk_0000
-    #
-    # ========================================================
+        if not subsection_content:
+            continue
 
-    chunk_id = (
-        f"{section['section_id']}_"
-        f"chunk_{chunk_index:04d}"
-    )
+        first_page, _ = get_page_range(
+            subsection_content
+        )
 
-
-    # --------------------------------------------------------
-    # Get tender metadata
-    # --------------------------------------------------------
-
-    tender_metadata = tender.get(
-        "metadata",
-        {}
-    )
-
-
-    # --------------------------------------------------------
-    # Build final chunk
-    # --------------------------------------------------------
-
-    chunk = {
-
-        "chunk_id": chunk_id,
-
-        "tender_id": tender.get(
-            "tender_id"
-        ),
-
-        "bid_number": tender.get(
-            "bid_number"
-        ),
-
-        "section_id": section.get(
-            "section_id"
-        ),
-
-        "section_title": section.get(
-            "section_title"
-        ),
-
-        "page_start": page_start,
-
-        "page_end": page_end,
-
-        "text": chunk_text,
-
-        "word_count": len(
-            chunk_text.split()
-        ),
-
-        "metadata": {
-
-            "tender_date": tender_metadata.get(
-                "tender_date"
-            ),
-
-            "tender_reference_number":
-                tender_metadata.get(
-                    "tender_reference_number"
-                ),
-
-            "uin_number":
-                tender_metadata.get(
-                    "uin_number"
-                ),
-
-            "buyer_details":
-                tender_metadata.get(
-                    "buyer_details",
-                    {}
-                ),
-
-            "item_details":
-                tender_metadata.get(
-                    "item_details",
-                    {}
-                ),
-
-            "eligibility":
-                tender_metadata.get(
-                    "eligibility",
-                    {}
-                ),
-
-            "financial_details":
-                tender_metadata.get(
-                    "financial_details",
-                    {}
-                ),
-
-            "documents_required":
-                tender_metadata.get(
-                    "documents_required",
-                    []
-                ),
-
-            "certificates":
-                tender_metadata.get(
-                    "certificates",
-                    []
+        units.append(
+            {
+                "subsection_id": subsection_id,
+                "subsection_title": subsection_title,
+                "content": subsection_content,
+                "order": index,
+                "first_page": (
+                    first_page
+                    if first_page is not None
+                    else 999999
                 )
+            }
+        )
 
-        },
+    # --------------------------------------------------------
+    # Sort units by page.
+    # --------------------------------------------------------
 
-        "source": {
-
-            "document": tender.get(
-                "bid_number"
+    units.sort(
+        key=lambda x: (
+            x.get(
+                "first_page",
+                0
             ),
+            x.get(
+                "order",
+                0
+            )
+        )
+    )
 
-            "section": section.get(
-                "section_title"
-            ),
-
-            "page_start": page_start,
-
-            "page_end": page_end
-
-        }
-
-    }
-
-
-    return chunk
+    return units
 
 
 # ============================================================
-# CREATE ALL CHUNKS
+# CREATE CHUNKS
 # ============================================================
 
-def create_all_chunks(data):
+def create_chunks(
+    sections_data,
+    metadata_index
+):
 
-    all_chunks = []
+    final_chunks = []
 
-    tenders = data.get(
+    vector_counter = 0
+
+    tenders = sections_data.get(
         "tenders",
         []
     )
 
+    if not isinstance(tenders, list):
 
-    print()
-
-    print("=" * 80)
-
-    print("SECTION-WISE CHUNKING")
-
-    print("=" * 80)
-
-    print(
-        "Total tenders:",
-        len(tenders)
-    )
-
-
-    # ========================================================
-    # PROCESS EACH TENDER
-    # ========================================================
+        raise ValueError(
+            "'tenders' must be a list in sections.json."
+        )
 
     for tender in tenders:
+
+        if not isinstance(tender, dict):
+            continue
 
         tender_id = tender.get(
             "tender_id"
@@ -552,173 +600,453 @@ def create_all_chunks(data):
             "bid_number"
         )
 
-
-        print()
-
-        print("-" * 80)
-
-        print(
-            "TENDER:",
-            tender_id
+        tender_metadata = (
+            metadata_index.get(
+                tender_id
+            )
+            or
+            metadata_index.get(
+                bid_number
+            )
+            or {}
         )
-
-        print(
-            "BID NUMBER:",
-            bid_number
-        )
-
-        print("-" * 80)
-
 
         sections = tender.get(
             "sections",
             []
         )
 
-        tender_chunk_count = 0
+        if not isinstance(
+            sections,
+            list
+        ):
 
-
-        # ====================================================
-        # PROCESS EACH SECTION
-        # ====================================================
+            continue
 
         for section in sections:
+
+            if not isinstance(
+                section,
+                dict
+            ):
+
+                continue
 
             section_id = section.get(
                 "section_id"
             )
 
-            section_title = section.get(
-                "section_title"
-            )
+            # =================================================
+            # IMPORTANT FIX
+            # =================================================
+            # Your sections.json uses "title".
+            # We now correctly support:
+            #
+            #   title
+            #   section_title
+            #   name
+            #
+            # This prevents section_title from becoming "".
+            # =================================================
 
-
-            print()
-
-            print(
-                "SECTION:",
-                section_title
-            )
-
-            print(
-                "SECTION ID:",
-                section_id
-            )
-
-
-            section_chunks = create_section_chunks(
+            section_title = get_section_title(
                 section
             )
 
+            # -------------------------------------------------
+            # Validate section title
+            # -------------------------------------------------
 
-            print(
-                "Chunks created:",
-                len(section_chunks)
+            if not section_title:
+
+                print()
+                print(
+                    "WARNING: Empty section title"
+                )
+
+                print(
+                    "Tender:",
+                    tender_id
+                )
+
+                print(
+                    "Section ID:",
+                    section_id
+                )
+
+                print(
+                    "Available section keys:",
+                    list(section.keys())
+                )
+
+            units = build_section_units(
+                section
             )
 
+            for unit in units:
 
-            # ------------------------------------------------
-            # BUILD FINAL CHUNK OBJECTS
-            # ------------------------------------------------
-
-            for index, chunk_items in enumerate(
-                section_chunks
-            ):
-
-                chunk = build_chunk(
-
-                    tender=tender,
-
-                    section=section,
-
-                    chunk_items=chunk_items,
-
-                    chunk_index=index
-
+                subsection_id = unit.get(
+                    "subsection_id"
                 )
 
-
-                all_chunks.append(
-                    chunk
+                subsection_title = unit.get(
+                    "subsection_title"
                 )
 
+                content_items = unit.get(
+                    "content",
+                    []
+                )
 
-                tender_chunk_count += 1
+                # ------------------------------------------------
+                # Convert content into one text stream.
+                # ------------------------------------------------
 
+                texts = []
 
-        print()
+                for item in content_items:
 
-        print(
-            "Total chunks for tender:",
-            tender_chunk_count
-        )
+                    text = clean_text(
+                        item.get(
+                            "text",
+                            ""
+                        )
+                    )
 
+                    if text:
 
-    return all_chunks
+                        texts.append(
+                            text
+                        )
+
+                if not texts:
+                    continue
+
+                complete_text = " ".join(
+                    texts
+                )
+
+                words = complete_text.split()
+
+                word_chunks = create_word_chunks(
+                    words,
+                    CHUNK_SIZE,
+                    CHUNK_OVERLAP
+                )
+
+                for local_index, chunk_words in enumerate(
+                    word_chunks
+                ):
+
+                    chunk_text = " ".join(
+                        chunk_words
+                    ).strip()
+
+                    if not chunk_text:
+                        continue
+
+                    # ------------------------------------------------
+                    # Page range
+                    # ------------------------------------------------
+
+                    chunk_pages = []
+
+                    chunk_lower = chunk_text.lower()
+
+                    for item in content_items:
+
+                        item_text = clean_text(
+                            item.get(
+                                "text",
+                                ""
+                            )
+                        )
+
+                        page_no = item.get(
+                            "page_no"
+                        )
+
+                        if (
+                            item_text
+                            and
+                            page_no is not None
+                            and
+                            item_text.lower()
+                            in chunk_lower
+                        ):
+
+                            chunk_pages.append(
+                                page_no
+                            )
+
+                    # ------------------------------------------------
+                    # If exact matching doesn't work,
+                    # use the complete unit page range.
+                    # ------------------------------------------------
+
+                    if chunk_pages:
+
+                        page_start = min(
+                            chunk_pages
+                        )
+
+                        page_end = max(
+                            chunk_pages
+                        )
+
+                    else:
+
+                        page_start, page_end = get_page_range(
+                            content_items
+                        )
+
+                    # ------------------------------------------------
+                    # Chunk ID
+                    # ------------------------------------------------
+
+                    chunk_id = (
+                        f"{tender_id}_"
+                        f"{section_id}_"
+                        f"chunk_"
+                        f"{vector_counter:04d}"
+                    )
+
+                    # ------------------------------------------------
+                    # Copy tender metadata
+                    # ------------------------------------------------
+
+                    metadata = {}
+
+                    if isinstance(
+                        tender_metadata,
+                        dict
+                    ):
+
+                        metadata = json.loads(
+                            json.dumps(
+                                tender_metadata
+                            )
+                        )
+
+                    # ------------------------------------------------
+                    # Remove fields that stay at chunk level.
+                    # ------------------------------------------------
+
+                    metadata.pop(
+                        "tender_id",
+                        None
+                    )
+
+                    metadata.pop(
+                        "bid_number",
+                        None
+                    )
+
+                    # ------------------------------------------------
+                    # Preserve subsection metadata
+                    # ------------------------------------------------
+
+                    metadata["subsection_id"] = (
+                        subsection_id
+                    )
+
+                    metadata["subsection_title"] = (
+                        subsection_title
+                    )
+
+                    # ------------------------------------------------
+                    # Create chunk
+                    # ------------------------------------------------
+
+                    chunk = {
+
+                        "chunk_id": chunk_id,
+
+                        "tender_id": tender_id,
+
+                        "bid_number": bid_number,
+
+                        "section_id": section_id,
+
+                        "section_title": section_title,
+
+                        "subsection_id": subsection_id,
+
+                        "subsection_title": subsection_title,
+
+                        "page_start": page_start,
+
+                        "page_end": page_end,
+
+                        "text": chunk_text,
+
+                        "word_count": len(
+                            chunk_words
+                        ),
+
+                        "metadata": metadata,
+
+                        "source": {
+
+                            "document": bid_number,
+
+                            "section": section_title,
+
+                            "subsection": subsection_title,
+
+                            "page_start": page_start,
+
+                            "page_end": page_end
+
+                        }
+                    }
+
+                    final_chunks.append(
+                        chunk
+                    )
+
+                    vector_counter += 1
+
+    return final_chunks
 
 
 # ============================================================
-# SAVE CHUNKS
+# VALIDATE CHUNKS
 # ============================================================
 
-def save_chunks(chunks):
-
-    # Create output directory
-    os.makedirs(
-        OUTPUT_DIR,
-        exist_ok=True
-    )
-
-
-    output_data = {
-
-        "pipeline_stage":
-            "section_wise_chunking",
-
-        "chunking_method":
-            "section_based_word_chunking",
-
-        "chunk_size_words":
-            CHUNK_SIZE,
-
-        "chunk_overlap_words":
-            CHUNK_OVERLAP,
-
-        "total_chunks":
-            len(chunks),
-
-        "chunks":
-            chunks
-
-    }
-
-
-    with open(
-        OUTPUT_FILE,
-        "w",
-        encoding="utf-8"
-    ) as file:
-
-        json.dump(
-
-            output_data,
-
-            file,
-
-            indent=2,
-
-            ensure_ascii=False
-
-        )
-
+def validate_chunks(chunks):
 
     print()
-
+    print("=" * 80)
+    print("VALIDATING CHUNKS")
     print("=" * 80)
 
-    print("CHUNKING COMPLETED")
+    if not chunks:
 
-    print("=" * 80)
+        raise ValueError(
+            "No chunks were generated."
+        )
+
+    ids = set()
+
+    subsection_count = 0
+
+    no_subsection_count = 0
+
+    empty_section_title_count = 0
+
+    empty_subsection_title_count = 0
+
+    section_title_map = {}
+
+    for chunk in chunks:
+
+        # ----------------------------------------------------
+        # Chunk ID
+        # ----------------------------------------------------
+
+        chunk_id = chunk.get(
+            "chunk_id"
+        )
+
+        if not chunk_id:
+
+            raise ValueError(
+                "Chunk without chunk_id found."
+            )
+
+        if chunk_id in ids:
+
+            raise ValueError(
+                f"Duplicate chunk_id: {chunk_id}"
+            )
+
+        ids.add(
+            chunk_id
+        )
+
+        # ----------------------------------------------------
+        # Section title validation
+        # ----------------------------------------------------
+
+        section_id = chunk.get(
+            "section_id"
+        )
+
+        section_title = chunk.get(
+            "section_title"
+        )
+
+        if not section_title:
+
+            empty_section_title_count += 1
+
+        else:
+
+            # Check that the same section_id
+            # always has the same title.
+
+            if section_id in section_title_map:
+
+                old_title = section_title_map[
+                    section_id
+                ]
+
+                if old_title != section_title:
+
+                    raise ValueError(
+                        "Section title mismatch:\n"
+                        f"Section ID: {section_id}\n"
+                        f"Previous title: {old_title}\n"
+                        f"Current title: {section_title}"
+                    )
+
+            else:
+
+                section_title_map[
+                    section_id
+                ] = section_title
+
+        # ----------------------------------------------------
+        # Subsection validation
+        # ----------------------------------------------------
+
+        subsection_id = chunk.get(
+            "subsection_id"
+        )
+
+        subsection_title = chunk.get(
+            "subsection_title"
+        )
+
+        if subsection_id:
+
+            subsection_count += 1
+
+            # A subsection ID should have a title.
+
+            if not subsection_title:
+
+                empty_subsection_title_count += 1
+
+        else:
+
+            no_subsection_count += 1
+
+            # Direct section content should have
+            # no subsection title.
+
+            if subsection_title:
+
+                raise ValueError(
+                    "Chunk has subsection_title "
+                    "but no subsection_id:\n"
+                    f"{chunk_id}"
+                )
+
+    # --------------------------------------------------------
+    # Print results
+    # --------------------------------------------------------
 
     print(
         "Total chunks:",
@@ -726,207 +1054,60 @@ def save_chunks(chunks):
     )
 
     print(
-        "Output file:",
-        OUTPUT_FILE
+        "Chunks with subsection:",
+        subsection_count
     )
-
-    print("=" * 80)
-
-
-# ============================================================
-# INSPECT SAMPLE CHUNKS
-# ============================================================
-
-def inspect_chunks(chunks):
-
-    print()
-
-    print("=" * 80)
-
-    print("SAMPLE CHUNKS")
-
-    print("=" * 80)
-
-
-    # Show first 3 chunks
-    for chunk in chunks[:3]:
-
-        print()
-
-        print("-" * 80)
-
-        print(
-            "Chunk ID:",
-            chunk["chunk_id"]
-        )
-
-        print(
-            "Tender:",
-            chunk["tender_id"]
-        )
-
-        print(
-            "Bid Number:",
-            chunk["bid_number"]
-        )
-
-        print(
-            "Section:",
-            chunk["section_title"]
-        )
-
-        print(
-            "Pages:",
-            chunk["page_start"],
-            "-",
-            chunk["page_end"]
-        )
-
-        print(
-            "Word count:",
-            chunk["word_count"]
-        )
-
-        print()
-
-        print("TEXT:")
-
-        print(
-            chunk["text"]
-        )
-
-
-    print()
-
-    print("=" * 80)
-
-
-# ============================================================
-# VALIDATE CHUNK IDs
-# ============================================================
-
-def validate_chunk_ids(chunks):
-
-    print()
-
-    print("=" * 80)
-
-    print("VALIDATING CHUNK IDS")
-
-    print("=" * 80)
-
-
-    seen_ids = set()
-
-    duplicate_ids = []
-
-
-    for chunk in chunks:
-
-        chunk_id = chunk.get(
-            "chunk_id"
-        )
-
-
-        if chunk_id in seen_ids:
-
-            duplicate_ids.append(
-                chunk_id
-            )
-
-        else:
-
-            seen_ids.add(
-                chunk_id
-            )
-
-
-    if duplicate_ids:
-
-        print(
-            "WARNING: Duplicate chunk IDs found:",
-            len(duplicate_ids)
-        )
-
-        for chunk_id in duplicate_ids[:10]:
-
-            print(
-                chunk_id
-            )
-
-    else:
-
-        print(
-            "All chunk IDs are unique."
-        )
-
-
-    # --------------------------------------------------------
-    # Check duplicate tender ID in chunk ID
-    # --------------------------------------------------------
-
-    bad_ids = []
-
-
-    for chunk in chunks:
-
-        chunk_id = chunk.get(
-            "chunk_id",
-            ""
-        )
-
-        tender_id = chunk.get(
-            "tender_id",
-            ""
-        )
-
-        section_id = chunk.get(
-            "section_id",
-            ""
-        )
-
-
-        expected_prefix = (
-            f"{section_id}_chunk_"
-        )
-
-
-        if not chunk_id.startswith(
-            expected_prefix
-        ):
-
-            bad_ids.append(
-                chunk_id
-            )
-
-
-    if bad_ids:
-
-        print()
-
-        print(
-            "WARNING: Incorrect chunk IDs:",
-            len(bad_ids)
-        )
-
-        for chunk_id in bad_ids[:10]:
-
-            print(
-                chunk_id
-            )
-
-    else:
-
-        print(
-            "All chunk IDs have the correct format."
-        )
-
 
     print(
-        "Validation completed."
+        "Chunks without subsection:",
+        no_subsection_count
     )
 
-    print("=" * 80)
+    print(
+        "Unique chunk IDs:",
+        len(ids)
+    )
+
+    print(
+        "Chunks with empty section_title:",
+        empty_section_title_count
+    )
+
+    print(
+        "Chunks with empty subsection_title:",
+        empty_subsection_title_count
+    )
+
+    # --------------------------------------------------------
+    # Section title must never be empty
+    # --------------------------------------------------------
+
+    if empty_section_title_count > 0:
+
+        raise ValueError(
+            "ERROR: Some chunks have an empty section_title. "
+            "Check sections.json and section-title extraction."
+        )
+
+    # --------------------------------------------------------
+    # Subsection with ID must have title
+    # --------------------------------------------------------
+
+    if empty_subsection_title_count > 0:
+
+        raise ValueError(
+            "ERROR: Some chunks have subsection_id "
+            "but empty subsection_title."
+        )
+
+    # --------------------------------------------------------
+    # Final success message
+    # --------------------------------------------------------
+
+    print()
+    print(
+        "All chunk metadata validations passed."
+    )
 
 
 # ============================================================
@@ -936,83 +1117,158 @@ def validate_chunk_ids(chunks):
 def main():
 
     print()
-
+    print("=" * 80)
+    print("SECTION-WISE SUBSECTION-AWARE CHUNKING")
     print("=" * 80)
 
+    print()
+    print("Input:")
+    print(INPUT_FILE)
+
+    print()
+    print("Metadata:")
+    print(METADATA_FILE)
+
+    print()
+    print("Output:")
+    print(OUTPUT_FILE)
+
+    print()
     print(
-        "TENDER DOCUMENT CHUNKING PIPELINE"
+        f"Chunk size: {CHUNK_SIZE} words"
     )
 
-    print("=" * 80)
+    print(
+        f"Chunk overlap: {CHUNK_OVERLAP} words"
+    )
 
+    # --------------------------------------------------------
+    # Load sections
+    # --------------------------------------------------------
+
+    sections_data = load_json(
+        INPUT_FILE
+    )
+
+    print()
+    print(
+        "Sections loaded successfully."
+    )
 
     # --------------------------------------------------------
     # Load metadata
     # --------------------------------------------------------
 
-    print()
+    if METADATA_FILE.exists():
 
-    print(
-        "Loading:",
-        INPUT_FILE
-    )
+        metadata_data = load_json(
+            METADATA_FILE
+        )
 
+        metadata_index = build_metadata_index(
+            metadata_data
+        )
 
-    data = load_json(
-        INPUT_FILE
-    )
+        print(
+            "Tender metadata loaded:",
+            len(metadata_index)
+        )
 
+    else:
 
-    print(
-        "Metadata loaded successfully."
-    )
+        print(
+            "Tender metadata file not found."
+        )
 
+        print(
+            "Continuing without tender metadata."
+        )
+
+        metadata_index = {}
 
     # --------------------------------------------------------
     # Create chunks
     # --------------------------------------------------------
 
-    chunks = create_all_chunks(
-        data
+    chunks = create_chunks(
+        sections_data,
+        metadata_index
     )
 
-
     # --------------------------------------------------------
-    # Validate IDs
+    # Validate
     # --------------------------------------------------------
 
-    validate_chunk_ids(
+    validate_chunks(
         chunks
     )
 
+    # --------------------------------------------------------
+    # Final JSON
+    # --------------------------------------------------------
+
+    output = {
+
+        "pipeline_stage": (
+            "section_wise_subsection_aware_chunking"
+        ),
+
+        "chunking_method": (
+            "section_subsection_based_word_chunking"
+        ),
+
+        "chunk_size_words": CHUNK_SIZE,
+
+        "chunk_overlap_words": CHUNK_OVERLAP,
+
+        "total_chunks": len(
+            chunks
+        ),
+
+        "chunks": chunks
+    }
 
     # --------------------------------------------------------
     # Save
     # --------------------------------------------------------
 
-    save_chunks(
-        chunks
+    save_json(
+        OUTPUT_FILE,
+        output
     )
 
-
     # --------------------------------------------------------
-    # Inspect
+    # Summary
     # --------------------------------------------------------
-
-    inspect_chunks(
-        chunks
-    )
-
 
     print()
+    print("=" * 80)
+    print("CHUNKING COMPLETED SUCCESSFULLY")
+    print("=" * 80)
+
+    print()
+    print(
+        "Total chunks:",
+        len(chunks)
+    )
+
+    print()
+    print(
+        "Output file:"
+    )
 
     print(
-        "CHUNKING PIPELINE FINISHED."
+        OUTPUT_FILE
     )
+
+    print()
+    print("=" * 80)
+    print("NEXT STAGE: EMBEDDING GENERATION")
+    print("=" * 80)
 
 
 # ============================================================
-# PROGRAM ENTRY POINT
+# RUN
 # ============================================================
 
 if __name__ == "__main__":

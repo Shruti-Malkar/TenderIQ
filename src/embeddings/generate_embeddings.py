@@ -35,7 +35,6 @@ BATCH_SIZE = 16
 def load_chunks():
 
     if not os.path.exists(INPUT_FILE):
-
         raise FileNotFoundError(
             f"Chunks file not found:\n{INPUT_FILE}"
         )
@@ -48,32 +47,24 @@ def load_chunks():
 
         data = json.load(file)
 
-    chunks = data.get(
-        "chunks",
-        []
-    )
+    chunks = data.get("chunks", [])
 
     if not chunks:
-
         raise ValueError(
             "No chunks found in chunks.json"
         )
 
-    print()
     print("=" * 80)
     print("CHUNKS LOADED")
     print("=" * 80)
 
-    print(
-        "Total chunks:",
-        len(chunks)
-    )
+    print("Total chunks:", len(chunks))
 
     return chunks
 
 
 # ============================================================
-# LOAD BGE MODEL
+# LOAD MODEL
 # ============================================================
 
 def load_model():
@@ -83,24 +74,13 @@ def load_model():
     print("LOADING EMBEDDING MODEL")
     print("=" * 80)
 
-    print(
-        "Model:",
-        MODEL_NAME
-    )
-
-    print()
-    print(
-        "The model may download the first time."
-    )
+    print("Model:", MODEL_NAME)
 
     model = SentenceTransformer(
         MODEL_NAME
     )
 
-    print()
-    print(
-        "Model loaded successfully."
-    )
+    print("Model loaded successfully.")
 
     return model
 
@@ -121,7 +101,6 @@ def prepare_texts(chunks):
         ).strip()
 
         if not text:
-
             text = " "
 
         texts.append(text)
@@ -143,75 +122,21 @@ def generate_embeddings(
     print("GENERATING EMBEDDINGS")
     print("=" * 80)
 
-    print(
-        "Total texts:",
-        len(texts)
-    )
-
-    print(
-        "Batch size:",
-        BATCH_SIZE
-    )
-
-    print()
+    print("Total texts:", len(texts))
+    print("Batch size:", BATCH_SIZE)
 
     embeddings = model.encode(
-
         texts,
-
         batch_size=BATCH_SIZE,
-
         show_progress_bar=True,
-
         convert_to_numpy=True,
-
         normalize_embeddings=True
-
     )
 
     print()
-    print(
-        "Embedding generation completed."
-    )
+    print("Embedding generation completed.")
 
     return embeddings
-
-
-# ============================================================
-# SAVE EMBEDDINGS
-# ============================================================
-
-def save_embeddings(embeddings):
-
-    os.makedirs(
-        OUTPUT_DIR,
-        exist_ok=True
-    )
-
-    np.save(
-        EMBEDDINGS_FILE,
-        embeddings
-    )
-
-    print()
-    print("=" * 80)
-    print("EMBEDDINGS SAVED")
-    print("=" * 80)
-
-    print(
-        "File:",
-        EMBEDDINGS_FILE
-    )
-
-    print(
-        "Shape:",
-        embeddings.shape
-    )
-
-    print(
-        "Data type:",
-        embeddings.dtype
-    )
 
 
 # ============================================================
@@ -248,6 +173,16 @@ def create_mapping(chunks):
                 "section_title"
             ),
 
+            # IMPORTANT:
+            # Preserve subsection metadata
+            "subsection_id": chunk.get(
+                "subsection_id"
+            ),
+
+            "subsection_title": chunk.get(
+                "subsection_title"
+            ),
+
             "page_start": chunk.get(
                 "page_start"
             ),
@@ -255,62 +190,16 @@ def create_mapping(chunks):
             "page_end": chunk.get(
                 "page_end"
             )
-
         })
 
     return mapping
 
 
 # ============================================================
-# SAVE CHUNK MAPPING
+# VALIDATE
 # ============================================================
 
-def save_mapping(mapping):
-
-    os.makedirs(
-        OUTPUT_DIR,
-        exist_ok=True
-    )
-
-    with open(
-        MAPPING_FILE,
-        "w",
-        encoding="utf-8"
-    ) as file:
-
-        json.dump(
-
-            mapping,
-
-            file,
-
-            indent=2,
-
-            ensure_ascii=False
-
-        )
-
-    print()
-    print("=" * 80)
-    print("CHUNK MAPPING SAVED")
-    print("=" * 80)
-
-    print(
-        "File:",
-        MAPPING_FILE
-    )
-
-    print(
-        "Total mappings:",
-        len(mapping)
-    )
-
-
-# ============================================================
-# VALIDATE EMBEDDINGS
-# ============================================================
-
-def validate_embeddings(
+def validate(
     chunks,
     embeddings,
     mapping
@@ -321,82 +210,59 @@ def validate_embeddings(
     print("VALIDATING EMBEDDINGS")
     print("=" * 80)
 
-    number_of_chunks = len(
-        chunks
-    )
+    chunk_count = len(chunks)
+    embedding_count = len(embeddings)
+    mapping_count = len(mapping)
 
-    number_of_embeddings = len(
-        embeddings
-    )
-
-    number_of_mappings = len(
-        mapping
-    )
-
+    print("Chunks:", chunk_count)
+    print("Embeddings:", embedding_count)
+    print("Mappings:", mapping_count)
 
     # --------------------------------------------------------
-    # Check number of chunks
+    # Count must match
     # --------------------------------------------------------
 
-    print(
-        "Chunks:",
-        number_of_chunks
-    )
-
-    print(
-        "Embeddings:",
-        number_of_embeddings
-    )
-
-    print(
-        "Mappings:",
-        number_of_mappings
-    )
-
-
-    if number_of_chunks != number_of_embeddings:
+    if chunk_count != embedding_count:
 
         raise ValueError(
-            "ERROR: Number of chunks and embeddings do not match."
+            "Chunks and embeddings count do not match."
         )
 
-
-    if number_of_chunks != number_of_mappings:
+    if chunk_count != mapping_count:
 
         raise ValueError(
-            "ERROR: Number of chunks and mappings do not match."
+            "Chunks and mappings count do not match."
         )
 
-
     # --------------------------------------------------------
-    # Check embedding dimension
+    # Dimension
     # --------------------------------------------------------
 
-    embedding_dimension = embeddings.shape[1]
+    if embeddings.ndim != 2:
+
+        raise ValueError(
+            "Embeddings are not a 2D array."
+        )
+
+    dimension = embeddings.shape[1]
 
     print(
         "Embedding dimension:",
-        embedding_dimension
+        dimension
     )
 
+    if dimension != 384:
 
-    # BGE-small-en-v1.5 produces 384-dimensional vectors
-    if embedding_dimension != 384:
-
-        print(
-            "WARNING: Expected 384 dimensions, "
-            f"but received {embedding_dimension}."
+        raise ValueError(
+            f"Expected 384 dimensions, got {dimension}"
         )
 
-    else:
-
-        print(
-            "Embedding dimension is correct: 384"
-        )
-
+    print(
+        "Embedding dimension is correct: 384"
+    )
 
     # --------------------------------------------------------
-    # Check vector index mapping
+    # Check vector indexes
     # --------------------------------------------------------
 
     for index, item in enumerate(mapping):
@@ -404,9 +270,70 @@ def validate_embeddings(
         if item["vector_index"] != index:
 
             raise ValueError(
-                "ERROR: Vector index mapping is incorrect."
+                f"Incorrect vector index at {index}"
             )
 
+    # --------------------------------------------------------
+    # Check chunk order
+    # --------------------------------------------------------
+
+    chunk_ids = [
+        chunk.get("chunk_id")
+        for chunk in chunks
+    ]
+
+    mapping_ids = [
+        item.get("chunk_id")
+        for item in mapping
+    ]
+
+    if chunk_ids != mapping_ids:
+
+        raise ValueError(
+            "Chunk order does not match mapping order."
+        )
+
+    # --------------------------------------------------------
+    # Check subsection information
+    # --------------------------------------------------------
+
+    chunks_with_subsection = 0
+    chunks_without_subsection = 0
+
+    for chunk in chunks:
+
+        subsection_id = chunk.get(
+            "subsection_id"
+        )
+
+        subsection_title = chunk.get(
+            "subsection_title"
+        )
+
+        if subsection_id:
+
+            chunks_with_subsection += 1
+
+            if not subsection_title:
+
+                raise ValueError(
+                    "Chunk has subsection_id "
+                    "but no subsection_title."
+                )
+
+        else:
+
+            chunks_without_subsection += 1
+
+    print(
+        "Chunks with subsection:",
+        chunks_with_subsection
+    )
+
+    print(
+        "Chunks without subsection:",
+        chunks_without_subsection
+    )
 
     print()
     print(
@@ -415,64 +342,60 @@ def validate_embeddings(
 
 
 # ============================================================
-# SHOW SAMPLE
+# SAVE
 # ============================================================
 
-def show_sample(
-    chunks,
-    embeddings
+def save_outputs(
+    embeddings,
+    mapping
 ):
 
+    os.makedirs(
+        OUTPUT_DIR,
+        exist_ok=True
+    )
+
+    np.save(
+        EMBEDDINGS_FILE,
+        embeddings
+    )
+
+    with open(
+        MAPPING_FILE,
+        "w",
+        encoding="utf-8"
+    ) as file:
+
+        json.dump(
+            mapping,
+            file,
+            indent=2,
+            ensure_ascii=False
+        )
+
     print()
     print("=" * 80)
-    print("SAMPLE EMBEDDING")
+    print("OUTPUTS SAVED")
     print("=" * 80)
 
-    first_chunk = chunks[0]
-
-    first_embedding = embeddings[0]
-
-
     print(
-        "Chunk ID:",
-        first_chunk.get(
-            "chunk_id"
-        )
+        "Embeddings:",
+        EMBEDDINGS_FILE
     )
 
     print(
-        "Section:",
-        first_chunk.get(
-            "section_title"
-        )
+        "Shape:",
+        embeddings.shape
     )
 
     print(
-        "Pages:",
-        first_chunk.get(
-            "page_start"
-        ),
-        "-",
-        first_chunk.get(
-            "page_end"
-        )
-    )
-
-    print()
-
-    print(
-        "Embedding dimension:",
-        len(first_embedding)
-    )
-
-    print()
-
-    print(
-        "First 10 values:"
+        "Mapping:",
+        MAPPING_FILE
     )
 
     print(
-        first_embedding[:10]
+        "Mappings:",
+        len(mapping)
     )
 
 
@@ -487,108 +410,46 @@ def main():
     print("TENDER DOCUMENT EMBEDDING PIPELINE")
     print("=" * 80)
 
-
-    # --------------------------------------------------------
-    # STEP 1: Load chunks
-    # --------------------------------------------------------
-
+    # 1. Load latest chunks
     chunks = load_chunks()
 
-
-    # --------------------------------------------------------
-    # STEP 2: Prepare text
-    # --------------------------------------------------------
-
+    # 2. Prepare chunk text
     texts = prepare_texts(
         chunks
     )
 
-
-    # --------------------------------------------------------
-    # STEP 3: Load BGE model
-    # --------------------------------------------------------
-
+    # 3. Load model
     model = load_model()
 
-
-    # --------------------------------------------------------
-    # STEP 4: Generate embeddings
-    # --------------------------------------------------------
-
+    # 4. Generate NEW embeddings
     embeddings = generate_embeddings(
-
         model,
-
         texts
-
     )
 
-
-    # --------------------------------------------------------
-    # STEP 5: Create chunk mapping
-    # --------------------------------------------------------
-
+    # 5. Create NEW mapping
     mapping = create_mapping(
         chunks
     )
 
-
-    # --------------------------------------------------------
-    # STEP 6: Validate
-    # --------------------------------------------------------
-
-    validate_embeddings(
-
+    # 6. Validate everything
+    validate(
         chunks,
-
         embeddings,
-
-        mapping
-
-    )
-
-
-    # --------------------------------------------------------
-    # STEP 7: Save embeddings
-    # --------------------------------------------------------
-
-    save_embeddings(
-        embeddings
-    )
-
-
-    # --------------------------------------------------------
-    # STEP 8: Save mapping
-    # --------------------------------------------------------
-
-    save_mapping(
         mapping
     )
 
-
-    # --------------------------------------------------------
-    # STEP 9: Show sample
-    # --------------------------------------------------------
-
-    show_sample(
-
-        chunks,
-
-        embeddings
-
+    # 7. Save NEW embeddings + mapping
+    save_outputs(
+        embeddings,
+        mapping
     )
-
-
-    # --------------------------------------------------------
-    # COMPLETE
-    # --------------------------------------------------------
 
     print()
     print("=" * 80)
     print("EMBEDDING PIPELINE COMPLETED SUCCESSFULLY")
     print("=" * 80)
 
-    print()
     print(
         "Chunks processed:",
         len(chunks)
@@ -604,24 +465,10 @@ def main():
         embeddings.shape[1]
     )
 
-    print()
-    print(
-        "Output directory:",
-        OUTPUT_DIR
-    )
-
-    print()
-    print(
-        "Next stage: FAISS indexing"
-    )
-
-    print("=" * 80)
-
 
 # ============================================================
-# RUN PROGRAM
+# RUN
 # ============================================================
 
 if __name__ == "__main__":
-
     main()
