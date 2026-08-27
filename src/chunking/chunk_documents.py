@@ -1,15 +1,52 @@
+from __future__ import annotations
+
+import copy
 import json
+import os
+import re
+import sys
 from pathlib import Path
+from typing import Any, Dict, List, Optional, Tuple
+
+
+# ============================================================
+# IMPORT SETUP
+# ============================================================
+
+SRC_DIR = Path(__file__).resolve().parents[1]
+
+if str(SRC_DIR) not in sys.path:
+    sys.path.insert(0, str(SRC_DIR))
+
+from processing.english_filter import english_only
 
 
 # ============================================================
 # PATHS
 # ============================================================
 
-BASE_DIR = Path(__file__).resolve().parents[2]
+def find_project_root() -> Path:
+    env_root = os.getenv("TENDER_PROJECT_ROOT")
 
-INPUT_FILE = (
-    BASE_DIR
+    if env_root:
+        return Path(env_root).expanduser().resolve()
+
+    here = Path(__file__).resolve()
+
+    for parent in [
+        here.parent,
+        *here.parents,
+    ]:
+        if (parent / "data").exists():
+            return parent
+
+    return here.parents[2]
+
+
+ROOT_DIR = find_project_root()
+
+SECTIONS_FILE = (
+    ROOT_DIR
     / "data"
     / "processed"
     / "sections"
@@ -17,550 +54,1151 @@ INPUT_FILE = (
 )
 
 METADATA_FILE = (
-    BASE_DIR
+    ROOT_DIR
     / "data"
     / "processed"
     / "metadata"
     / "tender_metadata.json"
 )
 
-OUTPUT_DIR = (
-    BASE_DIR
+CHUNKS_DIR = (
+    ROOT_DIR
     / "data"
     / "processed"
     / "chunks"
 )
 
-OUTPUT_FILE = OUTPUT_DIR / "chunks.json"
+EMBEDDINGS_DIR = (
+    ROOT_DIR
+    / "data"
+    / "processed"
+    / "embeddings"
+)
+
+CHUNKS_FILE = CHUNKS_DIR / "chunks.json"
+
+MAPPING_FILE = (
+    EMBEDDINGS_DIR
+    / "chunk_mapping.json"
+)
 
 
 # ============================================================
 # CHUNK CONFIGURATION
 # ============================================================
 
-CHUNK_SIZE = 300
-CHUNK_OVERLAP = 50
+TARGET_WORDS = 180
+MAX_WORDS = 240
+
+# Keep one source item overlap.
+OVERLAP_ITEMS = 1
 
 
 # ============================================================
-# LOAD JSON
+# HINDI / DEVANAGARI
 # ============================================================
 
-def load_json(file_path):
+DEVANAGARI_RE = re.compile(
+    r"[\u0900-\u097F\uA8E0-\uA8FF]"
+)
 
-    if not file_path.exists():
-        raise FileNotFoundError(
-            f"File not found:\n{file_path}"
+
+def contains_hindi(text: str) -> bool:
+    return bool(
+        DEVANAGARI_RE.search(
+            text or ""
         )
-
-    with open(
-        file_path,
-        "r",
-        encoding="utf-8"
-    ) as file:
-
-        return json.load(file)
-
-
-# ============================================================
-# SAVE JSON
-# ============================================================
-
-def save_json(file_path, data):
-
-    file_path.parent.mkdir(
-        parents=True,
-        exist_ok=True
     )
 
-    with open(
-        file_path,
-        "w",
-        encoding="utf-8"
-    ) as file:
 
-        json.dump(
-            data,
-            file,
-            indent=2,
-            ensure_ascii=False
+# ============================================================
+# OCR NOISE CLEANING
+# ============================================================
+
+def remove_ocr_decoration(text: str) -> str:
+    """
+    Remove obvious OCR decoration/noise while preserving
+    meaningful tender punctuation.
+
+    IMPORTANT:
+    We do NOT globally remove characters such as:
+        /
+        %
+        :
+        -
+        (
         )
 
+    because they can be legitimate tender data.
 
-# ============================================================
-# NORMALIZE METADATA
-# ============================================================
+    Examples that must remain valid:
 
-def build_metadata_index(metadata_data):
+        GEM/2026/B/7442665
+        24-06-2026 15:00:00
+        180 (Days)
+        50%
+        A/B
+    """
 
-    index = {}
-
-    # --------------------------------------------------------
-    # Case 1:
-    # {
-    #     "tenders": [...]
-    # }
-    # --------------------------------------------------------
-
-    if isinstance(metadata_data, dict):
-
-        tenders = metadata_data.get(
-            "tenders",
-            []
-        )
-
-        if isinstance(tenders, list):
-
-            for tender in tenders:
-
-                if not isinstance(tender, dict):
-                    continue
-
-                tender_id = tender.get(
-                    "tender_id"
-                )
-
-                bid_number = tender.get(
-                    "bid_number"
-                )
-
-                if tender_id:
-                    index[tender_id] = tender
-
-                if bid_number:
-                    index[bid_number] = tender
-
-        # ----------------------------------------------------
-        # Case 2:
-        # metadata keyed directly by tender_id
-        # ----------------------------------------------------
-
-        for key, value in metadata_data.items():
-
-            if isinstance(value, dict):
-
-                if key.startswith("tender_"):
-
-                    index[key] = value
-
-    # --------------------------------------------------------
-    # Case 3:
-    # metadata is a list
-    # --------------------------------------------------------
-
-    elif isinstance(metadata_data, list):
-
-        for tender in metadata_data:
-
-            if not isinstance(tender, dict):
-                continue
-
-            tender_id = tender.get(
-                "tender_id"
-            )
-
-            bid_number = tender.get(
-                "bid_number"
-            )
-
-            if tender_id:
-                index[tender_id] = tender
-
-            if bid_number:
-                index[bid_number] = tender
-
-    return index
-
-
-# ============================================================
-# CLEAN TEXT
-# ============================================================
-
-def clean_text(text):
-
-    if text is None:
+    if not text:
         return ""
 
-    text = str(text)
+    # --------------------------------------------------------
+    # Remove repeated isolated OCR marks at the beginning
+    # of a field.
+    #
+    # Examples:
+    #
+    #   / /Bid End Date/Time
+    #   ( ) /Bid Offer Validity
+    #   / ! /Ministry/State Name
+    #
+    # becomes approximately:
+    #
+    #   Bid End Date/Time
+    #   Bid Offer Validity
+    #   Ministry/State Name
+    # --------------------------------------------------------
 
-    text = text.replace(
-        "\r",
-        " "
+    text = re.sub(
+        r"(?m)^[\s/\\|(){}\[\]!@#$%^&*_=+~`.,;:'\"?-]+(?=[A-Za-z])",
+        "",
+        text,
     )
 
-    text = text.replace(
-        "\n",
-        " "
+    # --------------------------------------------------------
+    # Remove repeated OCR decorations immediately before
+    # a slash-delimited field name.
+    #
+    # Example:
+    #
+    #   / ! /Ministry/State Name
+    #
+    # -> Ministry/State Name
+    # --------------------------------------------------------
+
+    text = re.sub(
+        r"(?<![A-Za-z0-9])"
+        r"[\s/\\|(){}\[\]!@#$%^&*_=+~`.,;:'\"?-]{1,15}"
+        r"/(?=[A-Za-z][A-Za-z /&-]{1,80}\s*\|)",
+        "",
+        text,
     )
 
-    text = " ".join(
-        text.split()
+    # --------------------------------------------------------
+    # Remove isolated OCR symbol groups that occur between
+    # normal words.
+    #
+    # We deliberately require several non-alphanumeric symbols
+    # together so legitimate punctuation is not destroyed.
+    # --------------------------------------------------------
+
+    text = re.sub(
+        r"(?<=\s)"
+        r"(?:[^\w\s]|_){3,}"
+        r"(?=\s)",
+        " ",
+        text,
+    )
+
+    # --------------------------------------------------------
+    # Remove OCR garbage immediately before known labels.
+    # This is conservative and only targets label-like text.
+    # --------------------------------------------------------
+
+    known_labels = [
+        "Bid End Date/Time",
+        "Bid Opening Date/Time",
+        "Bid Offer Validity",
+        "Ministry/State Name",
+        "Department Name",
+        "Organisation Name",
+        "Office Name",
+        "Total Quantity",
+        "Item Category",
+        "Similar Category",
+        "Contract Period",
+        "Bid Number",
+        "Type of Bid",
+        "Document required from seller",
+        "Bid to RA enabled",
+        "Number of days for which Bid would be auto-extended",
+        "Number of Auto Extension count",
+    ]
+
+    for label in known_labels:
+        escaped = re.escape(label)
+
+        text = re.sub(
+            rf"(?<![A-Za-z0-9])"
+            rf"(?:[^\w\s]|_|\s){{1,20}}"
+            rf"(?={escaped}\b)",
+            "",
+            text,
+            flags=re.IGNORECASE,
+        )
+
+    # --------------------------------------------------------
+    # Clean repeated spaces.
+    # --------------------------------------------------------
+
+    text = re.sub(
+        r"[ \t]+",
+        " ",
+        text,
+    )
+
+    # --------------------------------------------------------
+    # Clean excessive blank lines.
+    # --------------------------------------------------------
+
+    text = re.sub(
+        r"\n{3,}",
+        "\n\n",
+        text,
     )
 
     return text.strip()
 
 
 # ============================================================
-# GET SECTION TITLE
+# TEXT CLEANING
 # ============================================================
 
-def get_section_title(section):
-
-    """
-    Extract section title from the actual sections.json
-    structure.
-
-    Supported keys:
-        title
-        section_title
-        name
-    """
-
-    if not isinstance(section, dict):
+def clean_text(text: Any) -> str:
+    if text is None:
         return ""
 
-    title = (
-        section.get("title")
-        or section.get("section_title")
-        or section.get("name")
-        or ""
+    text = str(text)
+
+    # --------------------------------------------------------
+    # English-only filtering.
+    # --------------------------------------------------------
+
+    text = english_only(text)
+
+    # --------------------------------------------------------
+    # Remove null/control characters.
+    # --------------------------------------------------------
+
+    text = text.replace(
+        "\x00",
+        " ",
     )
 
-    return clean_text(title)
-
-
-# ============================================================
-# GET SUBSECTION TITLE
-# ============================================================
-
-def get_subsection_title(subsection):
-
-    """
-    Extract subsection title.
-
-    Supported keys:
-        subsection_title
-        title
-        name
-    """
-
-    if not isinstance(subsection, dict):
-        return ""
-
-    title = (
-        subsection.get("subsection_title")
-        or subsection.get("title")
-        or subsection.get("name")
-        or ""
+    text = re.sub(
+        r"[\x01-\x08\x0b\x0c\x0e-\x1f\x7f]",
+        " ",
+        text,
     )
 
-    return clean_text(title)
+    # --------------------------------------------------------
+    # Normalize non-breaking spaces.
+    # --------------------------------------------------------
+
+    text = text.replace(
+        "\u00A0",
+        " ",
+    )
+
+    # --------------------------------------------------------
+    # OCR cleanup.
+    # --------------------------------------------------------
+
+    text = remove_ocr_decoration(
+        text
+    )
+
+    # --------------------------------------------------------
+    # Final whitespace cleanup.
+    # --------------------------------------------------------
+
+    text = re.sub(
+        r"[ \t]+",
+        " ",
+        text,
+    )
+
+    text = re.sub(
+        r"\n{3,}",
+        "\n\n",
+        text,
+    )
+
+    return text.strip()
 
 
 # ============================================================
-# WORD CHUNKING
+# WORD COUNT
 # ============================================================
 
-def create_word_chunks(
-    words,
-    chunk_size,
-    overlap
-):
-
-    if not words:
-        return []
-
-    if overlap >= chunk_size:
-
-        raise ValueError(
-            "CHUNK_OVERLAP must be smaller than CHUNK_SIZE."
-        )
-
-    step = chunk_size - overlap
-
-    chunks = []
-
-    start = 0
-
-    while start < len(words):
-
-        end = min(
-            start + chunk_size,
-            len(words)
-        )
-
-        chunk_words = words[
-            start:end
-        ]
-
-        if chunk_words:
-
-            chunks.append(
-                chunk_words
-            )
-
-        if end >= len(words):
-            break
-
-        start += step
-
-    return chunks
-
-
-# ============================================================
-# GET PAGE RANGE
-# ============================================================
-
-def get_page_range(items):
-
-    pages = []
-
-    for item in items:
-
-        page_no = item.get(
-            "page_no"
-        )
-
-        if isinstance(
-            page_no,
-            int
-        ):
-
-            pages.append(
-                page_no
-            )
-
-    if not pages:
-
-        return None, None
-
-    return (
-        min(pages),
-        max(pages)
+def word_count(text: str) -> int:
+    return len(
+        text.split()
     )
 
 
 # ============================================================
-# EXTRACT CONTENT ITEMS
+# PAGE
 # ============================================================
 
-def extract_content_items(
-    content
-):
+def get_page(
+    item: Dict
+) -> Optional[int]:
 
-    result = []
-
-    if not isinstance(
-        content,
-        list
+    for key in (
+        "page_no",
+        "page",
+        "page_number",
+        "page_start",
     ):
 
-        return result
+        value = item.get(key)
 
-    for item in content:
+        if value is not None:
 
-        if not isinstance(
-            item,
-            dict
-        ):
+            try:
+                return int(value)
 
-            continue
+            except (
+                ValueError,
+                TypeError,
+            ):
+                pass
 
-        text = clean_text(
-            item.get(
-                "text",
-                ""
+    return None
+
+
+# ============================================================
+# FIELD NORMALIZATION
+# ============================================================
+
+def normalize_field_name(
+    value: str
+) -> str:
+
+    value = clean_text(
+        value
+    ).lower()
+
+    value = re.sub(
+        r"[^a-z0-9]+",
+        " ",
+        value,
+    )
+
+    return re.sub(
+        r"\s+",
+        " ",
+        value,
+    ).strip()
+
+
+# ============================================================
+# FIELD / VALUE PARSING
+# ============================================================
+
+def parse_field_value(
+    text: str,
+    cells: Optional[List[str]] = None,
+):
+    """
+    Extract field/value metadata without removing evidence
+    from the original chunk text.
+    """
+
+    text = clean_text(text)
+
+    # --------------------------------------------------------
+    # Table cells
+    # --------------------------------------------------------
+
+    if cells:
+
+        clean_cells = [
+            clean_text(c)
+            for c in cells
+            if clean_text(c)
+        ]
+
+        if len(clean_cells) >= 2:
+
+            field = clean_cells[0]
+
+            value = " | ".join(
+                clean_cells[1:]
             )
-        )
 
-        if not text:
-            continue
+            if field and value:
+                return {
+                    "field": field,
+                    "value": value,
+                }
 
-        result.append(
-            {
-                "text": text,
-                "page_no": item.get(
-                    "page_no"
-                )
+    # --------------------------------------------------------
+    # Pipe separated field/value
+    # --------------------------------------------------------
+
+    if "|" in text:
+
+        parts = [
+            clean_text(x)
+            for x in text.split("|")
+            if clean_text(x)
+        ]
+
+        if len(parts) >= 2:
+
+            return {
+                "field": parts[0],
+                "value": " | ".join(
+                    parts[1:]
+                ),
             }
+
+    # --------------------------------------------------------
+    # Colon separated field/value
+    # --------------------------------------------------------
+
+    if ":" in text:
+
+        left, right = text.split(
+            ":",
+            1,
         )
+
+        left = clean_text(left)
+        right = clean_text(right)
+
+        if (
+            left
+            and right
+            and len(left.split()) <= 20
+        ):
+            return {
+                "field": left,
+                "value": right,
+            }
+
+    return None
+
+
+# ============================================================
+# ITEM NORMALIZATION
+# ============================================================
+
+def normalize_item(
+    item: Dict
+) -> Dict:
+
+    result = copy.deepcopy(
+        item
+    )
+
+    result["text"] = clean_text(
+        result.get(
+            "text",
+            "",
+        )
+    )
+
+    if (
+        "cells" in result
+        and isinstance(
+            result["cells"],
+            list,
+        )
+    ):
+
+        result["cells"] = [
+            clean_text(c)
+            for c in result["cells"]
+            if clean_text(c)
+        ]
 
     return result
 
 
 # ============================================================
-# BUILD SECTION UNITS
+# LONG ITEM SPLITTING
 # ============================================================
 
-def build_section_units(
-    section
-):
+def split_long_item(
+    item: Dict
+) -> List[Dict]:
 
-    units = []
+    text = item["text"]
 
-    section_id = section.get(
-        "section_id"
+    if word_count(text) <= MAX_WORDS:
+        return [item]
+
+    # --------------------------------------------------------
+    # Table rows remain atomic.
+    # --------------------------------------------------------
+
+    if str(
+        item.get("type", "")
+    ).lower() in {
+        "table_row",
+        "tablerow",
+    }:
+        return [item]
+
+    # --------------------------------------------------------
+    # Sentence split.
+    # --------------------------------------------------------
+
+    sentences = re.split(
+        r"(?<=[.!?])\s+",
+        text,
     )
 
-    # --------------------------------------------------------
-    # DIRECT SECTION CONTENT
-    # --------------------------------------------------------
+    parts = []
 
-    direct_content = extract_content_items(
-        section.get(
-            "content",
-            []
+    current = []
+    current_words = 0
+
+    for sentence in sentences:
+
+        sentence = clean_text(
+            sentence
         )
+
+        if not sentence:
+            continue
+
+        n = word_count(
+            sentence
+        )
+
+        # ----------------------------------------------------
+        # One sentence exceeds MAX_WORDS.
+        # ----------------------------------------------------
+
+        if n > MAX_WORDS:
+
+            if current:
+
+                parts.append(
+                    " ".join(current)
+                )
+
+                current = []
+                current_words = 0
+
+            words = sentence.split()
+
+            for i in range(
+                0,
+                len(words),
+                MAX_WORDS,
+            ):
+
+                parts.append(
+                    " ".join(
+                        words[
+                            i:i + MAX_WORDS
+                        ]
+                    )
+                )
+
+            continue
+
+        # ----------------------------------------------------
+        # Current chunk would become too large.
+        # ----------------------------------------------------
+
+        if (
+            current
+            and current_words + n > MAX_WORDS
+        ):
+
+            parts.append(
+                " ".join(current)
+            )
+
+            current = []
+            current_words = 0
+
+        current.append(
+            sentence
+        )
+
+        current_words += n
+
+    if current:
+
+        parts.append(
+            " ".join(current)
+        )
+
+    output = []
+
+    for index, part in enumerate(parts):
+
+        new_item = copy.deepcopy(
+            item
+        )
+
+        new_item["text"] = part
+
+        new_item["split_part"] = index
+
+        new_item["split_source"] = True
+
+        output.append(
+            new_item
+        )
+
+    return output
+
+
+# ============================================================
+# PREPARE ITEMS
+# ============================================================
+
+def prepare_items(
+    content: List[Dict]
+) -> List[Dict]:
+
+    items = []
+
+    for item in content:
+
+        if not isinstance(
+            item,
+            dict,
+        ):
+            continue
+
+        normalized = normalize_item(
+            item
+        )
+
+        if not normalized["text"]:
+            continue
+
+        items.extend(
+            split_long_item(
+                normalized
+            )
+        )
+
+    return items
+
+
+# ============================================================
+# MAKE CHUNKS
+# ============================================================
+
+def make_chunks(
+    items: List[Dict]
+) -> List[
+    Tuple[
+        List[Dict],
+        int,
+        int,
+    ]
+]:
+
+    if not items:
+        return []
+
+    results = []
+
+    start = 0
+
+    while start < len(items):
+
+        current: List[Dict] = []
+
+        current_words = 0
+
+        end = start
+
+        while end < len(items):
+
+            item = items[end]
+
+            n = word_count(
+                item.get(
+                    "text",
+                    "",
+                )
+            )
+
+            # ------------------------------------------------
+            # Do not exceed MAX_WORDS.
+            # ------------------------------------------------
+
+            if (
+                current
+                and current_words + n > MAX_WORDS
+            ):
+                break
+
+            current.append(
+                item
+            )
+
+            current_words += n
+
+            end += 1
+
+            if current_words >= TARGET_WORDS:
+                break
+
+        if not current:
+
+            current = [
+                items[start]
+            ]
+
+            end = start + 1
+
+        results.append(
+            (
+                current,
+                start,
+                end,
+            )
+        )
+
+        if end >= len(items):
+            break
+
+        # ----------------------------------------------------
+        # One-item overlap.
+        # ----------------------------------------------------
+
+        overlap_start = max(
+            start + 1,
+            end - OVERLAP_ITEMS,
+        )
+
+        start = overlap_start
+
+    return results
+
+
+# ============================================================
+# CHUNK TEXT
+# ============================================================
+
+def chunk_text_from_items(
+    items: List[Dict]
+) -> str:
+
+    texts = [
+        clean_text(
+            x.get(
+                "text",
+                "",
+            )
+        )
+        for x in items
+    ]
+
+    return "\n".join(
+        x
+        for x in texts
+        if x
     )
 
-    if direct_content:
 
-        units.append(
-            {
-                "subsection_id": None,
-                "subsection_title": None,
-                "content": direct_content,
-                "order": 0,
-                "first_page": (
-                    get_page_range(
-                        direct_content
-                    )[0]
-                    if get_page_range(
-                        direct_content
-                    )[0] is not None
-                    else 999999
+# ============================================================
+# PAGE RANGE
+# ============================================================
+
+def page_range(
+    items: List[Dict]
+) -> Tuple[
+    Optional[int],
+    Optional[int],
+]:
+
+    pages = []
+
+    for item in items:
+
+        page = get_page(
+            item
+        )
+
+        if page is not None:
+            pages.append(page)
+
+        page_end = item.get(
+            "page_end"
+        )
+
+        if page_end is not None:
+
+            try:
+                pages.append(
+                    int(page_end)
                 )
+
+            except (
+                ValueError,
+                TypeError,
+            ):
+                pass
+
+    if not pages:
+        return None, None
+
+    return (
+        min(pages),
+        max(pages),
+    )
+
+
+# ============================================================
+# STRUCTURED FIELD VALUE QUALITY
+# ============================================================
+
+def is_meaningful_field_value(value: str) -> bool:
+    """
+    Return True only for meaningful structured values.
+
+    Ignore OCR/redaction-only placeholders such as:
+        ***********
+        #######
+        .....
+        -----
+        |||||
+
+    Keep real tender values such as:
+        180 (Days)
+        7
+        Yes
+        24-06-2026 15:00:00
+        GEM/2026/B/7442665
+    """
+    value = clean_text(value)
+
+    if not value:
+        return False
+
+    # Pure placeholder / punctuation-only values.
+    if re.fullmatch(r"[\W_]+", value, flags=re.UNICODE):
+        return False
+
+    # Common OCR/redaction placeholders.
+    if re.fullmatch(r"[*#._\-+=~^|\\/]{3,}", value):
+        return False
+
+    # Require at least one alphanumeric character.
+    if not any(ch.isalnum() for ch in value):
+        return False
+
+    return True
+
+
+# ============================================================
+# STRUCTURED FIELDS
+# ============================================================
+
+def extract_structured_fields(
+    items: List[Dict]
+) -> List[Dict]:
+
+    fields = []
+
+    for item in items:
+
+        parsed = parse_field_value(
+            item.get(
+                "text",
+                "",
+            ),
+            item.get(
+                "cells"
+            ),
+        )
+
+        if not parsed:
+            continue
+
+        field = clean_text(
+            parsed["field"]
+        )
+
+        value = clean_text(
+            parsed["value"]
+        )
+
+        if not field:
+            continue
+
+        # Do not create structured metadata from OCR/redaction
+        # placeholders such as ***********.
+        if not is_meaningful_field_value(value):
+            continue
+
+        fields.append(
+            {
+                "field": field,
+                "normalized_field":
+                    normalize_field_name(
+                        field
+                    ),
+                "value": value,
             }
         )
 
     # --------------------------------------------------------
-    # SUBSECTIONS
+    # Exact deduplication.
     # --------------------------------------------------------
 
-    subsections = section.get(
-        "subsections",
-        []
+    seen = set()
+
+    unique = []
+
+    for field in fields:
+
+        key = (
+            field[
+                "normalized_field"
+            ],
+            field[
+                "value"
+            ].lower(),
+        )
+
+        if key in seen:
+            continue
+
+        seen.add(key)
+
+        unique.append(
+            field
+        )
+
+    return unique
+
+
+# ============================================================
+# EMBEDDING TEXT
+# ============================================================
+
+def build_embedding_text(
+    section_title: str,
+    subsection_title: Optional[str],
+    text: str,
+) -> str:
+
+    parts = []
+
+    if section_title:
+
+        parts.append(
+            f"Section: "
+            f"{clean_text(section_title)}"
+        )
+
+    if subsection_title:
+
+        parts.append(
+            f"Subsection: "
+            f"{clean_text(subsection_title)}"
+        )
+
+    cleaned_text = clean_text(
+        text
     )
 
-    if not isinstance(
-        subsections,
-        list
+    if cleaned_text:
+        parts.append(
+            cleaned_text
+        )
+
+    return "\n".join(
+        x
+        for x in parts
+        if x
+    )
+
+
+# ============================================================
+# JSON
+# ============================================================
+
+def load_json(
+    path: Path
+):
+
+    with path.open(
+        "r",
+        encoding="utf-8",
+    ) as f:
+
+        return json.load(f)
+
+
+# ============================================================
+# METADATA CLEANING
+# ============================================================
+
+def clean_metadata(
+    value
+):
+
+    if isinstance(
+        value,
+        str,
     ):
 
-        subsections = []
+        return clean_text(
+            value
+        )
 
-    for index, subsection in enumerate(
-        subsections,
-        start=1
+    if isinstance(
+        value,
+        list,
+    ):
+
+        result = []
+
+        for item in value:
+
+            cleaned = clean_metadata(
+                item
+            )
+
+            if cleaned not in (
+                "",
+                None,
+                [],
+                {},
+            ):
+
+                result.append(
+                    cleaned
+                )
+
+        return result
+
+    if isinstance(
+        value,
+        dict,
+    ):
+
+        result = {}
+
+        for key, val in value.items():
+
+            cleaned_key = clean_text(
+                key
+            )
+
+            cleaned_value = (
+                clean_metadata(
+                    val
+                )
+            )
+
+            if cleaned_key:
+
+                result[
+                    cleaned_key
+                ] = cleaned_value
+
+        return result
+
+    return value
+
+
+# ============================================================
+# METADATA INDEX
+# ============================================================
+
+def build_metadata_index(
+    data: Any
+) -> Dict[str, Dict]:
+
+    index = {}
+
+    def add(
+        tender
     ):
 
         if not isinstance(
-            subsection,
-            dict
+            tender,
+            dict,
+        ):
+            return
+
+        tender_id = tender.get(
+            "tender_id"
+        )
+
+        bid_number = tender.get(
+            "bid_number"
+        )
+
+        tender = clean_metadata(
+            tender
+        )
+
+        if tender_id:
+
+            index[
+                str(tender_id)
+            ] = tender
+
+        if bid_number:
+
+            index[
+                str(
+                    bid_number
+                ).upper()
+            ] = tender
+
+    if isinstance(
+        data,
+        list,
+    ):
+
+        for tender in data:
+            add(tender)
+
+    elif isinstance(
+        data,
+        dict,
+    ):
+
+        tenders = data.get(
+            "tenders"
+        )
+
+        if isinstance(
+            tenders,
+            list,
         ):
 
-            continue
+            for tender in tenders:
+                add(tender)
 
-        subsection_id = (
-            subsection.get(
-                "subsection_id"
-            )
-            or
-            subsection.get(
-                "id"
-            )
-        )
+        for key, value in data.items():
 
-        subsection_title = get_subsection_title(
-            subsection
-        )
+            if isinstance(
+                value,
+                dict,
+            ):
 
-        # ----------------------------------------------------
-        # If detector did not create subsection_id,
-        # create a stable one.
-        # ----------------------------------------------------
+                if (
+                    str(key).startswith(
+                        "tender_"
+                    )
+                    or "bid_number"
+                    in value
+                ):
 
-        if not subsection_id:
+                    add(value)
 
-            subsection_id = (
-                f"{section_id}"
-                f"_subsection_"
-                f"{index:03d}"
-            )
-
-        subsection_content = extract_content_items(
-            subsection.get(
-                "content",
-                []
-            )
-        )
-
-        # ----------------------------------------------------
-        # Some detector versions may store heading separately.
-        # ----------------------------------------------------
-
-        heading_text = clean_text(
-            subsection.get(
-                "text",
-                ""
-            )
-        )
-
-        if heading_text:
-
-            heading_page = subsection.get(
-                "page_no"
-            )
-
-            heading_item = {
-                "text": heading_text,
-                "page_no": heading_page
-            }
-
-            subsection_content.insert(
-                0,
-                heading_item
-            )
-
-        if not subsection_content:
-            continue
-
-        first_page, _ = get_page_range(
-            subsection_content
-        )
-
-        units.append(
-            {
-                "subsection_id": subsection_id,
-                "subsection_title": subsection_title,
-                "content": subsection_content,
-                "order": index,
-                "first_page": (
-                    first_page
-                    if first_page is not None
-                    else 999999
-                )
-            }
-        )
-
-    # --------------------------------------------------------
-    # Sort units by page.
-    # --------------------------------------------------------
-
-    units.sort(
-        key=lambda x: (
-            x.get(
-                "first_page",
-                0
-            ),
-            x.get(
-                "order",
-                0
-            )
-        )
-    )
-
-    return units
+    return index
 
 
 # ============================================================
@@ -568,29 +1206,20 @@ def build_section_units(
 # ============================================================
 
 def create_chunks(
-    sections_data,
-    metadata_index
+    sections_data: Dict,
+    metadata_index: Dict[str, Dict],
 ):
 
     final_chunks = []
 
-    vector_counter = 0
+    mapping = []
 
-    tenders = sections_data.get(
+    vector_index = 0
+
+    for tender in sections_data.get(
         "tenders",
-        []
-    )
-
-    if not isinstance(tenders, list):
-
-        raise ValueError(
-            "'tenders' must be a list in sections.json."
-        )
-
-    for tender in tenders:
-
-        if not isinstance(tender, dict):
-            continue
+        [],
+    ):
 
         tender_id = tender.get(
             "tender_id"
@@ -604,510 +1233,659 @@ def create_chunks(
             metadata_index.get(
                 tender_id
             )
-            or
-            metadata_index.get(
-                bid_number
+            or metadata_index.get(
+                str(
+                    bid_number
+                ).upper()
+                if bid_number
+                else ""
             )
             or {}
         )
 
-        sections = tender.get(
+        for section in tender.get(
             "sections",
-            []
-        )
-
-        if not isinstance(
-            sections,
-            list
+            [],
         ):
-
-            continue
-
-        for section in sections:
-
-            if not isinstance(
-                section,
-                dict
-            ):
-
-                continue
 
             section_id = section.get(
                 "section_id"
             )
 
-            # =================================================
-            # IMPORTANT FIX
-            # =================================================
-            # Your sections.json uses "title".
-            # We now correctly support:
-            #
-            #   title
-            #   section_title
-            #   name
-            #
-            # This prevents section_title from becoming "".
-            # =================================================
-
-            section_title = get_section_title(
-                section
+            section_title = clean_text(
+                section.get(
+                    "title"
+                )
+                or section.get(
+                    "section_title"
+                )
+                or section.get(
+                    "name"
+                )
+                or "General"
             )
 
-            # -------------------------------------------------
-            # Validate section title
-            # -------------------------------------------------
+            units = [
+                {
+                    "subsection_id": None,
+                    "subsection_title": None,
+                    "content":
+                        section.get(
+                            "content",
+                            [],
+                        ),
+                }
+            ]
 
-            if not section_title:
+            for subsection in section.get(
+                "subsections",
+                [],
+            ):
 
-                print()
-                print(
-                    "WARNING: Empty section title"
+                units.append(
+                    {
+                        "subsection_id":
+                            subsection.get(
+                                "subsection_id"
+                            ),
+                        "subsection_title":
+                            clean_text(
+                                subsection.get(
+                                    "title"
+                                )
+                                or subsection.get(
+                                    "subsection_title"
+                                )
+                                or subsection.get(
+                                    "name"
+                                )
+                                or ""
+                            ),
+                        "content":
+                            subsection.get(
+                                "content",
+                                [],
+                            ),
+                    }
                 )
-
-                print(
-                    "Tender:",
-                    tender_id
-                )
-
-                print(
-                    "Section ID:",
-                    section_id
-                )
-
-                print(
-                    "Available section keys:",
-                    list(section.keys())
-                )
-
-            units = build_section_units(
-                section
-            )
 
             for unit in units:
 
-                subsection_id = unit.get(
-                    "subsection_id"
+                items = prepare_items(
+                    unit["content"]
                 )
 
-                subsection_title = unit.get(
-                    "subsection_title"
+                if not items:
+                    continue
+
+                chunks_for_unit = make_chunks(
+                    items
                 )
 
-                content_items = unit.get(
-                    "content",
-                    []
-                )
+                for (
+                    chunk_items,
+                    _,
+                    _,
+                ) in chunks_for_unit:
 
-                # ------------------------------------------------
-                # Convert content into one text stream.
-                # ------------------------------------------------
-
-                texts = []
-
-                for item in content_items:
-
-                    text = clean_text(
-                        item.get(
-                            "text",
-                            ""
+                    text = (
+                        chunk_text_from_items(
+                            chunk_items
                         )
                     )
 
-                    if text:
-
-                        texts.append(
-                            text
-                        )
-
-                if not texts:
-                    continue
-
-                complete_text = " ".join(
-                    texts
-                )
-
-                words = complete_text.split()
-
-                word_chunks = create_word_chunks(
-                    words,
-                    CHUNK_SIZE,
-                    CHUNK_OVERLAP
-                )
-
-                for local_index, chunk_words in enumerate(
-                    word_chunks
-                ):
-
-                    chunk_text = " ".join(
-                        chunk_words
-                    ).strip()
-
-                    if not chunk_text:
+                    if not text:
                         continue
 
-                    # ------------------------------------------------
-                    # Page range
-                    # ------------------------------------------------
-
-                    chunk_pages = []
-
-                    chunk_lower = chunk_text.lower()
-
-                    for item in content_items:
-
-                        item_text = clean_text(
-                            item.get(
-                                "text",
-                                ""
-                            )
+                    fields = (
+                        extract_structured_fields(
+                            chunk_items
                         )
+                    )
 
-                        page_no = item.get(
-                            "page_no"
+                    page_start, page_end = (
+                        page_range(
+                            chunk_items
                         )
-
-                        if (
-                            item_text
-                            and
-                            page_no is not None
-                            and
-                            item_text.lower()
-                            in chunk_lower
-                        ):
-
-                            chunk_pages.append(
-                                page_no
-                            )
-
-                    # ------------------------------------------------
-                    # If exact matching doesn't work,
-                    # use the complete unit page range.
-                    # ------------------------------------------------
-
-                    if chunk_pages:
-
-                        page_start = min(
-                            chunk_pages
-                        )
-
-                        page_end = max(
-                            chunk_pages
-                        )
-
-                    else:
-
-                        page_start, page_end = get_page_range(
-                            content_items
-                        )
-
-                    # ------------------------------------------------
-                    # Chunk ID
-                    # ------------------------------------------------
+                    )
 
                     chunk_id = (
                         f"{tender_id}_"
                         f"{section_id}_"
                         f"chunk_"
-                        f"{vector_counter:04d}"
+                        f"{vector_index:05d}"
                     )
 
-                    # ------------------------------------------------
-                    # Copy tender metadata
-                    # ------------------------------------------------
-
-                    metadata = {}
+                    metadata = copy.deepcopy(
+                        tender_metadata
+                    )
 
                     if isinstance(
-                        tender_metadata,
-                        dict
+                        metadata,
+                        dict,
                     ):
 
-                        metadata = json.loads(
-                            json.dumps(
-                                tender_metadata
-                            )
+                        metadata.pop(
+                            "tender_id",
+                            None,
                         )
 
-                    # ------------------------------------------------
-                    # Remove fields that stay at chunk level.
-                    # ------------------------------------------------
+                        metadata.pop(
+                            "bid_number",
+                            None,
+                        )
 
-                    metadata.pop(
-                        "tender_id",
-                        None
-                    )
+                    metadata[
+                        "structured_fields"
+                    ] = fields
 
-                    metadata.pop(
-                        "bid_number",
-                        None
-                    )
-
-                    # ------------------------------------------------
-                    # Preserve subsection metadata
-                    # ------------------------------------------------
-
-                    metadata["subsection_id"] = (
-                        subsection_id
-                    )
-
-                    metadata["subsection_title"] = (
-                        subsection_title
+                    embedding_text = (
+                        build_embedding_text(
+                            section_title,
+                            unit[
+                                "subsection_title"
+                            ],
+                            text,
+                        )
                     )
 
                     # ------------------------------------------------
-                    # Create chunk
+                    # Final safety check.
                     # ------------------------------------------------
+
+                    if contains_hindi(
+                        text
+                    ):
+                        raise ValueError(
+                            f"Hindi text remains "
+                            f"before chunk creation: "
+                            f"{chunk_id}"
+                        )
+
+                    if contains_hindi(
+                        embedding_text
+                    ):
+                        raise ValueError(
+                            f"Hindi text remains "
+                            f"in embedding text: "
+                            f"{chunk_id}"
+                        )
 
                     chunk = {
 
-                        "chunk_id": chunk_id,
+                        "chunk_id":
+                            chunk_id,
 
-                        "tender_id": tender_id,
+                        "vector_index":
+                            vector_index,
 
-                        "bid_number": bid_number,
+                        "tender_id":
+                            tender_id,
 
-                        "section_id": section_id,
+                        "bid_number":
+                            bid_number,
 
-                        "section_title": section_title,
+                        "section_id":
+                            section_id,
 
-                        "subsection_id": subsection_id,
+                        "section_title":
+                            section_title,
 
-                        "subsection_title": subsection_title,
+                        "subsection_id":
+                            unit[
+                                "subsection_id"
+                            ],
 
-                        "page_start": page_start,
+                        "subsection_title":
+                            unit[
+                                "subsection_title"
+                            ] or None,
 
-                        "page_end": page_end,
+                        "page_start":
+                            page_start,
 
-                        "text": chunk_text,
+                        "page_end":
+                            page_end,
 
-                        "word_count": len(
-                            chunk_words
-                        ),
+                        "text":
+                            text,
 
-                        "metadata": metadata,
+                        "embedding_text":
+                            embedding_text,
+
+                        "word_count":
+                            word_count(text),
+
+                        "structured_fields":
+                            fields,
+
+                        "source_items": [
+
+                            {
+                                "type":
+                                    item.get(
+                                        "type"
+                                    ),
+
+                                "text":
+                                    clean_text(
+                                        item.get(
+                                            "text",
+                                            "",
+                                        )
+                                    ),
+
+                                "page_no":
+                                    get_page(
+                                        item
+                                    ),
+
+                                "table_index":
+                                    item.get(
+                                        "table_index"
+                                    ),
+
+                                "row_index":
+                                    item.get(
+                                        "row_index"
+                                    ),
+                            }
+
+                            for item
+                            in chunk_items
+                        ],
+
+                        "metadata":
+                            metadata,
 
                         "source": {
 
-                            "document": bid_number,
+                            "document":
+                                bid_number,
 
-                            "section": section_title,
+                            "section":
+                                section_title,
 
-                            "subsection": subsection_title,
+                            "subsection":
+                                unit[
+                                    "subsection_title"
+                                ] or None,
 
-                            "page_start": page_start,
+                            "page_start":
+                                page_start,
 
-                            "page_end": page_end
-
-                        }
+                            "page_end":
+                                page_end,
+                        },
                     }
 
                     final_chunks.append(
                         chunk
                     )
 
-                    vector_counter += 1
+                    mapping.append(
+                        {
+                            "vector_index":
+                                vector_index,
 
-    return final_chunks
+                            "chunk_id":
+                                chunk_id,
+
+                            "tender_id":
+                                tender_id,
+
+                            "bid_number":
+                                bid_number,
+
+                            "section_id":
+                                section_id,
+
+                            "section_title":
+                                section_title,
+
+                            "subsection_id":
+                                unit[
+                                    "subsection_id"
+                                ],
+
+                            "subsection_title":
+                                unit[
+                                    "subsection_title"
+                                ] or None,
+
+                            "page_start":
+                                page_start,
+
+                            "page_end":
+                                page_end,
+                        }
+                    )
+
+                    vector_index += 1
+
+    return (
+        final_chunks,
+        mapping,
+    )
 
 
 # ============================================================
-# VALIDATE CHUNKS
+# VALIDATION
 # ============================================================
 
-def validate_chunks(chunks):
+def validate(
+    chunks,
+    mapping,
+):
+    """
+    Validate chunk integrity before writing chunks.json.
 
-    print()
-    print("=" * 80)
-    print("VALIDATING CHUNKS")
-    print("=" * 80)
+    Duplicate embedding text is NOT treated as an error.
+
+    The same tender clause can legitimately occur in multiple
+    chunks/tenders. Retrieval must use metadata such as:
+
+        tender_id
+        bid_number
+        page
+        section
+
+    to distinguish them.
+    """
 
     if not chunks:
+        raise ValueError(
+            "No chunks generated."
+        )
+
+    if len(chunks) != len(mapping):
 
         raise ValueError(
-            "No chunks were generated."
+            "Chunk/mapping mismatch: "
+            f"{len(chunks)} != "
+            f"{len(mapping)}"
         )
 
     ids = set()
 
-    subsection_count = 0
+    embedding_texts = set()
 
-    no_subsection_count = 0
+    duplicate_embedding_count = 0
 
-    empty_section_title_count = 0
+    # ========================================================
+    # MAIN VALIDATION LOOP
+    # ========================================================
 
-    empty_subsection_title_count = 0
+    for i, (
+        chunk,
+        map_item,
+    ) in enumerate(
+        zip(
+            chunks,
+            mapping,
+        )
+    ):
 
-    section_title_map = {}
+        # ----------------------------------------------------
+        # Vector index
+        # ----------------------------------------------------
 
-    for chunk in chunks:
+        if chunk[
+            "vector_index"
+        ] != i:
+
+            raise ValueError(
+                f"Bad chunk vector index "
+                f"at {i}"
+            )
+
+        if map_item[
+            "vector_index"
+        ] != i:
+
+            raise ValueError(
+                f"Bad mapping vector index "
+                f"at {i}"
+            )
 
         # ----------------------------------------------------
         # Chunk ID
         # ----------------------------------------------------
 
-        chunk_id = chunk.get(
-            "chunk_id"
-        )
-
-        if not chunk_id:
+        if (
+            chunk["chunk_id"]
+            != map_item["chunk_id"]
+        ):
 
             raise ValueError(
-                "Chunk without chunk_id found."
+                f"Chunk/mapping ID mismatch "
+                f"at {i}"
             )
 
-        if chunk_id in ids:
+        if (
+            chunk["chunk_id"]
+            in ids
+        ):
 
             raise ValueError(
-                f"Duplicate chunk_id: {chunk_id}"
+                "Duplicate chunk ID: "
+                f"{chunk['chunk_id']}"
             )
 
         ids.add(
-            chunk_id
+            chunk["chunk_id"]
         )
 
         # ----------------------------------------------------
-        # Section title validation
+        # Empty text
         # ----------------------------------------------------
 
-        section_id = chunk.get(
-            "section_id"
-        )
+        if not chunk[
+            "text"
+        ].strip():
 
-        section_title = chunk.get(
-            "section_title"
-        )
+            raise ValueError(
+                "Empty chunk text: "
+                f"{chunk['chunk_id']}"
+            )
 
-        if not section_title:
+        # ----------------------------------------------------
+        # Maximum size
+        # ----------------------------------------------------
 
-            empty_section_title_count += 1
-
-        else:
-
-            # Check that the same section_id
-            # always has the same title.
-
-            if section_id in section_title_map:
-
-                old_title = section_title_map[
-                    section_id
-                ]
-
-                if old_title != section_title:
-
-                    raise ValueError(
-                        "Section title mismatch:\n"
-                        f"Section ID: {section_id}\n"
-                        f"Previous title: {old_title}\n"
-                        f"Current title: {section_title}"
+        if (
+            chunk["word_count"]
+            > MAX_WORDS
+            and not any(
+                str(
+                    item.get(
+                        "type",
+                        "",
                     )
+                ).lower()
+                in {
+                    "table_row",
+                    "tablerow",
+                }
+                for item
+                in chunk[
+                    "source_items"
+                ]
+            )
+        ):
 
-            else:
-
-                section_title_map[
-                    section_id
-                ] = section_title
+            raise ValueError(
+                "Chunk exceeds "
+                "MAX_WORDS: "
+                f"{chunk['chunk_id']} = "
+                f"{chunk['word_count']}"
+            )
 
         # ----------------------------------------------------
-        # Subsection validation
+        # Page range
         # ----------------------------------------------------
 
-        subsection_id = chunk.get(
-            "subsection_id"
+        if (
+            chunk["page_start"]
+            is not None
+            and
+            chunk["page_end"]
+            is not None
+            and
+            chunk["page_start"]
+            > chunk["page_end"]
+        ):
+
+            raise ValueError(
+                "Invalid page range: "
+                f"{chunk['chunk_id']}"
+            )
+
+        # ----------------------------------------------------
+        # Hindi validation
+        # ----------------------------------------------------
+
+        if contains_hindi(
+            chunk["text"]
+        ):
+
+            raise ValueError(
+                "Hindi text remains in "
+                f"{chunk['chunk_id']}"
+            )
+
+        if contains_hindi(
+            chunk["embedding_text"]
+        ):
+
+            raise ValueError(
+                "Hindi text remains in "
+                "embedding text "
+                f"{chunk['chunk_id']}"
+            )
+
+        # ----------------------------------------------------
+        # Duplicate embedding text
+        # ----------------------------------------------------
+
+        embedding_key = (
+            chunk[
+                "embedding_text"
+            ]
+            .strip()
         )
 
-        subsection_title = chunk.get(
-            "subsection_title"
-        )
+        if embedding_key in embedding_texts:
 
-        if subsection_id:
-
-            subsection_count += 1
-
-            # A subsection ID should have a title.
-
-            if not subsection_title:
-
-                empty_subsection_title_count += 1
+            duplicate_embedding_count += 1
 
         else:
 
-            no_subsection_count += 1
+            embedding_texts.add(
+                embedding_key
+            )
 
-            # Direct section content should have
-            # no subsection title.
+        # ----------------------------------------------------
+        # Structured field validation
+        # ----------------------------------------------------
 
-            if subsection_title:
+        source_text = clean_text(
+            chunk["text"]
+        ).lower()
+
+        # Normalize whitespace and harmless OCR punctuation
+        # for evidence comparison only.
+        source_search_text = re.sub(
+            r"[^a-z0-9]+",
+            " ",
+            source_text,
+        ).strip()
+
+        for field in chunk.get(
+            "structured_fields",
+            [],
+        ):
+
+            field_name = clean_text(
+                field.get(
+                    "field",
+                    "",
+                )
+            ).lower()
+
+            field_value = clean_text(
+                field.get(
+                    "value",
+                    "",
+                )
+            ).lower()
+
+            field_search = re.sub(
+                r"[^a-z0-9]+",
+                " ",
+                field_name,
+            ).strip()
+
+            value_search = re.sub(
+                r"[^a-z0-9]+",
+                " ",
+                field_value,
+            ).strip()
+
+            if (
+                field_search
+                and field_search
+                not in source_search_text
+            ):
 
                 raise ValueError(
-                    "Chunk has subsection_title "
-                    "but no subsection_id:\n"
-                    f"{chunk_id}"
+                    "Structured field is "
+                    "missing from source text: "
+                    f"{chunk['chunk_id']} "
+                    f"-> {field_name}"
                 )
 
-    # --------------------------------------------------------
-    # Print results
-    # --------------------------------------------------------
+            if (
+                value_search
+                and value_search
+                not in source_search_text
+            ):
 
-    print(
-        "Total chunks:",
-        len(chunks)
-    )
+                raise ValueError(
+                    "Structured value is "
+                    "missing from source text: "
+                    f"{chunk['chunk_id']} "
+                    f"-> {field_value}"
+                )
 
-    print(
-        "Chunks with subsection:",
-        subsection_count
-    )
 
-    print(
-        "Chunks without subsection:",
-        no_subsection_count
-    )
+    # ========================================================
+    # DUPLICATE WARNING
+    #
+    # IMPORTANT:
+    # This is intentionally OUTSIDE the loop.
+    # ========================================================
 
-    print(
-        "Unique chunk IDs:",
-        len(ids)
-    )
+    if duplicate_embedding_count > 0:
 
-    print(
-        "Chunks with empty section_title:",
-        empty_section_title_count
-    )
-
-    print(
-        "Chunks with empty subsection_title:",
-        empty_subsection_title_count
-    )
-
-    # --------------------------------------------------------
-    # Section title must never be empty
-    # --------------------------------------------------------
-
-    if empty_section_title_count > 0:
-
-        raise ValueError(
-            "ERROR: Some chunks have an empty section_title. "
-            "Check sections.json and section-title extraction."
+        print(
+            "WARNING:",
+            duplicate_embedding_count,
+            "duplicate embedding-text "
+            "occurrence(s) found.",
         )
 
-    # --------------------------------------------------------
-    # Subsection with ID must have title
-    # --------------------------------------------------------
-
-    if empty_subsection_title_count > 0:
-
-        raise ValueError(
-            "ERROR: Some chunks have subsection_id "
-            "but empty subsection_title."
+        print(
+            "Duplicate texts were kept "
+            "because they may belong to "
+            "different tenders/pages."
         )
 
-    # --------------------------------------------------------
-    # Final success message
-    # --------------------------------------------------------
+    else:
 
-    print()
-    print(
-        "All chunk metadata validations passed."
-    )
+        print(
+            "Duplicate embedding texts: 0"
+        )
 
 
 # ============================================================
@@ -1116,161 +1894,189 @@ def validate_chunks(chunks):
 
 def main():
 
-    print()
-    print("=" * 80)
-    print("SECTION-WISE SUBSECTION-AWARE CHUNKING")
-    print("=" * 80)
-
-    print()
-    print("Input:")
-    print(INPUT_FILE)
-
-    print()
-    print("Metadata:")
-    print(METADATA_FILE)
-
-    print()
-    print("Output:")
-    print(OUTPUT_FILE)
-
-    print()
     print(
-        f"Chunk size: {CHUNK_SIZE} words"
+        "=" * 80
     )
 
     print(
-        f"Chunk overlap: {CHUNK_OVERLAP} words"
+        "FINAL STRUCTURE-PRESERVING "
+        "TENDER CHUNKING"
+    )
+
+    print(
+        "=" * 80
     )
 
     # --------------------------------------------------------
-    # Load sections
+    # Load sections.
     # --------------------------------------------------------
 
     sections_data = load_json(
-        INPUT_FILE
-    )
-
-    print()
-    print(
-        "Sections loaded successfully."
+        SECTIONS_FILE
     )
 
     # --------------------------------------------------------
-    # Load metadata
+    # Load metadata if available.
     # --------------------------------------------------------
 
     if METADATA_FILE.exists():
 
-        metadata_data = load_json(
-            METADATA_FILE
-        )
-
-        metadata_index = build_metadata_index(
-            metadata_data
-        )
-
-        print(
-            "Tender metadata loaded:",
-            len(metadata_index)
+        metadata_index = (
+            build_metadata_index(
+                load_json(
+                    METADATA_FILE
+                )
+            )
         )
 
     else:
 
-        print(
-            "Tender metadata file not found."
-        )
-
-        print(
-            "Continuing without tender metadata."
-        )
-
         metadata_index = {}
 
     # --------------------------------------------------------
-    # Create chunks
+    # Create chunks.
     # --------------------------------------------------------
 
-    chunks = create_chunks(
-        sections_data,
-        metadata_index
+    chunks, mapping = (
+        create_chunks(
+            sections_data,
+            metadata_index,
+        )
     )
 
     # --------------------------------------------------------
-    # Validate
+    # Validate.
     # --------------------------------------------------------
 
-    validate_chunks(
-        chunks
+    validate(
+        chunks,
+        mapping,
     )
 
     # --------------------------------------------------------
-    # Final JSON
+    # Output directories.
+    # --------------------------------------------------------
+
+    CHUNKS_DIR.mkdir(
+        parents=True,
+        exist_ok=True,
+    )
+
+    EMBEDDINGS_DIR.mkdir(
+        parents=True,
+        exist_ok=True,
+    )
+
+    # --------------------------------------------------------
+    # Output object.
     # --------------------------------------------------------
 
     output = {
 
-        "pipeline_stage": (
-            "section_wise_subsection_aware_chunking"
-        ),
+        "pipeline_stage":
+            "english_only_structure_preserving_chunking",
 
-        "chunking_method": (
-            "section_subsection_based_word_chunking"
-        ),
+        "chunking_method":
+            "item_aware_section_subsection_chunking",
 
-        "chunk_size_words": CHUNK_SIZE,
+        "language":
+            "English",
 
-        "chunk_overlap_words": CHUNK_OVERLAP,
+        "hindi_removed":
+            True,
 
-        "total_chunks": len(
-            chunks
-        ),
+        "target_words":
+            TARGET_WORDS,
 
-        "chunks": chunks
+        "max_words":
+            MAX_WORDS,
+
+        "overlap_items":
+            OVERLAP_ITEMS,
+
+        "total_chunks":
+            len(chunks),
+
+        "chunks":
+            chunks,
     }
 
     # --------------------------------------------------------
-    # Save
+    # Save chunks.
     # --------------------------------------------------------
 
-    save_json(
-        OUTPUT_FILE,
-        output
-    )
+    with CHUNKS_FILE.open(
+        "w",
+        encoding="utf-8",
+    ) as f:
+
+        json.dump(
+            output,
+            f,
+            ensure_ascii=False,
+            indent=2,
+        )
 
     # --------------------------------------------------------
-    # Summary
+    # Save mapping.
+    # --------------------------------------------------------
+
+    with MAPPING_FILE.open(
+        "w",
+        encoding="utf-8",
+    ) as f:
+
+        json.dump(
+            mapping,
+            f,
+            ensure_ascii=False,
+            indent=2,
+        )
+
+    # --------------------------------------------------------
+    # Final statistics.
     # --------------------------------------------------------
 
     print()
-    print("=" * 80)
-    print("CHUNKING COMPLETED SUCCESSFULLY")
-    print("=" * 80)
 
-    print()
     print(
-        "Total chunks:",
-        len(chunks)
-    )
-
-    print()
-    print(
-        "Output file:"
+        "Chunks:",
+        len(chunks),
     )
 
     print(
-        OUTPUT_FILE
+        "Mapping:",
+        len(mapping),
+    )
+
+    print(
+        "Hindi removed: YES"
+    )
+
+    print(
+        "Max narrative chunk:",
+        max(
+            c["word_count"]
+            for c in chunks
+        ),
     )
 
     print()
-    print("=" * 80)
-    print("NEXT STAGE: EMBEDDING GENERATION")
-    print("=" * 80)
+
+    print(
+        "Saved:",
+        CHUNKS_FILE,
+    )
+
+    print(
+        "Saved:",
+        MAPPING_FILE,
+    )
 
 
 # ============================================================
-# RUN
+# ENTRY POINT
 # ============================================================
 
 if __name__ == "__main__":
-
     main()

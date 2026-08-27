@@ -1318,8 +1318,7 @@ In case Seller / Service Provider does not meet the stipulated local content req
 
 Note: Verification of local content / domestic value addition in case of Electronic Products will be governed by para 10 of MeitY notification no. F.No.W-43/4/2019IPHW-MeitY dated 7 th  September, 2020 (as amended from time to time).
 
-- xxii.
-- Re-seller should ensure that good(s) being offered / supplied have been manufactured by OEM at factories  /  manufacturing  premises  which  are  duly  assessed  by  GeM  during
+- xxii. Re-seller should ensure that good(s) being offered / supplied have been manufactured by OEM at factories  /  manufacturing  premises  which  are  duly  assessed  by  GeM  during
 
 ## General Terms and Conditions on GeM 4.0 (Version 1.29) dt 25 th  March, 2026
 
@@ -2625,7 +2624,7 @@ Subject:
 
 Relaxation of Norms for Startups Medium Enterprises in Public Procurement regarding Prior Experience - Prior Turnover criteria.
 
-The undersigned is directed to refer to this Department O.M. of even number dated 25thJuly, 2016, wherein it was clarified that all Central Ministries/ Departments may relax condition of prior turnover and prior experience in public procurement to all Sta  t  (Me Mt a  Ms eMuto meeting of quality and technical specifications in accordance with the relevant provisions of GFR, 2005.
+The undersigned is directed to refer to this Department O.M. of even number dated 25thJuly, 2016, wherein it was clarified that all Central Ministries/ Departments may relax condition of prior turnover and prior experience in public procurement to all Sta  t  (Me Mt as  Ms eMuto meeting of quality and technical specifications in accordance with the relevant provisions of GFR, 2005.
 
 - A doubt has arisen if it makes optional for Central Ministries/ Departments to relax condition of prior experience and prior turnover in public procurement to Startups. In this regard, it is again clarified that normally for all public procurement, the Central Ministries/ Departments have to ensure that criteria of prior turnover and prior experience for all Startups is relaxed subject to their meeting of quality and technical specifications.
 3. However, there may be circumstances (like procurement of items related to public safety, health, critical security operations and equipments, etc.) where procuring entities may prefer the vendors to have prior experience rather than giving orders to new entities. For such procurements, wherever adequate justification exists, the procuring entities may not relax the criteria of prior experience/ turnover for the Startups.
@@ -2669,7 +2668,7 @@ Annexure
 - 6.2.2 Receiving Party shall communicate to First Party in writing the list of nominated persons for receiving confidential information.
 - 6.2.3 Receiving Party shall take all reasonable measures to protect the secrecy of and avoid disclosure and unauthorized use of the Confidential Information. Receiving Party shall protect and keep in strict confidence by the receiving Party which must use the same degree of care it uses to protect its own confidential information and in no case less than a reasonable care.
 7. Confidential information should not be communicated through phone, fax, or email. Confidential / proprietary information should be exchanged only through signed letters.
-9. Receiving Party should not discuss the confidential / proprietary information disclosed by First Party with any Third Party, within Government Organizations or outside GovernmentOrganizationswithout theprior written Dporty rty ty rtyP Pr ty P  rty of any misuse/misappropriation/loss/comprise of the confidential/ proprietary information.
+9. Receiving Partyshould not discuss the confidential / proprietary information disclosed by First Party with any Third Party, within Government Organizations or outside GovernmentOrganizationswithout theprior written Dporty rty ty rtyP Pr ty P  ty of any misuse/misappropriation/loss/comprise of the confidential/ proprietary information.
 8. When confidential / proprietary information is received by Receiving Party, theReceiving Party should acknowledge the receipt of confidential / proprietary information in writing.
 10. Second Party's failure to enforce any provision, right or remedy under this agreement shall not constitute a waiver of such provision, right or remedy.
 11. This Agreement will be construed in, interpreted and applied to accordance with the laws of India.
@@ -2924,7 +2923,7 @@ Instruments Research &amp; Development Establishment
 
 Underwater Laser Proximity Fuze (ULPF) is a sensor, which detects target and acquires its position information (range) within predetermined maximum lethality. ULPF generates an optical ring all around the platform, detects the intended target at a distance up to 8 to10 m, generate detection pulse along with range of target.
 
-ulr s       s  o os  uas transmitter &amp; its optics, laserreceiver comprises of high gain Si-APDs &amp; its optics, optical windows, processing electronics and power supply. The laser transmitter generates optical ring around platform. Intercepted by any target ship/submarine, the laser radiations get diffused. These diffused radiations are collected by optical receiver and focuses on Si-APD, which in conjunction with trans-impedance amplifier generates Thil l l l snl l sil sil salsiiil sil nal conditioning fed to signal processing card. Signal is further processed to calculate the range information of the target and output is send toOBC through 1553B data bus.
+ulr s       s  o os  uas transmitter &amp; its optics, laserreceiver comprises of high gain Si-APDs &amp; its optics, optical windows, processing electronics and power supply. The laser transmitter generates optical ring around platform. Intercepted by any target ship/submarine, the laser radiations get diffused. These diffused radiations are collected by optical receiver and focuses on Si-APD, which in conjunction with trans-impedance amplifier generates Thil l al l snl l sil sil salsiiil sil nal conditioning fed to signal processing card. Signal is further processed to calculate the range information of the target and output is send toOBC through 1553B data bus.
 
 The design of ULPF has also been carried out taking into consideration, the requirement of working range, platform's velocity, target reflectivity, size &amp; weight. The working concept of ULPF has been carried out based on Time of Flight approach.
 
@@ -3055,7 +3054,9 @@ ELECTRONICS CARD SPECIFICATIONS: All cards will be MIL-grade and vender has tor 
 
 <!-- image -->
 
-- Max 245 mm with central hole 80mm (TBD) 1) Dimension/Size
+- Max 245 mm with central hole 80mm (TBD)
+
+- 1) Dimension/Size
 
 - 2)Vicor filter having compliance of MIL461F
 
@@ -3230,7 +3231,7 @@ Harwin or equivalent as per requirement on design
 
 - 1)Size
 
-25mmdiameter
+25mm diameter
 
 4 layers
 
@@ -3440,7 +3441,7 @@ Fig.1: Schematic of Underwater LPF
 <!-- image -->
 
 - Firm will carry out complete design of Underwater Platform Section, and its cover plate &amp; mounting plates as required for the integration of ULPF &amp; its testing.
-- Firm will also carry out complete design &amp; analysis of Environment Testing fixtures requiredfor the Environmental testing of ULPF as per En-Test Specifications as well as its fabrications for testing.
+- Firi nii oo i  na ni o ai ows i oing fixtures requiredfor the Environmental testing of ULPF as per En-Test Specifications as well as its fabrications for testing.
 - Firm will also carry out design &amp; fabrication of protective covers for glass windows &amp; optics.
 - Firm will do assembly &amp; testing.
 
@@ -3473,7 +3474,7 @@ Fig.1: Schematic of Underwater LPF
 - Firm will develop the electronics simulation setup to verify the 1553B data communication protocols.
 - Firm will carry out complete documentation work related to all variants as per IRDE requirements.
 - we  a aeiil o wesil eil w oil wi oic components, assemblies and modules as per IRDE requirements.
-- i       l required for the development of systems.
+- i       l     l required for the development of systems.
 - Firm will procure material for fabrication of mechanical &amp; optical components.
 - ·Firm will supply additional items like carrying case etc as required.
 - Detail Design Review (DDR)
@@ -3520,7 +3521,7 @@ Vendor will carry out the complete documentation work as follows:
 - 6: Interface Control Document (ICD) – Electrical &amp; Mechanical
 - 7: Mechanical Documents:
 - Bill of Material (BOM)
-- Master Drawing Index (Part drawings/ Sub-assembly &amp; Assembly Drawings &amp; all SolidWorks Files including Partfile, Sub-assembly files, Assembly Files, &amp; Drawings)
+- Master Drawing Index (Part drawings/ Sub-assembly &amp; Assembly Drawings&amp; all SolidWorks Files including Partfile, Sub-assembly files, Assembly Files, &amp; Drawings)
 - Inspection Report
 - Material Inspection Report
 - Mechanical analysis reports (Structural, Thermal etc)
@@ -3531,7 +3532,7 @@ Vendor will carry out the complete documentation work as follows:
 - Master Drawing Index (Schematics, Circuit Diagrams, PCB Layouts &amp; connector details, Gerber Data) &amp; Job File of all Electronics Cards
 - Data sheets of all components
 - Inspection Report
-- Signal integrity, Power Integrity, De-rating analysis, Reliability Analysis, Thermal Analysis of electronics cards, Packaging Analysis, Failure Mode Effect and Criticality Analysis (FMECA) etc as per requirement of IRDE.
+- Signal integrity, Power Integrity, De-rating analysis,Reliability Analysis, Thermal Analysis of electronics cards, Packaging Analysis, Failure Mode Effect and Criticality Analysis (FMECA) etc as per requirement of IRDE.
 
 <!-- image -->
 
@@ -3559,7 +3560,7 @@ Vendor has to consider following delivered schedule from the date of placement o
 
 ## Pro rata payment
 
-- 3.AT qualified Functional Units with spare units (Qty 08 nos): within 30 months
+- 3.AT qualified Functional Units with spare units (Qty08 nos): within 30 months
 
 Pro rata payment will be made as per the applicable payment terms for the part supply of the stores(s).
 
@@ -3645,6 +3646,8 @@ For each broad criterion, the firm should furnish relevant documents in support 
 |       3. | The firm should have designed, developed and supplied Test Equipment for operation and testing of system with graphical user interface (GUl) to any                                                                                                                                                                                                                                         | Yes/No       | The firm should provide the details along with the relevant                                                                                                                                                                  |
 
 <!-- image -->
+
+1
 
 |    | government/PSU/scientific organization/reputed Pvt. Industry in last 5 years                                                                                                                                                                                                                                                                                                                                                                                                                                   |        | documents in support.(PO & proof of successfully compliance report, analysis/test report).                                                             |
 |----|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|--------|--------------------------------------------------------------------------------------------------------------------------------------------------------|
