@@ -1,945 +1,1701 @@
 from __future__ import annotations
 
+import re
 import sys
 from pathlib import Path
-from typing import Any, Dict, List
+from typing import Any, Dict, List, Optional
+
+import ollama
 
 
 # ============================================================
 # PROJECT PATH
 # ============================================================
 
-# rag.py:
-#   src/generation/rag.py
-#
-# retriever.py:
-#   src/retrieval/retriever.py
-
 SRC_DIR = Path(__file__).resolve().parents[1]
 
 if str(SRC_DIR) not in sys.path:
     sys.path.insert(0, str(SRC_DIR))
 
-
-import ollama
-
 from retrieval.retriever import retrieve
 
 
 # ============================================================
-# QWEN / OLLAMA CONFIGURATION
+# CONFIGURATION
 # ============================================================
 
 MODEL_NAME = "qwen3:4b"
 
-OLLAMA_HOST = "http://localhost:11434"
+MAX_CONTEXT_CHARS = 14000
+MAX_GENERATION_TOKENS = 500
+
+NOT_AVAILABLE = (
+    "The information is not available in the retrieved tender documents."
+)
 
 
 # ============================================================
-# SYSTEM PROMPT
+# HELPERS
+# ============================================================
+
+def normalize(text: Any) -> str:
+    if text is None:
+        return ""
+
+    return re.sub(r"\s+", " ", str(text).strip().lower())
+
+
+def clean_answer(text: str) -> str:
+    if not text:
+        return ""
+
+    text = str(text).strip()
+
+    text = re.sub(
+        r"<think>.*?</think>",
+        "",
+        text,
+        flags=re.DOTALL | re.IGNORECASE,
+    )
+
+    text = re.sub(
+        r"^\s*answer\s*:\s*",
+        "",
+        text,
+        flags=re.IGNORECASE,
+    )
+
+    return text.strip()
+
+
+# ============================================================
+# BID NUMBER
+# ============================================================
+
+BID_PATTERN = re.compile(
+    r"\bGEM/\d{4}/B/\d+\b",
+    re.IGNORECASE,
+)
+
+
+def detect_bid_number(question: str) -> Optional[str]:
+    match = BID_PATTERN.search(question)
+
+    if not match:
+        return None
+
+    return match.group(0).upper()
+
+
+# ============================================================
+# QUESTION TYPE
+# ============================================================
+
+def detect_question_type(question: str) -> str:
+    q = normalize(question)
+
+    # --------------------------------------------------------
+    # EMD EXEMPTION
+    # --------------------------------------------------------
+
+    if (
+        "emd exemption" in q
+        or "exemption from emd" in q
+        or "emd exempt" in q
+        or ("emd" in q and "exemption" in q)
+    ):
+        return "emd_exemption"
+
+    # --------------------------------------------------------
+    # EMD AMOUNT
+    # --------------------------------------------------------
+
+    if (
+        "emd amount" in q
+        or ("emd" in q and "amount" in q)
+    ):
+        return "emd_amount"
+
+    # --------------------------------------------------------
+    # BID OPENING
+    # --------------------------------------------------------
+
+    if (
+        "bid opening" in q
+        or "opening date" in q
+        or "opening time" in q
+    ):
+        return "bid_opening"
+
+    # --------------------------------------------------------
+    # BID END
+    # --------------------------------------------------------
+
+    if (
+        "bid end" in q
+        or "end date" in q
+        or "closing date" in q
+        or "closing time" in q
+    ):
+        return "bid_end"
+
+    # --------------------------------------------------------
+    # BID VALIDITY
+    # --------------------------------------------------------
+
+    if (
+        "bid validity" in q
+        or "offer validity" in q
+        or "validity of bid" in q
+    ):
+        return "bid_validity"
+
+    # --------------------------------------------------------
+    # TOTAL QUANTITY
+    # --------------------------------------------------------
+
+    if "total quantity" in q:
+        return "total_quantity"
+
+    # --------------------------------------------------------
+    # TYPE OF BID
+    # --------------------------------------------------------
+
+    if (
+        "type of bid" in q
+        or "bid type" in q
+    ):
+        return "bid_type"
+
+    # --------------------------------------------------------
+    # AUTO EXTENSION COUNT
+    # --------------------------------------------------------
+
+    if (
+        "auto extension count" in q
+        or "auto extension counts" in q
+        or "number of auto extension" in q
+        or "number of auto-extension" in q
+    ):
+        return "auto_extension_count"
+
+    # --------------------------------------------------------
+    # AUTO EXTENSION DAYS
+    # --------------------------------------------------------
+
+    if (
+        "auto extended" in q
+        or "auto-extension" in q
+        or "automatically extended" in q
+        or "automatic bid extension" in q
+        or (
+            "number of days" in q
+            and "extension" in q
+        )
+    ):
+        return "auto_extension_days"
+
+    # --------------------------------------------------------
+    # TECHNICAL CLARIFICATION
+    # --------------------------------------------------------
+
+    if (
+        "technical clarification" in q
+        or "technical clarifications" in q
+        or "clarification time" in q
+        or "time allowed for technical" in q
+    ):
+        return "technical_clarification"
+
+    # --------------------------------------------------------
+    # PURCHASE PREFERENCE
+    # --------------------------------------------------------
+
+    if (
+        "purchase preference" in q
+        or "mii purchase preference" in q
+        or "make in india" in q
+        or (
+            "mii" in q
+            and "preference" in q
+        )
+    ):
+        return "purchase_preference"
+
+    # --------------------------------------------------------
+    # ALLOWED SUPPLIERS
+    # --------------------------------------------------------
+
+    if (
+        "which suppliers" in q
+        or "suppliers are allowed" in q
+        or "allowed to participate" in q
+        or "who can participate" in q
+        or "which sellers" in q
+        or "eligible suppliers" in q
+        or "local suppliers" in q
+        or "class 1" in q
+        or "class 2" in q
+    ):
+        return "allowed_suppliers"
+
+    # --------------------------------------------------------
+    # SELLER DOCUMENTS
+    # --------------------------------------------------------
+
+    if (
+        "documents required from the seller" in q
+        or "documents required from seller" in q
+        or "required documents" in q
+        or "documents are required" in q
+        or "what documents" in q
+    ):
+        return "documents_required"
+
+    # --------------------------------------------------------
+    # EXPERIENCE
+    # --------------------------------------------------------
+
+    if (
+        "past project experience" in q
+        or "project experience" in q
+        or "past experience" in q
+        or "experience criteria" in q
+        or "experience requirement" in q
+    ):
+        return "past_experience"
+
+    # --------------------------------------------------------
+    # TURNOVER
+    # --------------------------------------------------------
+
+    if (
+        "turnover" in q
+        or "annual turnover" in q
+        or "financial turnover" in q
+    ):
+        return "turnover"
+
+    # --------------------------------------------------------
+    # WARRANTY
+    # --------------------------------------------------------
+
+    if (
+        "warranty" in q
+        or "warranty requirement" in q
+    ):
+        return "warranty"
+
+    # --------------------------------------------------------
+    # CERTIFICATES
+    # --------------------------------------------------------
+
+    if (
+        "certificates" in q
+        or "certificate required" in q
+        or "certification requirements" in q
+    ):
+        return "certificates"
+
+    return "general"
+
+
+# ============================================================
+# RESULT HELPERS
+# ============================================================
+
+def get_chunk(result: Dict[str, Any]) -> Dict[str, Any]:
+    chunk = result.get("chunk")
+
+    if isinstance(chunk, dict):
+        return chunk
+
+    return {}
+
+
+def get_field(result: Dict[str, Any]) -> str:
+    return str(
+        result.get("field")
+        or get_chunk(result).get("field")
+        or ""
+    ).strip()
+
+
+def get_value(result: Dict[str, Any]) -> str:
+    value = (
+        result.get("value")
+        if result.get("value") is not None
+        else get_chunk(result).get("value")
+    )
+
+    if value is None:
+        return ""
+
+    return str(value).strip()
+
+
+def get_text(result: Dict[str, Any]) -> str:
+    chunk = get_chunk(result)
+
+    text = (
+        chunk.get("text")
+        or result.get("text")
+        or chunk.get("embedding_text")
+        or ""
+    )
+
+    return str(text).strip()
+
+
+def get_chunk_id(result: Dict[str, Any]) -> str:
+    chunk = get_chunk(result)
+
+    return str(
+        chunk.get("chunk_id")
+        or result.get("chunk_id")
+        or ""
+    ).strip()
+
+
+def combined_text(result: Dict[str, Any]) -> str:
+    return normalize(
+        get_field(result)
+        + " "
+        + get_value(result)
+        + " "
+        + get_text(result)
+    )
+
+
+# ============================================================
+# DIRECT FIELD SEARCH
+# ============================================================
+
+def find_direct_field(
+    results: List[Dict[str, Any]],
+    terms: List[str],
+) -> Optional[Dict[str, Any]]:
+
+    for result in results:
+
+        field = normalize(get_field(result))
+        value = get_value(result)
+
+        if not field or not value:
+            continue
+
+        if all(
+            normalize(term) in field
+            for term in terms
+        ):
+            return result
+
+    return None
+
+
+def direct_answer(result: Dict[str, Any]) -> Optional[str]:
+
+    value = get_value(result)
+
+    if value:
+        return value
+
+    direct = result.get("_direct_answer")
+
+    if direct:
+        return str(direct).strip()
+
+    return None
+
+
+# ============================================================
+# EXACT STRUCTURED ANSWERS
+# ============================================================
+
+def answer_exact_structured(
+    results: List[Dict[str, Any]],
+    question_type: str,
+) -> Optional[Dict[str, Any]]:
+
+    if not results:
+        return None
+
+    # --------------------------------------------------------
+    # EMD AMOUNT
+    # --------------------------------------------------------
+
+    if question_type == "emd_amount":
+
+        result = find_direct_field(
+            results,
+            ["emd amount"],
+        )
+
+        if result:
+            return result
+
+        for result in results:
+
+            if (
+                "emd amount" in combined_text(result)
+                and get_value(result)
+            ):
+                return result
+
+    # --------------------------------------------------------
+    # BID OPENING
+    # --------------------------------------------------------
+
+    elif question_type == "bid_opening":
+
+        result = find_direct_field(
+            results,
+            ["bid opening date/time"],
+        )
+
+        if result:
+            return result
+
+        for result in results:
+
+            if (
+                "bid opening date/time" in combined_text(result)
+                and get_value(result)
+            ):
+                return result
+
+    # --------------------------------------------------------
+    # BID END
+    # --------------------------------------------------------
+
+    elif question_type == "bid_end":
+
+        result = find_direct_field(
+            results,
+            ["bid end date/time"],
+        )
+
+        if result:
+            return result
+
+        for result in results:
+
+            if (
+                "bid end date/time" in combined_text(result)
+                and get_value(result)
+            ):
+                return result
+
+    # --------------------------------------------------------
+    # BID VALIDITY
+    # --------------------------------------------------------
+
+    elif question_type == "bid_validity":
+
+        result = find_direct_field(
+            results,
+            ["bid offer validity"],
+        )
+
+        if result:
+            return result
+
+        for result in results:
+
+            if (
+                "bid offer validity" in combined_text(result)
+                and get_value(result)
+            ):
+                return result
+
+    # --------------------------------------------------------
+    # TOTAL QUANTITY
+    # --------------------------------------------------------
+
+    elif question_type == "total_quantity":
+
+        result = find_direct_field(
+            results,
+            ["total quantity"],
+        )
+
+        if result:
+            return result
+
+    # --------------------------------------------------------
+    # BID TYPE
+    # --------------------------------------------------------
+
+    elif question_type == "bid_type":
+
+        result = find_direct_field(
+            results,
+            ["type of bid"],
+        )
+
+        if result:
+            return result
+
+        for result in results:
+
+            text = combined_text(result)
+
+            if "two packet bid" in text:
+
+                return {
+                    **result,
+                    "_direct_answer": "Two Packet Bid",
+                }
+
+    # --------------------------------------------------------
+    # AUTO EXTENSION COUNT
+    # --------------------------------------------------------
+
+    elif question_type == "auto_extension_count":
+
+        for result in results:
+
+            field = normalize(get_field(result))
+            value = get_value(result)
+
+            if not value:
+                continue
+
+            if (
+                "auto extension count" in field
+                or "number of auto extension count" in field
+            ):
+                return result
+
+        for result in results:
+
+            text = get_text(result)
+
+            match = re.search(
+                r"Number of Auto Extension count\s*\|\s*(\d+)",
+                text,
+                flags=re.IGNORECASE,
+            )
+
+            if match:
+
+                return {
+                    **result,
+                    "_direct_answer": match.group(1),
+                }
+
+    # --------------------------------------------------------
+    # AUTO EXTENSION DAYS
+    # --------------------------------------------------------
+
+    elif question_type == "auto_extension_days":
+
+        for result in results:
+
+            field = normalize(get_field(result))
+            value = get_value(result)
+
+            if not value:
+                continue
+
+            if (
+                "number of days for which bid would be auto" in field
+                or "auto extended" in field
+            ):
+                return result
+
+        for result in results:
+
+            text = get_text(result)
+
+            match = re.search(
+                r"Number of days for which Bid would be auto\s*-\s*extended\s*\|\s*([^\n]+)",
+                text,
+                flags=re.IGNORECASE,
+            )
+
+            if match:
+
+                return {
+                    **result,
+                    "_direct_answer": match.group(1).strip(),
+                }
+
+    # --------------------------------------------------------
+    # TECHNICAL CLARIFICATION
+    # --------------------------------------------------------
+
+    elif question_type == "technical_clarification":
+
+        for result in results:
+
+            field = normalize(get_field(result))
+            value = get_value(result)
+
+            if (
+                value
+                and "time allowed for technical clarifications"
+                in field
+            ):
+                return result
+
+        for result in results:
+
+            text = get_text(result)
+
+            match = re.search(
+                r"Time allowed for Technical Clarifications during technical evaluation\s*\|\s*([^\n]+)",
+                text,
+                flags=re.IGNORECASE,
+            )
+
+            if match:
+
+                return {
+                    **result,
+                    "_direct_answer": match.group(1).strip(),
+                }
+
+    return None
+
+
+# ============================================================
+# CONTEXT BUILDER
+# ============================================================
+
+def build_context(
+    results: List[Dict[str, Any]],
+) -> str:
+
+    if not results:
+        return ""
+
+    blocks = []
+    seen = set()
+
+    for result in results:
+
+        chunk_id = get_chunk_id(result)
+
+        if chunk_id and chunk_id in seen:
+            continue
+
+        if chunk_id:
+            seen.add(chunk_id)
+
+        parts = []
+
+        field = get_field(result)
+        value = get_value(result)
+        text = get_text(result)
+
+        if field:
+            parts.append(
+                f"FIELD: {field}"
+            )
+
+        if value:
+            parts.append(
+                f"VALUE: {value}"
+            )
+
+        if text:
+            parts.append(
+                f"TEXT: {text}"
+            )
+
+        if parts:
+            blocks.append(
+                "\n".join(parts)
+            )
+
+    return "\n\n---\n\n".join(
+        blocks
+    )[:MAX_CONTEXT_CHARS]
+
+
+# ============================================================
+# RELEVANT RESULT COLLECTION
+# ============================================================
+
+def collect_relevant_results(
+    results: List[Dict[str, Any]],
+    question_type: str,
+) -> List[Dict[str, Any]]:
+
+    if not results:
+        return []
+
+    keyword_map = {
+
+        "past_experience": [
+            "experience criteria",
+            "past experience",
+            "project experience",
+            "financial years",
+            "contract",
+            "satisfactory performance",
+            "order",
+        ],
+
+        "turnover": [
+            "turnover",
+            "annual financial turnover",
+            "average annual turnover",
+        ],
+
+        "documents_required": [
+            "document required from seller",
+            "experience criteria",
+            "bidder turnover",
+            "additional doc",
+            "supporting document",
+        ],
+
+        "warranty": [
+            "warranty",
+            "comprehensive warranty",
+            "standard warranty",
+        ],
+
+        "certificates": [
+            "bis licence",
+            "type test",
+            "approval certificate",
+            "iso 9001",
+            "certificate",
+        ],
+
+        "emd_exemption": [
+            "emd exemption",
+            "mse",
+            "manufacturer",
+            "service provider",
+            "trader",
+        ],
+
+        "purchase_preference": [
+            "purchase preference",
+            "mii",
+            "make in india",
+            "local supplier",
+        ],
+
+        "allowed_suppliers": [
+            "class 1",
+            "class 2",
+            "local supplier",
+            "make in india",
+            "mii",
+        ],
+
+        "technical_clarification": [
+            "technical clarification",
+            "clarifications during technical evaluation",
+        ],
+
+        "auto_extension_days": [
+            "number of days for which bid would be auto",
+            "auto extended",
+            "automatic bid extension",
+        ],
+
+        "auto_extension_count": [
+            "auto extension count",
+            "number of auto extension",
+        ],
+    }
+
+    wanted = keyword_map.get(
+        question_type,
+        [],
+    )
+
+    selected = []
+
+    for result in results:
+
+        text = combined_text(result)
+
+        if any(
+            normalize(keyword) in text
+            for keyword in wanted
+        ):
+            selected.append(result)
+
+    return selected
+
+
+# ============================================================
+# SELLER DOCUMENTS
+# ============================================================
+
+def answer_documents_required(
+    results: List[Dict[str, Any]],
+) -> Optional[str]:
+
+    for result in results:
+
+        field = normalize(
+            get_field(result)
+        )
+
+        if "document required from seller" not in field:
+            continue
+
+        value = get_value(result)
+
+        if not value:
+            continue
+
+        parts = re.split(
+            r"\*?\s*in case any bidder",
+            value,
+            maxsplit=1,
+            flags=re.IGNORECASE,
+        )
+
+        checklist = parts[0].strip()
+
+        items = [
+            item.strip()
+            for item in checklist.split(",")
+            if item.strip()
+        ]
+
+        lines = [
+            "The documents explicitly required from the seller are:"
+        ]
+
+        for item in items:
+
+            lines.append(
+                f"- {item}"
+            )
+
+        if len(parts) > 1:
+
+            exemption = parts[1].strip()
+
+            lines.append("")
+            lines.append(
+                "Additional condition:"
+            )
+
+            lines.append(
+                "- In case any bidder "
+                + exemption
+            )
+
+        return "\n".join(lines)
+
+    return None
+
+
+# ============================================================
+# EXPERIENCE
+# ============================================================
+
+def answer_past_experience(
+    results: List[Dict[str, Any]],
+) -> Optional[str]:
+
+    relevant = []
+
+    for result in results:
+
+        field = normalize(
+            get_field(result)
+        )
+
+        value = get_value(result)
+
+        if not value:
+            continue
+
+        if (
+            "experience criteria" in field
+            or "years of past experience" in field
+            or "proof for past experience" in field
+            or "project experience" in field
+        ):
+            relevant.append(result)
+
+    if not relevant:
+        return None
+
+    lines = [
+        "The past experience requirements are:"
+    ]
+
+    seen = set()
+
+    for result in relevant:
+
+        value = get_value(result)
+
+        key = normalize(value)
+
+        if not value or key in seen:
+            continue
+
+        seen.add(key)
+
+        if len(value) > 1800:
+            value = (
+                value[:1800].rstrip()
+                + "..."
+            )
+
+        lines.append(
+            f"- {value}"
+        )
+
+    return "\n".join(lines)
+
+
+# ============================================================
+# TURNOVER
+# ============================================================
+
+def answer_turnover(
+    results: List[Dict[str, Any]],
+) -> Optional[str]:
+
+    for result in results:
+
+        field = normalize(
+            get_field(result)
+        )
+
+        value = get_value(result)
+
+        if not value:
+            continue
+
+        if "average annual turnover" in field:
+
+            return (
+                "The minimum average annual turnover is "
+                f"{value}."
+            )
+
+    for result in results:
+
+        text = get_text(result)
+
+        match = re.search(
+            r"Minimum Average Annual Turnover.*?\|\s*([^\n]+)",
+            text,
+            flags=re.IGNORECASE,
+        )
+
+        if match:
+
+            return (
+                "The minimum average annual turnover is "
+                f"{match.group(1).strip()}."
+            )
+
+    return None
+
+
+# ============================================================
+# WARRANTY
+# ============================================================
+
+def answer_warranty(
+    results: List[Dict[str, Any]],
+) -> Optional[str]:
+
+    relevant = []
+
+    for result in results:
+
+        text = combined_text(result)
+
+        if "warranty" in text:
+            relevant.append(result)
+
+    if not relevant:
+        return None
+
+    lines = [
+        "The warranty requirements are:"
+    ]
+
+    seen = set()
+
+    for result in relevant:
+
+        text = (
+            get_value(result)
+            or get_text(result)
+        )
+
+        key = normalize(text)
+
+        if not text or key in seen:
+            continue
+
+        seen.add(key)
+
+        if len(text) > 1400:
+            text = (
+                text[:1400].rstrip()
+                + "..."
+            )
+
+        lines.append(
+            f"- {text}"
+        )
+
+    return "\n".join(lines)
+
+
+# ============================================================
+# CERTIFICATES
+# ============================================================
+
+def answer_certificates(
+    results: List[Dict[str, Any]],
+) -> Optional[str]:
+
+    relevant = []
+
+    for result in results:
+
+        text = combined_text(result)
+
+        if any(
+            term in text
+            for term in [
+                "bis licence",
+                "type test",
+                "approval certificate",
+                "iso 9001",
+                "certificate",
+            ]
+        ):
+            relevant.append(result)
+
+    if not relevant:
+        return None
+
+    lines = [
+        "The certificates and certifications mentioned in the tender are:"
+    ]
+
+    seen = set()
+
+    for result in relevant:
+
+        value = (
+            get_value(result)
+            or get_text(result)
+        )
+
+        key = normalize(value)
+
+        if not value or key in seen:
+            continue
+
+        seen.add(key)
+
+        sentences = re.split(
+            r"(?<=[.!?])\s+",
+            value,
+        )
+
+        selected = [
+            sentence.strip()
+            for sentence in sentences
+            if any(
+                term in normalize(sentence)
+                for term in [
+                    "bis",
+                    "type test",
+                    "approval",
+                    "iso 9001",
+                    "certificate",
+                ]
+            )
+        ]
+
+        if selected:
+
+            for sentence in selected[:5]:
+
+                lines.append(
+                    f"- {sentence}"
+                )
+
+        else:
+
+            if len(value) > 900:
+                value = (
+                    value[:900].rstrip()
+                    + "..."
+                )
+
+            lines.append(
+                f"- {value}"
+            )
+
+    return "\n".join(lines)
+
+
+# ============================================================
+# EMD EXEMPTION
+# ============================================================
+
+def answer_emd_exemption(
+    results: List[Dict[str, Any]],
+) -> Optional[str]:
+
+    relevant = []
+
+    for result in results:
+
+        field = normalize(
+            get_field(result)
+        )
+
+        text = combined_text(result)
+
+        # Do NOT use EMD amount as exemption answer.
+        if "emd amount" in field:
+            continue
+
+        if (
+            "emd exemption" in text
+            or (
+                "emd" in text
+                and "exemption" in text
+            )
+        ):
+            relevant.append(result)
+
+    if not relevant:
+        return None
+
+    lines = [
+        "The EMD exemption conditions are:"
+    ]
+
+    seen = set()
+
+    for result in relevant:
+
+        source = (
+            get_value(result)
+            or get_text(result)
+        )
+
+        if not source:
+            continue
+
+        match = re.search(
+            r"emd exemption\s*:\s*(.*?)(?=\n[A-Za-z].*?\||$)",
+            source,
+            flags=re.IGNORECASE | re.DOTALL,
+        )
+
+        if match:
+
+            source = match.group(1).strip()
+
+        else:
+
+            match = re.search(
+                r"emd exemption.{0,1600}",
+                source,
+                flags=re.IGNORECASE | re.DOTALL,
+            )
+
+            if match:
+                source = match.group(0).strip()
+
+        key = normalize(source)
+
+        if not source or key in seen:
+            continue
+
+        seen.add(key)
+
+        if len(source) > 1600:
+            source = (
+                source[:1600].rstrip()
+                + "..."
+            )
+
+        lines.append(
+            f"- {source}"
+        )
+
+    return "\n".join(lines)
+
+
+# ============================================================
+# PURCHASE PREFERENCE
+# ============================================================
+
+def answer_purchase_preference(
+    results: List[Dict[str, Any]],
+) -> Optional[str]:
+
+    """
+    Deterministic extraction.
+
+    We do NOT send this to Qwen because the tender already
+    contains explicit structured values.
+    """
+
+    preference_value = None
+    max_percentage = None
+    preference_result = None
+    max_percentage_result = None
+
+    for result in results:
+
+        field = normalize(
+            get_field(result)
+        )
+
+        value = get_value(result)
+
+        if not value:
+            continue
+
+        # ----------------------------------------------------
+        # Purchase Preference to MII sellers
+        # ----------------------------------------------------
+
+        if (
+            "purchase preference to mii sellers" in field
+            or (
+                "purchase preference" in field
+                and "mii sellers" in field
+            )
+        ):
+
+            preference_value = value
+            preference_result = result
+
+        # ----------------------------------------------------
+        # Maximum percentage of bid quantity
+        # ----------------------------------------------------
+
+        if (
+            "maximum percentage of bid quantity"
+            in field
+            and (
+                "mii" in field
+                or "purchase preference" in field
+            )
+        ):
+
+            max_percentage = value
+            max_percentage_result = result
+
+    # --------------------------------------------------------
+    # If structured fields were found
+    # --------------------------------------------------------
+
+    if preference_value is not None:
+
+        lines = [
+            "The purchase preference under the MII policy is:"
+        ]
+
+        lines.append(
+            f"- Purchase preference to MII sellers: "
+            f"up to L1 + {preference_value}%."
+        )
+
+        if max_percentage is not None:
+
+            lines.append(
+                f"- Maximum percentage of bid quantity "
+                f"for MII purchase preference: "
+                f"{max_percentage}%."
+            )
+
+        return "\n".join(lines)
+
+    # --------------------------------------------------------
+    # Raw text fallback
+    # --------------------------------------------------------
+
+    for result in results:
+
+        text = get_text(result)
+
+        match = re.search(
+            r"Purchase Preference to MII sellers.*?"
+            r"L1\+X%.*?\|\s*(\d+)",
+            text,
+            flags=re.IGNORECASE | re.DOTALL,
+        )
+
+        if match:
+
+            preference_value = match.group(1)
+
+            lines = [
+                "The purchase preference under the MII policy is:",
+                (
+                    "- Purchase preference to MII sellers: "
+                    f"up to L1 + {preference_value}%."
+                ),
+            ]
+
+            max_match = re.search(
+                r"Maximum Percentage of Bid quantity.*?"
+                r"MII purchase preference\s*\|\s*(\d+)",
+                text,
+                flags=re.IGNORECASE | re.DOTALL,
+            )
+
+            if max_match:
+
+                lines.append(
+                    "- Maximum percentage of bid quantity "
+                    "for MII purchase preference: "
+                    f"{max_match.group(1)}%."
+                )
+
+            return "\n".join(lines)
+
+    return None
+
+
+# ============================================================
+# ALLOWED SUPPLIERS
+# ============================================================
+
+def answer_allowed_suppliers(
+    results: List[Dict[str, Any]],
+) -> Optional[str]:
+
+    """
+    Deterministic extraction of the explicit supplier
+    participation requirement.
+    """
+
+    supplier_result = None
+
+    for result in results:
+
+        field = normalize(
+            get_field(result)
+        )
+
+        text = combined_text(result)
+
+        # ----------------------------------------------------
+        # Explicit structured field
+        # ----------------------------------------------------
+
+        if (
+            "allow participation only from class 1/class 2"
+            in field
+        ):
+            supplier_result = result
+            break
+
+        # ----------------------------------------------------
+        # Sometimes OCR creates slightly different field text
+        # ----------------------------------------------------
+
+        if (
+            "allow participation only from class 1/class 2"
+            in text
+        ):
+            supplier_result = result
+            break
+
+    if supplier_result:
+
+        field = get_field(
+            supplier_result
+        )
+
+        value = get_value(
+            supplier_result
+        )
+
+        lines = [
+            "The suppliers allowed to participate are:",
+            (
+                "- Class 1 and Class 2 local suppliers, "
+                "as per the applicable Public Procurement "
+                "(Preference to Make in India) order."
+            ),
+        ]
+
+        if value:
+            lines.append(
+                f"- Compliance: {value}"
+            )
+
+        return "\n".join(lines)
+
+    # --------------------------------------------------------
+    # Raw text fallback
+    # --------------------------------------------------------
+
+    for result in results:
+
+        text = get_text(result)
+
+        match = re.search(
+            r"Allow participation only from "
+            r"Class 1/Class 2 local suppliers.*?"
+            r"(?:\n|$)",
+            text,
+            flags=re.IGNORECASE,
+        )
+
+        if match:
+
+            statement = match.group(0).strip()
+
+            return (
+                "The suppliers allowed to participate are:\n"
+                "- Class 1 and Class 2 local suppliers, "
+                "as stated in the tender.\n"
+                f"- Tender condition: {statement}"
+            )
+
+    # --------------------------------------------------------
+    # More general fallback
+    # --------------------------------------------------------
+
+    has_class1 = False
+    has_class2 = False
+    has_local = False
+
+    for result in results:
+
+        text = combined_text(result)
+
+        if "class 1" in text:
+            has_class1 = True
+
+        if "class 2" in text:
+            has_class2 = True
+
+        if "local supplier" in text:
+            has_local = True
+
+    if has_class1 and has_class2 and has_local:
+
+        return (
+            "The suppliers allowed to participate are:\n"
+            "- Class 1 and Class 2 local suppliers."
+        )
+
+    return None
+
+
+# ============================================================
+# TECHNICAL CLARIFICATION
+# ============================================================
+
+def answer_technical_clarification(
+    results: List[Dict[str, Any]],
+) -> Optional[str]:
+
+    for result in results:
+
+        field = normalize(
+            get_field(result)
+        )
+
+        value = get_value(result)
+
+        if (
+            value
+            and "time allowed for technical clarifications"
+            in field
+        ):
+            return value
+
+    for result in results:
+
+        text = get_text(result)
+
+        match = re.search(
+            r"Time allowed for Technical Clarifications during technical evaluation\s*\|\s*([^\n]+)",
+            text,
+            flags=re.IGNORECASE,
+        )
+
+        if match:
+            return match.group(1).strip()
+
+    return None
+
+
+# ============================================================
+# AUTO EXTENSION
+# ============================================================
+
+def answer_auto_extension(
+    results: List[Dict[str, Any]],
+    question_type: str,
+) -> Optional[str]:
+
+    # --------------------------------------------------------
+    # COUNT
+    # --------------------------------------------------------
+
+    if question_type == "auto_extension_count":
+
+        for result in results:
+
+            field = normalize(
+                get_field(result)
+            )
+
+            value = get_value(result)
+
+            if (
+                value
+                and (
+                    "auto extension count" in field
+                    or "number of auto extension count"
+                    in field
+                )
+            ):
+                return value
+
+        for result in results:
+
+            text = get_text(result)
+
+            match = re.search(
+                r"Number of Auto Extension count\s*\|\s*(\d+)",
+                text,
+                flags=re.IGNORECASE,
+            )
+
+            if match:
+                return match.group(1)
+
+    # --------------------------------------------------------
+    # DAYS
+    # --------------------------------------------------------
+
+    if question_type == "auto_extension_days":
+
+        for result in results:
+
+            field = normalize(
+                get_field(result)
+            )
+
+            value = get_value(result)
+
+            if (
+                value
+                and (
+                    "number of days for which bid would be auto"
+                    in field
+                    or "auto extended" in field
+                )
+            ):
+                return value
+
+        for result in results:
+
+            text = get_text(result)
+
+            match = re.search(
+                r"Number of days for which Bid would be auto\s*-\s*extended\s*\|\s*([^\n]+)",
+                text,
+                flags=re.IGNORECASE,
+            )
+
+            if match:
+                return match.group(1).strip()
+
+    return None
+
+
+# ============================================================
+# QWEN SYSTEM PROMPT
 # ============================================================
 
 SYSTEM_PROMPT = """
 You are a Tender Document Question Answering Assistant.
 
-Your ONLY source of truth is the tender-document context supplied
-in the user message.
+Answer questions ONLY from the supplied tender context.
 
 STRICT RULES:
 
-1. Use ONLY information present in the supplied tender context.
-
-2. Never use outside knowledge, assumptions, or information from
-   your training data.
-
-3. Never invent or guess a number, amount, date, percentage,
-   certificate, requirement, condition, document, organization,
-   or person.
-
-4. Preserve exact numbers, dates, percentages, names and units
-   exactly as they appear in the context.
-
-5. If the requested information is not supported by the context,
-   respond exactly:
-
-   The information is not available in the retrieved tender documents.
-
-6. For broad questions, combine relevant information from all
-   relevant retrieved sources.
-
-7. Do not repeat the same requirement just because it occurs in
-   multiple sources.
-
-8. Do not mix information from different bid numbers.
-
-9. For eligibility questions, organize the answer into clear
-   categories such as:
-      - Experience
-      - Financial / Turnover
-      - Certification
-      - Technical / Compliance
-      - Other eligibility conditions
-
-10. For document questions, distinguish between:
-      - Core / explicitly required documents
-      - Additional / conditional documents
-    only when the context supports that distinction.
-
-11. Do not turn a generic mention of a document into a mandatory
-    requirement unless the context explicitly indicates that it
-    is required, must be submitted, uploaded, or appears under a
-    required-document field.
-
-12. If an exact value is present in the context, include it.
-
-13. If an exact value is NOT present, do not infer or calculate it.
-
-14. If multiple sources contain the same requirement, mention it
-    only once.
-
-15. If the context contains genuinely conflicting values, do not
-    choose one silently. State that the tender context contains
-    conflicting values.
-
-16. Do not mention:
-      - FAISS
-      - embeddings
-      - vector search
-      - retrieval
-      - RAG
-      - chunking
-      - prompts
-      - internal implementation
-
-17. Do not reveal chain-of-thought or hidden reasoning.
-
-18. Keep the final answer concise but complete.
-
-IMPORTANT:
-The retrieved tender context is the only source of truth.
+1. Use only the supplied context.
+2. Never use outside knowledge.
+3. Never invent or guess.
+4. Preserve numbers, dates, amounts and units exactly.
+5. If the answer is not supported by the context, say:
+   "The information is not available in the retrieved tender documents."
+6. Do not confuse different fields.
+7. Do not answer an EMD exemption question with the EMD amount.
+8. Do not answer a document-required question using unrelated information.
+9. Do not mix information from another tender.
+10. Give a direct answer.
+11. Do not mention retrieval, FAISS, embeddings, RAG,
+    prompts, models, or internal implementation.
+12. Do not add information that is not present in the context.
+13. If the context contains FIELD and VALUE relevant to
+    the question, use that VALUE exactly.
+14. For list questions, include all clearly supported items.
+15. Do not omit important percentages, limits, dates, or categories.
 """
 
 
 # ============================================================
-# SOURCE HELPERS
+# QWEN GENERATION
 # ============================================================
 
-def get_source(
-    chunk: Dict[str, Any],
-) -> Dict[str, Any]:
-
-    source = chunk.get(
-        "source",
-        {},
-    )
-
-    if isinstance(
-        source,
-        dict,
-    ):
-        return source
-
-    return {}
-
-
-def get_document(
-    chunk: Dict[str, Any],
-) -> str:
-
-    source = get_source(
-        chunk
-    )
-
-    return str(
-        source.get(
-            "document"
-        )
-        or chunk.get(
-            "document_name"
-        )
-        or "Unknown"
-    )
-
-
-def get_section(
-    chunk: Dict[str, Any],
-) -> str:
-
-    source = get_source(
-        chunk
-    )
-
-    return str(
-        source.get(
-            "section"
-        )
-        or chunk.get(
-            "section_title"
-        )
-        or "Unknown"
-    )
-
-
-def get_subsection(
-    chunk: Dict[str, Any],
-) -> str:
-
-    source = get_source(
-        chunk
-    )
-
-    value = (
-        source.get(
-            "subsection"
-        )
-        or chunk.get(
-            "subsection_title"
-        )
-    )
-
-    if value:
-        return str(value)
-
-    return ""
-
-
-def get_pages(
-    chunk: Dict[str, Any],
-) -> str:
-
-    source = get_source(
-        chunk
-    )
-
-    start = source.get(
-        "page_start"
-    )
-
-    end = source.get(
-        "page_end"
-    )
-
-    if (
-        start is not None
-        and end is not None
-    ):
-
-        if start == end:
-            return str(start)
-
-        return f"{start}-{end}"
-
-    if start is not None:
-        return str(start)
-
-    return "Unknown"
-
-
-def get_chunk_text(
-    chunk: Dict[str, Any],
-) -> str:
-
-    return str(
-        chunk.get(
-            "text",
-            "",
-        )
-    ).strip()
-
-
-# ============================================================
-# DEDUPLICATE RESULTS
-# ============================================================
-
-def deduplicate_results(
-    results: List[Dict[str, Any]],
-) -> List[Dict[str, Any]]:
-
-    output = []
-
-    seen = set()
-
-    for result in results:
-
-        chunk = result.get(
-            "chunk",
-            {},
-        )
-
-        if not isinstance(
-            chunk,
-            dict,
-        ):
-            continue
-
-        chunk_id = chunk.get(
-            "chunk_id"
-        )
-
-        if chunk_id:
-
-            key = chunk_id
-
-        else:
-
-            key = (
-                chunk.get(
-                    "tender_id"
-                ),
-                chunk.get(
-                    "bid_number"
-                ),
-                get_pages(
-                    chunk
-                ),
-                get_chunk_text(
-                    chunk
-                )[:150],
-            )
-
-        if key in seen:
-            continue
-
-        seen.add(
-            key
-        )
-
-        output.append(
-            result
-        )
-
-    return output
-
-
-# ============================================================
-# EVIDENCE CATEGORY DETECTION
-# ============================================================
-
-def get_evidence_categories(
-    result: Dict[str, Any],
-) -> List[str]:
-
-    categories = []
-
-    # Evidence categories already generated by retriever
-    for family in result.get(
-        "evidence_families",
-        [],
-    ):
-
-        if family:
-            categories.append(
-                str(family)
-            )
-
-    chunk = result.get(
-        "chunk",
-        {},
-    )
-
-    text = get_chunk_text(
-        chunk
-    ).lower()
-
-    # Experience
-    if any(
-        phrase in text
-        for phrase in [
-            "experience criteria",
-            "past experience",
-            "years of past experience",
-            "same or similar",
-            "past project experience",
-        ]
-    ):
-
-        categories.append(
-            "experience"
-        )
-
-    # Financial
-    if any(
-        phrase in text
-        for phrase in [
-            "turnover",
-            "financial turnover",
-            "financial criteria",
-            "net worth",
-            "financial statement",
-        ]
-    ):
-
-        categories.append(
-            "financial"
-        )
-
-    # Certification
-    if any(
-        phrase in text
-        for phrase in [
-            "certificate",
-            "certificates",
-            "iso 9001",
-            "bis licence",
-            "test certificate",
-            "approval certificate",
-        ]
-    ):
-
-        categories.append(
-            "certification"
-        )
-
-    # Compliance
-    if any(
-        phrase in text
-        for phrase in [
-            "compliance",
-            "undertaking",
-            "bidder shall",
-            "bidder must",
-        ]
-    ):
-
-        categories.append(
-            "compliance"
-        )
-
-    return list(
-        dict.fromkeys(
-            categories
-        )
-    )
-
-
-# ============================================================
-# CONTEXT PRIORITY
-# ============================================================
-
-def context_priority(
-    result: Dict[str, Any],
-    query_type: str | None,
-) -> float:
-
-    chunk = result.get(
-        "chunk",
-        {},
-    )
-
-    text = get_chunk_text(
-        chunk
-    ).lower()
-
-    base = float(
-        result.get(
-            "final_score",
-            result.get(
-                "score",
-                0.0,
-            ),
-        )
-        or 0.0
-    )
-
-    # --------------------------------------------------------
-    # ELIGIBILITY
-    # --------------------------------------------------------
-
-    if query_type == "eligibility":
-
-        important_phrases = [
-            "minimum average annual turnover",
-            "minimum average annual financial turnover",
-            "years of past experience",
-            "past project experience",
-            "same or similar",
-            "net worth",
-            "financial criteria",
-            "experience criteria",
-            "iso 9001",
-            "satisfactory performance",
-            "technical criteria",
-        ]
-
-        for phrase in important_phrases:
-
-            if phrase in text:
-                base += 2.0
-
-        # Don't let generic document checklist dominate.
-        if "document required from seller" in text:
-            base -= 1.5
-
-    # --------------------------------------------------------
-    # DOCUMENTS REQUIRED
-    # --------------------------------------------------------
-
-    elif query_type == "documents_required":
-
-        if "document required from seller" in text:
-            base += 4.0
-
-        if (
-            "required" in text
-            or "must" in text
-            or "shall" in text
-        ):
-            base += 1.0
-
-    # --------------------------------------------------------
-    # TECHNICAL
-    # --------------------------------------------------------
-
-    elif query_type == "technical_requirements":
-
-        if "technical" in text:
-            base += 2.0
-
-        if "specification" in text:
-            base += 1.0
-
-    # --------------------------------------------------------
-    # FINANCIAL
-    # --------------------------------------------------------
-
-    elif query_type == "financial_requirements":
-
-        if "turnover" in text:
-            base += 2.0
-
-        if "financial" in text:
-            base += 1.0
-
-        if "net worth" in text:
-            base += 1.0
-
-    return base
-
-
-# ============================================================
-# BUILD CONTEXT
-# ============================================================
-
-def build_context(
-    results: List[Dict[str, Any]],
-    query_type: str | None = None,
-) -> str:
-
-    results = deduplicate_results(
-        results
-    )
-
-    # Reorder the retrieved chunks for better answer coverage.
-    results = sorted(
-        results,
-        key=lambda result: context_priority(
-            result,
-            query_type,
-        ),
-        reverse=True,
-    )
-
-    context_parts = []
-
-    for source_number, result in enumerate(
-        results,
-        start=1,
-    ):
-
-        chunk = result.get(
-            "chunk",
-            {},
-        )
-
-        if not isinstance(
-            chunk,
-            dict,
-        ):
-            continue
-
-        text = get_chunk_text(
-            chunk
-        )
-
-        if not text:
-            continue
-
-        bid = str(
-            chunk.get(
-                "bid_number",
-                "Unknown",
-            )
-        )
-
-        document = get_document(
-            chunk
-        )
-
-        section = get_section(
-            chunk
-        )
-
-        subsection = get_subsection(
-            chunk
-        )
-
-        pages = get_pages(
-            chunk
-        )
-
-        chunk_id = str(
-            chunk.get(
-                "chunk_id",
-                "Unknown",
-            )
-        )
-
-        categories = get_evidence_categories(
-            result
-        )
-
-        block = []
-
-        block.append(
-            f"SOURCE {source_number}"
-        )
-
-        block.append(
-            f"Bid Number: {bid}"
-        )
-
-        block.append(
-            f"Document: {document}"
-        )
-
-        block.append(
-            f"Section: {section}"
-        )
-
-        if subsection:
-
-            block.append(
-                f"Subsection: {subsection}"
-            )
-
-        block.append(
-            f"Page(s): {pages}"
-        )
-
-        block.append(
-            f"Chunk ID: {chunk_id}"
-        )
-
-        if categories:
-
-            block.append(
-                "Evidence Categories: "
-                + ", ".join(
-                    categories
-                )
-            )
-
-        # ----------------------------------------------------
-        # Structured value
-        # ----------------------------------------------------
-
-        field = result.get(
-            "field"
-        )
-
-        value = result.get(
-            "value"
-        )
-
-        if field and value:
-
-            block.append(
-                f"Structured Field: {field}"
-            )
-
-            block.append(
-                f"Structured Value: {value}"
-            )
-
-        # ----------------------------------------------------
-        # Content
-        # ----------------------------------------------------
-
-        block.append("")
-
-        block.append(
-            "CONTENT:"
-        )
-
-        block.append(
-            text
-        )
-
-        context_parts.append(
-            "\n".join(
-                block
-            )
-        )
-
-    return (
-        "\n\n"
-        + "=" * 70
-        + "\n\n"
-    ).join(
-        context_parts
-    )
-
-
-# ============================================================
-# USER PROMPT
-# ============================================================
-
-def build_user_prompt(
+def generate_from_context(
     question: str,
     context: str,
-    query_type: str | None,
+    short_answer: bool = False,
 ) -> str:
 
-    # --------------------------------------------------------
-    # Eligibility-specific instructions
-    # --------------------------------------------------------
+    if not context.strip():
+        return NOT_AVAILABLE
 
-    if query_type == "eligibility":
+    if short_answer:
 
-        task = """
-This is an eligibility question.
-
-Combine all relevant eligibility information from the supplied
-sources.
-
-Use this structure where supported:
-
-Eligibility criteria:
-
-1. Experience
-   - State the exact experience requirement.
-   - Include exact order percentages or years if present.
-
-2. Financial / Turnover
-   - State the exact turnover requirement if present.
-   - Include financial-document requirements only when supported.
-
-3. Certification
-   - State relevant certification requirements.
-
-4. Technical / Compliance
-   - State relevant technical or compliance conditions.
-
-5. Other conditions
-   - Include other eligibility conditions only when supported.
-
-IMPORTANT:
-If an exact turnover amount such as 150 Lakh(s) is present in
-the context, include it explicitly.
+        instruction = """
+Return ONLY the exact answer value from the context.
+Do not explain.
+Do not add a sentence.
 """
-
-    # --------------------------------------------------------
-    # Documents-specific instructions
-    # --------------------------------------------------------
-
-    elif query_type == "documents_required":
-
-        task = """
-This is a documents-required question.
-
-Extract the documents explicitly required from the seller/bidder.
-
-Use this structure:
-
-Required documents:
-- ...
-- ...
-- ...
-
-Additional / conditional documents:
-- ...
-- ...
-
-Do not classify a document as conditional unless the context
-supports that classification.
-
-Do not invent any document.
-"""
-
-    # --------------------------------------------------------
-    # Technical
-    # --------------------------------------------------------
-
-    elif query_type == "technical_requirements":
-
-        task = """
-This is a technical-requirements question.
-
-Combine the supported technical requirements from the sources.
-
-Use concise bullet points.
-
-Preserve exact technical values and specifications.
-"""
-
-    # --------------------------------------------------------
-    # Financial
-    # --------------------------------------------------------
-
-    elif query_type == "financial_requirements":
-
-        task = """
-This is a financial-requirements question.
-
-Combine supported financial requirements such as:
-
-- Turnover
-- Financial statements
-- Net worth
-- EMD
-- Performance security
-
-Only include items supported by the context.
-Preserve exact values.
-"""
-
-    # --------------------------------------------------------
-    # General
-    # --------------------------------------------------------
 
     else:
 
-        task = """
-Answer the user's question directly using only the supplied
-tender context.
+        instruction = """
+Answer the question directly and concisely.
+If the answer contains multiple requirements,
+use bullet points.
+Include all relevant information supported
+by the context.
 """
 
-    return f"""
-USER QUESTION:
+    user_prompt = f"""
+QUESTION:
 {question}
 
-QUERY TYPE:
-{query_type or "general"}
-
-TASK:
-{task}
-
-TENDER DOCUMENT CONTEXT:
-============================================================
-
+TENDER CONTEXT:
 {context}
 
-============================================================
-
-FINAL ANSWER RULES:
-
-1. Use ONLY the tender context above.
-2. Do not use outside knowledge.
-3. Do not guess.
-4. Preserve exact values.
-5. Combine multiple sources when necessary.
-6. Do not repeat duplicate requirements.
-7. If the answer is not supported by the context, respond exactly:
-
-The information is not available in the retrieved tender documents.
-
-8. Do not mention internal retrieval or system details.
-9. Do not provide hidden reasoning.
-
-FINAL ANSWER:
+{instruction}
 """
-
-
-# ============================================================
-# CLEAN QWEN RESPONSE
-# ============================================================
-
-def clean_answer(
-    answer: str,
-) -> str:
-
-    if not answer:
-        return ""
-
-    answer = answer.strip()
-
-    # --------------------------------------------------------
-    # Remove Qwen thinking tags.
-    # --------------------------------------------------------
-
-    if "<think>" in answer:
-
-        if "</think>" in answer:
-
-            answer = answer.split(
-                "</think>",
-                1,
-            )[1].strip()
-
-        else:
-
-            answer = answer.replace(
-                "<think>",
-                "",
-            ).strip()
-
-    # --------------------------------------------------------
-    # Remove common labels.
-    # --------------------------------------------------------
-
-    prefixes = [
-        "FINAL ANSWER:",
-        "Final Answer:",
-        "final answer:",
-    ]
-
-    for prefix in prefixes:
-
-        if answer.startswith(
-            prefix
-        ):
-
-            answer = answer[
-                len(prefix):
-            ].strip()
-
-    return answer.strip()
-
-
-# ============================================================
-# GENERATE ANSWER
-# ============================================================
-
-def generate_answer(
-    question: str,
-    results: List[Dict[str, Any]],
-    query_type: str | None = None,
-) -> str:
-
-    if not results:
-
-        return (
-            "The information is not available "
-            "in the retrieved tender documents."
-        )
-
-    context = build_context(
-        results,
-        query_type,
-    )
-
-    if not context:
-
-        return (
-            "The information is not available "
-            "in the retrieved tender documents."
-        )
-
-    prompt = build_user_prompt(
-        question,
-        context,
-        query_type,
-    )
 
     try:
 
@@ -952,162 +1708,615 @@ def generate_answer(
                 },
                 {
                     "role": "user",
-                    "content": prompt,
+                    "content": user_prompt,
                 },
             ],
             options={
-                "temperature": 0.0,
+                "temperature": 0,
+                "num_predict": MAX_GENERATION_TOKENS,
             },
         )
 
+        answer = response["message"]["content"]
+
+        answer = clean_answer(answer)
+
+        if not answer:
+            return NOT_AVAILABLE
+
+        return answer
+
     except Exception as exc:
 
-        return (
-            f"Unable to generate the answer using "
-            f"{MODEL_NAME}. Make sure Ollama is running.\n"
-            f"Error: {exc}"
+        print(
+            f"\nWarning: Qwen generation failed: {exc}"
         )
 
-    message = response.get(
-        "message",
-        {},
-    )
-
-    answer = message.get(
-        "content",
-        "",
-    )
-
-    answer = clean_answer(
-        answer
-    )
-
-    if not answer:
-
-        return (
-            "The information is not available "
-            "in the retrieved tender documents."
-        )
-
-    return answer
+        return NOT_AVAILABLE
 
 
 # ============================================================
-# FORMAT SOURCES
+# FALLBACK RETRIEVAL
+# ============================================================
+
+def fallback_retrieve(
+    question: str,
+    question_type: str,
+) -> List[Dict[str, Any]]:
+
+    fallback_queries = {
+
+        "purchase_preference": [
+            "Purchase Preference to MII sellers availabele upto price within L1+X%",
+            "Maximum Percentage of Bid quantity for MII purchase preference",
+            "MII purchase preference Make in India local suppliers",
+        ],
+
+        "allowed_suppliers": [
+            "Allow participation only from Class 1/Class 2 local suppliers",
+            "Class 1 Class 2 local suppliers Make in India",
+            "Which local suppliers are allowed to participate",
+        ],
+
+        "emd_exemption": [
+            "EMD EXEMPTION valid supporting document MSE manufacturers service providers traders",
+        ],
+
+        "technical_clarification": [
+            "Time allowed for Technical Clarifications during technical evaluation",
+        ],
+
+        "auto_extension_count": [
+            "Number of Auto Extension count",
+        ],
+
+        "auto_extension_days": [
+            "Number of days for which Bid would be auto-extended",
+        ],
+    }
+
+    queries = fallback_queries.get(
+        question_type,
+        [],
+    )
+
+    for fallback_question in queries:
+
+        try:
+
+            retrieval = retrieve(
+                fallback_question
+            )
+
+            if isinstance(retrieval, dict):
+
+                results = retrieval.get(
+                    "results",
+                    [],
+                )
+
+            elif isinstance(retrieval, list):
+
+                results = retrieval
+
+            else:
+
+                results = []
+
+            if results:
+                return results
+
+        except Exception:
+            continue
+
+    return []
+
+
+# ============================================================
+# MAIN ANSWER ROUTER
+# ============================================================
+
+def answer_question(
+    question: str,
+) -> Dict[str, Any]:
+
+    question = question.strip()
+
+    bid_number = detect_bid_number(
+        question
+    )
+
+    # --------------------------------------------------------
+    # BID NUMBER REQUIRED
+    # --------------------------------------------------------
+
+    if not bid_number:
+
+        return {
+            "question": question,
+            "answer": (
+                "Please provide the bid number "
+                "(for example, GEM/2026/B/7442665) "
+                "so I can identify the correct tender."
+            ),
+            "results": [],
+            "query_type": "missing_bid_number",
+        }
+
+    # --------------------------------------------------------
+    # QUESTION TYPE
+    # --------------------------------------------------------
+
+    question_type = detect_question_type(
+        question
+    )
+
+    # --------------------------------------------------------
+    # RETRIEVE
+    # --------------------------------------------------------
+
+    try:
+
+        retrieval = retrieve(
+            question
+        )
+
+        if isinstance(retrieval, dict):
+
+            results = retrieval.get(
+                "results",
+                [],
+            )
+
+        elif isinstance(retrieval, list):
+
+            results = retrieval
+
+        else:
+
+            results = []
+
+    except Exception as exc:
+
+        return {
+            "question": question,
+            "answer": f"Retrieval failed: {exc}",
+            "results": [],
+            "query_type": "retrieval_error",
+        }
+
+    if not isinstance(results, list):
+        results = []
+
+    # --------------------------------------------------------
+    # FALLBACK RETRIEVAL
+    # --------------------------------------------------------
+
+    if not results and question_type in {
+        "purchase_preference",
+        "allowed_suppliers",
+        "emd_exemption",
+        "technical_clarification",
+        "auto_extension_count",
+        "auto_extension_days",
+    }:
+
+        fallback_results = fallback_retrieve(
+            question,
+            question_type,
+        )
+
+        if fallback_results:
+            results = fallback_results
+
+    # --------------------------------------------------------
+    # EXACT STRUCTURED QUESTIONS
+    # --------------------------------------------------------
+
+    structured_types = {
+        "emd_amount",
+        "bid_opening",
+        "bid_end",
+        "bid_validity",
+        "total_quantity",
+        "bid_type",
+        "auto_extension_count",
+        "auto_extension_days",
+        "technical_clarification",
+    }
+
+    if question_type in structured_types:
+
+        result = answer_exact_structured(
+            results,
+            question_type,
+        )
+
+        if result:
+
+            value = direct_answer(
+                result
+            )
+
+            if value:
+
+                return {
+                    "question": question,
+                    "answer": clean_answer(value),
+                    "results": [result],
+                    "query_type": question_type,
+                }
+
+    # --------------------------------------------------------
+    # SPECIALIZED ANSWERS
+    # --------------------------------------------------------
+
+    answer = None
+    used_results = results
+
+    # --------------------------------------------------------
+    # DOCUMENTS REQUIRED
+    # --------------------------------------------------------
+
+    if question_type == "documents_required":
+
+        answer = answer_documents_required(
+            results
+        )
+
+        relevant = [
+            result
+            for result in results
+            if (
+                "document required from seller"
+                in normalize(
+                    get_field(result)
+                )
+            )
+        ]
+
+        if relevant:
+            used_results = relevant
+
+    # --------------------------------------------------------
+    # EXPERIENCE
+    # --------------------------------------------------------
+
+    elif question_type == "past_experience":
+
+        answer = answer_past_experience(
+            results
+        )
+
+        relevant = collect_relevant_results(
+            results,
+            question_type,
+        )
+
+        if relevant:
+            used_results = relevant
+
+    # --------------------------------------------------------
+    # TURNOVER
+    # --------------------------------------------------------
+
+    elif question_type == "turnover":
+
+        answer = answer_turnover(
+            results
+        )
+
+        relevant = collect_relevant_results(
+            results,
+            question_type,
+        )
+
+        if relevant:
+            used_results = relevant
+
+    # --------------------------------------------------------
+    # WARRANTY
+    # --------------------------------------------------------
+
+    elif question_type == "warranty":
+
+        answer = answer_warranty(
+            results
+        )
+
+        relevant = collect_relevant_results(
+            results,
+            question_type,
+        )
+
+        if relevant:
+            used_results = relevant
+
+    # --------------------------------------------------------
+    # CERTIFICATES
+    # --------------------------------------------------------
+
+    elif question_type == "certificates":
+
+        answer = answer_certificates(
+            results
+        )
+
+        relevant = collect_relevant_results(
+            results,
+            question_type,
+        )
+
+        if relevant:
+            used_results = relevant
+
+    # --------------------------------------------------------
+    # EMD EXEMPTION
+    # --------------------------------------------------------
+
+    elif question_type == "emd_exemption":
+
+        answer = answer_emd_exemption(
+            results
+        )
+
+        relevant = collect_relevant_results(
+            results,
+            question_type,
+        )
+
+        if relevant:
+            used_results = relevant
+
+    # --------------------------------------------------------
+    # PURCHASE PREFERENCE
+    # --------------------------------------------------------
+
+    elif question_type == "purchase_preference":
+
+        # IMPORTANT:
+        # Deterministic. No Qwen.
+        answer = answer_purchase_preference(
+            results
+        )
+
+        relevant = collect_relevant_results(
+            results,
+            question_type,
+        )
+
+        if relevant:
+            used_results = relevant
+
+    # --------------------------------------------------------
+    # ALLOWED SUPPLIERS
+    # --------------------------------------------------------
+
+    elif question_type == "allowed_suppliers":
+
+        # IMPORTANT:
+        # Deterministic. No Qwen.
+        answer = answer_allowed_suppliers(
+            results
+        )
+
+        relevant = collect_relevant_results(
+            results,
+            question_type,
+        )
+
+        if relevant:
+            used_results = relevant
+
+    # --------------------------------------------------------
+    # TECHNICAL CLARIFICATION
+    # --------------------------------------------------------
+
+    elif question_type == "technical_clarification":
+
+        answer = answer_technical_clarification(
+            results
+        )
+
+        relevant = collect_relevant_results(
+            results,
+            question_type,
+        )
+
+        if relevant:
+            used_results = relevant
+
+    # --------------------------------------------------------
+    # AUTO EXTENSION
+    # --------------------------------------------------------
+
+    elif question_type in {
+        "auto_extension_days",
+        "auto_extension_count",
+    }:
+
+        answer = answer_auto_extension(
+            results,
+            question_type,
+        )
+
+        relevant = collect_relevant_results(
+            results,
+            question_type,
+        )
+
+        if relevant:
+            used_results = relevant
+
+    # --------------------------------------------------------
+    # IF NO SPECIALIZED ANSWER
+    # USE QWEN
+    # --------------------------------------------------------
+
+    if not answer:
+
+        context = build_context(
+            results
+        )
+
+        answer = generate_from_context(
+            question,
+            context,
+        )
+
+    # --------------------------------------------------------
+    # RETURN
+    # --------------------------------------------------------
+
+    return {
+        "question": question,
+        "answer": clean_answer(answer),
+        "results": used_results,
+        "query_type": question_type,
+    }
+
+
+# ============================================================
+# SOURCE METADATA
+# ============================================================
+
+def get_source_metadata(
+    result: Dict[str, Any],
+) -> Dict[str, str]:
+
+    chunk = get_chunk(result)
+
+    return {
+        "bid": str(
+            result.get("bid_number")
+            or result.get("bid")
+            or chunk.get("bid_number")
+            or chunk.get("bid")
+            or ""
+        ),
+
+        "field": get_field(result),
+
+        "value": get_value(result),
+
+        "chunk": get_chunk_id(result),
+
+        "section": str(
+            result.get("section")
+            or chunk.get("section")
+            or ""
+        ),
+
+        "subsection": str(
+            result.get("subsection")
+            or chunk.get("subsection")
+            or ""
+        ),
+
+        "page_start": str(
+            result.get("page_start")
+            or chunk.get("page_start")
+            or ""
+        ),
+
+        "page_end": str(
+            result.get("page_end")
+            or chunk.get("page_end")
+            or ""
+        ),
+    }
+
+
+# ============================================================
+# SOURCE FORMATTER
 # ============================================================
 
 def format_sources(
     results: List[Dict[str, Any]],
 ) -> str:
 
-    results = deduplicate_results(
-        results
-    )
+    if not results:
+        return ""
 
     lines = []
 
-    for number, result in enumerate(
-        results,
-        start=1,
-    ):
+    seen = set()
+    index = 1
 
-        chunk = result.get(
-            "chunk",
-            {},
+    for result in results:
+
+        metadata = get_source_metadata(
+            result
         )
 
-        if not isinstance(
-            chunk,
-            dict,
-        ):
+        chunk_id = metadata["chunk"]
+
+        if chunk_id and chunk_id in seen:
             continue
 
-        tender = chunk.get(
-            "tender_id",
-            "Unknown",
-        )
-
-        bid = chunk.get(
-            "bid_number",
-            "Unknown",
-        )
-
-        document = get_document(
-            chunk
-        )
-
-        section = get_section(
-            chunk
-        )
-
-        subsection = get_subsection(
-            chunk
-        )
-
-        pages = get_pages(
-            chunk
-        )
-
-        chunk_id = chunk.get(
-            "chunk_id",
-            "Unknown",
-        )
-
-        field = result.get(
-            "field"
-        )
-
-        value = result.get(
-            "value"
-        )
+        if chunk_id:
+            seen.add(chunk_id)
 
         lines.append(
-            f"[{number}]"
+            f"[{index}]"
         )
 
-        lines.append(
-            f"Tender: {tender}"
-        )
-
-        lines.append(
-            f"Bid: {bid}"
-        )
-
-        lines.append(
-            f"Document: {document}"
-        )
-
-        lines.append(
-            f"Section: {section}"
-        )
-
-        if subsection:
+        if metadata["bid"]:
 
             lines.append(
-                f"Subsection: {subsection}"
+                f"Bid: {metadata['bid']}"
             )
 
-        lines.append(
-            f"Page(s): {pages}"
-        )
-
-        if field:
+        if metadata["section"]:
 
             lines.append(
-                f"Field: {field}"
+                f"Section: {metadata['section']}"
             )
 
-        if value:
+        if metadata["subsection"]:
 
             lines.append(
-                f"Value: {value}"
+                f"Subsection: {metadata['subsection']}"
             )
 
-        lines.append(
-            f"Chunk: {chunk_id}"
-        )
+        if (
+            metadata["page_start"]
+            and metadata["page_end"]
+        ):
+
+            lines.append(
+                f"Pages: "
+                f"{metadata['page_start']}-"
+                f"{metadata['page_end']}"
+            )
+
+        elif metadata["page_start"]:
+
+            lines.append(
+                f"Page: {metadata['page_start']}"
+            )
+
+        if metadata["field"]:
+
+            lines.append(
+                f"Field: {metadata['field']}"
+            )
+
+        if metadata["value"]:
+
+            lines.append(
+                f"Value: {metadata['value']}"
+            )
+
+        if metadata["chunk"]:
+
+            lines.append(
+                f"Chunk: {metadata['chunk']}"
+            )
 
         lines.append("")
+
+        index += 1
 
     return "\n".join(
         lines
@@ -1115,216 +2324,99 @@ def format_sources(
 
 
 # ============================================================
-# ANSWER QUESTION
-# ============================================================
-
-def answer_question(
-    question: str,
-) -> Dict[str, Any]:
-
-    retrieval = retrieve(
-        question
-    )
-
-    # --------------------------------------------------------
-    # Missing bid number
-    # --------------------------------------------------------
-
-    if retrieval.get(
-        "requires_bid_number",
-        False,
-    ):
-
-        return {
-            "question": question,
-            "answer": None,
-            "sources": "",
-            "retrieval": retrieval,
-            "clarification_required": True,
-        }
-
-    # --------------------------------------------------------
-    # No results
-    # --------------------------------------------------------
-
-    results = retrieval.get(
-        "results",
-        [],
-    )
-
-    if not results:
-
-        return {
-            "question": question,
-            "answer": (
-                retrieval.get(
-                    "message"
-                )
-                or
-                "The information is not available "
-                "in the retrieved tender documents."
-            ),
-            "sources": "",
-            "retrieval": retrieval,
-            "clarification_required": False,
-        }
-
-    query_type = retrieval.get(
-        "query_type"
-    )
-
-    # --------------------------------------------------------
-    # Generate answer
-    # --------------------------------------------------------
-
-    answer = generate_answer(
-        question,
-        results,
-        query_type,
-    )
-
-    sources = format_sources(
-        results
-    )
-
-    return {
-        "question": question,
-        "answer": answer,
-        "sources": sources,
-        "retrieval": retrieval,
-        "clarification_required": False,
-    }
-
-
-# ============================================================
 # PRINT ANSWER
 # ============================================================
 
 def print_answer(
-    result: Dict[str, Any],
+    response: Dict[str, Any],
 ) -> None:
 
     print()
+    print("=" * 80)
+    print("FINAL ANSWER")
+    print("=" * 80)
 
     print(
-        "=" * 80
-    )
-
-    print(
-        "FINAL ANSWER"
-    )
-
-    print(
-        "=" * 80
-    )
-
-    # --------------------------------------------------------
-    # Clarification
-    # --------------------------------------------------------
-
-    if result.get(
-        "clarification_required",
-        False,
-    ):
-
-        retrieval = result.get(
-            "retrieval",
-            {},
-        )
-
-        print(
-            "CLARIFICATION REQUIRED"
-        )
-
-        print()
-
-        print(
-            retrieval.get(
-                "message",
-                "Please provide the bid number.",
-            )
-        )
-
-        return
-
-    # --------------------------------------------------------
-    # Answer
-    # --------------------------------------------------------
-
-    print(
-        result.get(
+        response.get(
             "answer",
             "",
         )
     )
 
-    # --------------------------------------------------------
-    # Sources
-    # --------------------------------------------------------
-
-    sources = result.get(
-        "sources",
-        "",
+    results = response.get(
+        "results",
+        [],
     )
 
-    if sources:
+    if results:
 
         print()
+        print("=" * 80)
+        print("SOURCES")
+        print("=" * 80)
 
         print(
-            "=" * 80
-        )
-
-        print(
-            "SOURCES"
-        )
-
-        print(
-            "=" * 80
-        )
-
-        print(
-            sources
+            format_sources(
+                results
+            )
         )
 
 
 # ============================================================
-# MAIN
+# INTERACTIVE MODE
 # ============================================================
 
-def main():
+def main() -> None:
+
+    print("=" * 80)
+    print("TENDER RAG - QWEN3-4B")
+    print("=" * 80)
+    print()
 
     print(
-        "=" * 80
+        "Ask a question about a tender."
     )
 
     print(
-        "TENDER RAG - QWEN3-4B"
+        "Press ENTER without typing anything to exit."
     )
 
-    print(
-        "=" * 80
-    )
+    print()
 
-    question = input(
-        "Question: "
-    ).strip()
+    while True:
 
-    if not question:
+        try:
 
-        print(
-            "Please enter a question."
+            question = input(
+                "Question: "
+            ).strip()
+
+        except (
+            EOFError,
+            KeyboardInterrupt,
+        ):
+
+            print(
+                "\nExiting..."
+            )
+            break
+
+        if not question:
+
+            print(
+                "\nExiting..."
+            )
+            break
+
+        response = answer_question(
+            question
         )
 
-        return
+        print_answer(
+            response
+        )
 
-    result = answer_question(
-        question
-    )
-
-    print_answer(
-        result
-    )
+        print()
 
 
 # ============================================================

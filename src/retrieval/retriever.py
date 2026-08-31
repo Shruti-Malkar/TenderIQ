@@ -1,37 +1,46 @@
+"""
+TENDER HYBRID RETRIEVER
+
+Purpose:
+    Hybrid retrieval for tender-document QA.
+
+Strategy:
+    1. Detect query type
+    2. Detect GEM bid number
+    3. Load chunks
+    4. Extract structured fields
+    5. Perform exact field retrieval
+    6. Perform targeted keyword retrieval
+    7. Perform semantic retrieval when useful
+    8. Apply bid-aware filtering
+    9. Apply query-specific scoring
+    10. Remove duplicates
+    11. Return clean ranked evidence
+
+Expected files:
+
+    data/processed/chunks/chunks.json
+    data/processed/embeddings/embeddings.npy
+    data/processed/embeddings/chunk_mapping.json
+"""
+
 from __future__ import annotations
 
 import json
-import os
 import re
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
-import faiss
-from sentence_transformers import SentenceTransformer
+import numpy as np
 
 
-# ============================================================
+# ============================================================================
 # PATHS
-# ============================================================
+# ============================================================================
 
-def find_project_root() -> Path:
-    env_root = os.getenv("TENDER_PROJECT_ROOT")
+ROOT_DIR = Path(__file__).resolve().parents[2]
 
-    if env_root:
-        return Path(env_root).expanduser().resolve()
-
-    here = Path(__file__).resolve()
-
-    for parent in [here.parent, *here.parents]:
-        if (parent / "data").exists() and (parent / "src").exists():
-            return parent
-
-    return here.parents[2]
-
-
-ROOT_DIR = find_project_root()
-
-CHUNKS_FILE = (
+CHUNKS_PATH = (
     ROOT_DIR
     / "data"
     / "processed"
@@ -39,7 +48,15 @@ CHUNKS_FILE = (
     / "chunks.json"
 )
 
-MAPPING_FILE = (
+EMBEDDINGS_PATH = (
+    ROOT_DIR
+    / "data"
+    / "processed"
+    / "embeddings"
+    / "embeddings.npy"
+)
+
+MAPPING_PATH = (
     ROOT_DIR
     / "data"
     / "processed"
@@ -47,450 +64,740 @@ MAPPING_FILE = (
     / "chunk_mapping.json"
 )
 
-FAISS_FILE = (
-    ROOT_DIR
-    / "data"
-    / "processed"
-    / "vector_store"
-    / "faiss.index"
-)
 
-
-# ============================================================
+# ============================================================================
 # CONFIGURATION
-# ============================================================
+# ============================================================================
 
-MODEL_NAME = "BAAI/bge-small-en-v1.5"
+FINAL_TOP_K = 8
+SEMANTIC_TOP_K = 30
 
-# Exact/structured questions
-TOP_K = 5
+EMBEDDING_MODEL_NAME = "BAAI/bge-small-en-v1.5"
 
-# Broad questions need several chunks
-BROAD_TOP_K = 6
-
-# Number of FAISS candidates
-FAISS_TOP_K = 30
-
-
-# ============================================================
-# QUERY TYPES
-# ============================================================
-
-STRUCTURED_QUERY_TYPES = {
-    "bid_validity",
-    "bid_end_date",
-    "bid_opening_date",
-    "total_quantity",
+# For very specific field questions we do not need semantic retrieval
+EXACT_QUERY_TYPES = {
     "emd",
-    "turnover",
-    "experience",
-    "delivery",
+    "bid_validity",
+    "bid_opening",
+    "bid_end",
+    "total_quantity",
+    "bid_type",
+    "auto_extension_count",
+    "technical_clarification",
 }
-
 
 BROAD_QUERY_TYPES = {
     "eligibility",
     "documents_required",
-    "technical_requirements",
-    "financial_requirements",
+    "purchase_preference",
+    "allowed_suppliers",
+    "emd_exemption",
 }
 
 
-# ============================================================
-# QUERY ALIASES
-# ============================================================
+# ============================================================================
+# GLOBAL CACHE
+# ============================================================================
 
-FIELD_ALIASES = {
-
-    "bid_validity": [
-        "bid offer validity",
-        "bid validity",
-        "offer validity",
-        "validity of bid",
-        "validity of the bid",
-        "bid validity period",
-    ],
-
-    "bid_end_date": [
-        "bid end date",
-        "bid end date time",
-        "bid closing date",
-        "submission deadline",
-        "bid submission deadline",
-    ],
-
-    "bid_opening_date": [
-        "bid opening date",
-        "bid opening date time",
-        "opening date",
-        "opening date time",
-    ],
-
-    "total_quantity": [
-        "total quantity",
-        "quantity required",
-        "required quantity",
-    ],
-
-    "emd": [
-        "emd amount",
-        "earnest money deposit",
-        "earnest money deposit amount",
-    ],
-
-    "turnover": [
-        "minimum average annual turnover",
-        "minimum average annual financial turnover",
-        "average annual turnover",
-        "minimum annual turnover",
-        "financial turnover",
-        "bidder turnover",
-        "turnover requirement",
-    ],
-
-    "experience": [
-        "years of past experience",
-        "past experience",
-        "experience criteria",
-        "years of experience",
-        "experience requirement",
-    ],
-
-    "delivery": [
-        "delivery period",
-        "delivery schedule",
-        "time of delivery",
-        "delivery time",
-    ],
-
-    "eligibility": [
-        "eligibility criteria",
-        "eligibility requirements",
-        "bidder eligibility",
-        "eligible bidder",
-        "qualification criteria",
-        "bidder qualifications",
-        "qualifications required",
-        "requirements to participate",
-        "requirements for bidder",
-        "bidder requirements",
-        "who is eligible",
-        "who can participate",
-    ],
-
-    "documents_required": [
-        "documents required",
-        "required documents",
-        "documents to submit",
-        "documents to be submitted",
-        "documents required from seller",
-        "documents required from bidder",
-        "supporting documents",
-        "submission documents",
-        "documents needed",
-        "what documents are required",
-        "which documents are required",
-        "what documents must be submitted",
-    ],
-
-    "technical_requirements": [
-        "technical requirements",
-        "technical criteria",
-        "technical qualification",
-        "technical qualifications",
-        "technical capabilities",
-        "technical specifications",
-        "technical eligibility",
-        "technical conditions",
-    ],
-
-    "financial_requirements": [
-        "financial requirements",
-        "financial criteria",
-        "financial qualification",
-        "financial qualifications",
-        "financial capabilities",
-        "financial eligibility",
-        "financial conditions",
-    ],
-}
+_CHUNKS: Optional[List[Dict[str, Any]]] = None
+_EMBEDDINGS: Optional[np.ndarray] = None
+_MAPPING: Optional[Any] = None
+_MODEL: Any = None
 
 
-# ============================================================
-# BROAD QUERY EVIDENCE
-# ============================================================
+# ============================================================================
+# TEXT NORMALIZATION
+# ============================================================================
 
-BROAD_EVIDENCE = {
-
-    "eligibility": {
-
-        "experience": [
-            "experience criteria",
-            "past experience",
-            "years of past experience",
-            "same or similar",
-            "same or similar category",
-            "same or similar service",
-            "same or similar product",
-            "three years",
-            "3 years",
-            "preceding 3 financial years",
-            "orders of at least",
-            "single order",
-            "two orders",
-            "three orders",
-            "executed project",
-            "satisfactory performance",
-            "satisfactory performance certificate",
-        ],
-
-        "financial": [
-            "bidder turnover",
-            "minimum average annual turnover",
-            "minimum average annual financial turnover",
-            "financial turnover",
-            "turnover criteria",
-            "audited balance sheet",
-            "chartered accountant",
-            "financial standing",
-            "not under liquidation",
-            "not bankrupt",
-            "bankruptcy",
-            "court receivership",
-            "net worth",
-        ],
-
-        "certification": [
-            "iso 9001",
-            "certificate",
-            "certificates",
-            "test certificate",
-            "test report",
-            "bis licence",
-            "type test certificate",
-            "approval certificate",
-            "approval certificates",
-        ],
-
-        "compliance": [
-            "eligible to bid",
-            "eligible to participate",
-            "bidder shall",
-            "bidder must",
-            "bidder is required",
-            "liable to be rejected",
-            "compliance",
-            "undertaking",
-        ],
-    },
-
-    "documents_required": {
-
-        "seller_documents": [
-            "document required from seller",
-            "documents required from seller",
-            "experience criteria",
-            "bidder turnover",
-            "certificate",
-            "additional doc",
-            "compliance of boq specification",
-        ],
-
-        "supporting": [
-            "supporting document",
-            "supporting documents",
-            "proof",
-            "documentary evidence",
-            "audited balance sheet",
-            "chartered accountant",
-            "performance certificate",
-            "test report",
-            "undertaking",
-        ],
-
-        "submission": [
-            "uploaded with bid",
-            "upload with bid",
-            "submit along with bid",
-            "submitted along with bid",
-            "to be uploaded",
-            "shall upload",
-            "must upload",
-        ],
-    },
-
-    "technical_requirements": {
-
-        "technical": [
-            "technical requirements",
-            "technical specification",
-            "technical specifications",
-            "technical criteria",
-            "technical parameters",
-            "technical compliance",
-            "compatibility",
-            "testing",
-            "as per specification document",
-        ],
-
-        "certification": [
-            "certificate",
-            "test certificate",
-            "test report",
-            "iso 9001",
-            "bis licence",
-            "approval certificate",
-        ],
-    },
-
-    "financial_requirements": {
-
-        "turnover": [
-            "turnover",
-            "minimum average annual financial turnover",
-            "minimum average annual turnover",
-            "audited balance sheet",
-        ],
-
-        "financial_status": [
-            "financial standing",
-            "not under liquidation",
-            "not bankrupt",
-            "court receivership",
-            "net worth",
-        ],
-
-        "security": [
-            "emd",
-            "emd amount",
-            "performance security",
-            "epbg",
-        ],
-    },
-}
-
-
-# ============================================================
-# NORMALIZATION
-# ============================================================
-
-def normalize(text: Any) -> str:
-
+def normalize_text(text: Any) -> str:
     if text is None:
         return ""
 
-    text = str(text).lower()
+    text = str(text)
+
+    text = text.replace("\n", " ")
+    text = text.replace("\r", " ")
+    text = text.replace("\t", " ")
+
+    text = re.sub(r"\s+", " ", text)
+
+    return text.strip().lower()
+
+
+def compact_text(text: Any) -> str:
+    text = normalize_text(text)
 
     text = re.sub(
-        r"[^a-z0-9\s]",
+        r"[^a-z0-9%./:+()\- ]+",
         " ",
         text,
     )
 
-    return re.sub(
-        r"\s+",
-        " ",
-        text,
-    ).strip()
+    text = re.sub(r"\s+", " ", text)
+
+    return text.strip()
 
 
-# ============================================================
-# QUERY TYPE DETECTION
-# ============================================================
+def tokenize(text: Any) -> List[str]:
+    text = compact_text(text)
 
-def detect_query_type(
-    query: str,
+    if not text:
+        return []
+
+    return re.findall(r"[a-z0-9]+", text)
+
+
+def safe_float(
+    value: Any,
+    default: float = 0.0,
+) -> float:
+    try:
+        return float(value)
+    except Exception:
+        return default
+
+
+# ============================================================================
+# BID NUMBER
+# ============================================================================
+
+BID_PATTERN = re.compile(
+    r"\bGEM/\d{4}/B/\d+\b",
+    re.IGNORECASE,
+)
+
+
+def extract_bid_number(
+    question: str,
 ) -> Optional[str]:
 
-    q = normalize(query)
+    match = BID_PATTERN.search(question or "")
 
-    aliases = []
+    if not match:
+        return None
 
-    for query_type, values in FIELD_ALIASES.items():
+    return match.group(0).upper()
 
-        for value in values:
 
-            normalized = normalize(value)
+# ============================================================================
+# QUERY TYPE
+# ============================================================================
 
-            aliases.append(
-                (
-                    len(normalized),
-                    query_type,
-                    normalized,
-                )
+def detect_query_type(
+    question: str,
+) -> Optional[str]:
+
+    q = normalize_text(question)
+
+    # ------------------------------------------------------------
+    # EMD EXEMPTION
+    # ------------------------------------------------------------
+
+    if (
+        ("emd" in q or "earnest money" in q)
+        and (
+            "exemption" in q
+            or "exempt" in q
+            or "waiver" in q
+        )
+    ):
+        return "emd_exemption"
+
+    # ------------------------------------------------------------
+    # EMD AMOUNT
+    # ------------------------------------------------------------
+
+    if (
+        ("emd" in q or "earnest money" in q)
+        and (
+            "amount" in q
+            or "how much" in q
+            or "value" in q
+        )
+    ):
+        return "emd"
+
+    # ------------------------------------------------------------
+    # BID VALIDITY
+    # ------------------------------------------------------------
+
+    if (
+        "bid validity" in q
+        or "offer validity" in q
+        or "validity" in q
+        or "valid for how many days" in q
+    ):
+        return "bid_validity"
+
+    # ------------------------------------------------------------
+    # BID OPENING
+    # ------------------------------------------------------------
+
+    if (
+        "bid opening" in q
+        or "opening date" in q
+        or "opening time" in q
+        or "when will the bid open" in q
+    ):
+        return "bid_opening"
+
+    # ------------------------------------------------------------
+    # BID END
+    # ------------------------------------------------------------
+
+    if (
+        "bid end" in q
+        or "submission deadline" in q
+        or "last date" in q
+        or "closing date" in q
+    ):
+        return "bid_end"
+
+    # ------------------------------------------------------------
+    # TOTAL QUANTITY
+    # ------------------------------------------------------------
+
+    if (
+        "total quantity" in q
+        or (
+            "quantity" in q
+            and (
+                "total" in q
+                or "how many" in q
             )
+        )
+    ):
+        return "total_quantity"
 
-    # Longer/specific phrases first
-    aliases.sort(
-        reverse=True
-    )
+    # ------------------------------------------------------------
+    # BID TYPE
+    # ------------------------------------------------------------
 
-    for _, query_type, alias in aliases:
+    if (
+        "type of bid" in q
+        or "bid type" in q
+        or "what type of bid" in q
+    ):
+        return "bid_type"
 
-        if alias and alias in q:
-            return query_type
+    # ------------------------------------------------------------
+    # AUTO EXTENSION
+    # ------------------------------------------------------------
 
-    patterns = {
+    if (
+        "auto extension" in q
+        or "automatic bid extension" in q
+        or "extension count" in q
+        or "auto extended" in q
+    ):
+        return "auto_extension_count"
 
-        "eligibility": [
-            r"\beligibil",
-            r"\bqualification\b",
-            r"\bqualifications\b",
-            r"\bqualify\b",
-            r"\bqualified\b",
-            r"\bwho can participate\b",
-            r"\bwho is eligible\b",
-        ],
+    # ------------------------------------------------------------
+    # TECHNICAL CLARIFICATION
+    # ------------------------------------------------------------
 
-        "documents_required": [
-            r"\bwhat documents?\b",
-            r"\bwhich documents?\b",
-            r"\bdocuments?\s+(do i|does|must|should)\b",
-            r"\bwhat .* submit\b",
-            r"\bwhat .* upload\b",
-        ],
+    if (
+        "technical clarification" in q
+        or "technical clarifications" in q
+        or "clarification time" in q
+        or "clarification period" in q
+    ):
+        return "technical_clarification"
 
-        "technical_requirements": [
-            r"\btechnical requirements?\b",
-            r"\btechnical criteria\b",
-            r"\btechnical qualification\b",
-            r"\btechnical specifications?\b",
-        ],
+    # ------------------------------------------------------------
+    # PURCHASE PREFERENCE
+    # ------------------------------------------------------------
 
-        "financial_requirements": [
-            r"\bfinancial requirements?\b",
-            r"\bfinancial criteria\b",
-            r"\bfinancial qualification\b",
-            r"\bfinancial capabilities?\b",
-        ],
-    }
+    if (
+        "purchase preference" in q
+        or "mii" in q
+        or "make in india" in q
+        or "local content" in q
+        or "local supplier preference" in q
+    ):
+        return "purchase_preference"
 
-    for query_type, query_patterns in patterns.items():
+    # ------------------------------------------------------------
+    # ALLOWED SUPPLIERS
+    # ------------------------------------------------------------
 
-        for pattern in query_patterns:
+    if (
+        "allowed suppliers" in q
+        or "suppliers are allowed" in q
+        or "who can participate" in q
+        or "who is allowed to participate" in q
+        or "which suppliers" in q
+        or "eligible suppliers" in q
+        or "eligible to bid" in q
+        or "allowed to bid" in q
+    ):
+        return "allowed_suppliers"
 
-            if re.search(
-                pattern,
-                q,
-            ):
-                return query_type
+    # ------------------------------------------------------------
+    # SELLER DOCUMENTS
+    # ------------------------------------------------------------
+
+    if (
+        "documents required" in q
+        or "required documents" in q
+        or "documents are required" in q
+        or "document required from seller" in q
+        or "seller documents" in q
+    ):
+        return "documents_required"
+
+    # ------------------------------------------------------------
+    # ELIGIBILITY
+    # ------------------------------------------------------------
+
+    if (
+        "eligibility" in q
+        or "eligibility criteria" in q
+        or "eligible bidder" in q
+        or "qualification criteria" in q
+        or "qualification requirement" in q
+    ):
+        return "eligibility"
 
     return None
 
 
-# ============================================================
-# BID NUMBER DETECTION
-# ============================================================
+# ============================================================================
+# QUERY CONFIGURATION
+# ============================================================================
 
-def detect_bid_number(
-    query: str,
+FIELD_PATTERNS: Dict[str, List[str]] = {
+
+    "emd": [
+        "emd amount",
+    ],
+
+    "bid_validity": [
+        "bid offer validity",
+    ],
+
+    "bid_opening": [
+        "bid opening date/time",
+        "bid opening date",
+        "bid opening time",
+    ],
+
+    "bid_end": [
+        "bid end date/time",
+        "bid end date",
+    ],
+
+    "total_quantity": [
+        "total quantity",
+    ],
+
+    "bid_type": [
+        "type of bid",
+    ],
+
+    "auto_extension_count": [
+        "number of auto extension count",
+    ],
+
+    "technical_clarification": [
+        "time allowed for technical clarifications during technical evaluation",
+    ],
+
+    "purchase_preference": [
+        "purchase preference to mii sellers",
+        "maximum percentage of bid quantity for mii purchase preference",
+        "allow participation only from class",
+    ],
+}
+
+
+QUERY_TERMS: Dict[str, List[str]] = {
+
+    "emd": [
+        "emd amount",
+        "emd detail",
+        "emd",
+    ],
+
+    "emd_exemption": [
+        "emd exemption",
+        "bidder seeking emd exemption",
+        "supporting document",
+        "relevant category",
+        "manufacturers for goods",
+        "service providers for services",
+        "traders are excluded",
+    ],
+
+    "bid_validity": [
+        "bid offer validity",
+        "bid validity",
+    ],
+
+    "bid_opening": [
+        "bid opening date/time",
+        "bid opening date",
+        "bid opening time",
+    ],
+
+    "bid_end": [
+        "bid end date/time",
+        "bid end date",
+    ],
+
+    "total_quantity": [
+        "total quantity",
+    ],
+
+    "bid_type": [
+        "type of bid",
+        "two packet bid",
+    ],
+
+    "auto_extension_count": [
+        "number of auto extension count",
+        "auto extension count",
+    ],
+
+    "technical_clarification": [
+        "time allowed for technical clarifications",
+        "technical clarifications during technical evaluation",
+    ],
+
+    "purchase_preference": [
+        "purchase preference",
+        "mii sellers",
+        "make in india",
+        "local supplier",
+        "local suppliers",
+        "local content",
+        "class 1 local supplier",
+        "class 2 local supplier",
+        "class-i",
+        "class-ii",
+    ],
+
+    "allowed_suppliers": [
+        "allow participation",
+        "allowed to participate",
+        "eligible to bid",
+        "class 1 local supplier",
+        "class 2 local supplier",
+        "class-i",
+        "class-ii",
+        "local suppliers",
+    ],
+
+    "documents_required": [
+        "document required from seller",
+        "experience criteria",
+        "bidder turnover",
+        "certificate requested in atc",
+        "additional doc",
+        "compliance of boq specification",
+        "supporting document",
+    ],
+
+    "eligibility": [
+        "experience criteria",
+        "past project experience",
+        "bidder turnover",
+        "turnover",
+        "financial criteria",
+        "bis licence",
+        "type test certificate",
+        "approval certificates",
+        "iso 9001",
+        "net worth",
+        "ipv6",
+        "material test certificate",
+        "performance certificate",
+    ],
+}
+
+
+QUERY_PHRASES: Dict[str, List[str]] = {
+
+    "emd_exemption": [
+        "emd exemption",
+        "bidder seeking emd exemption",
+        "supporting document for the relevant category",
+        "manufacturers for goods",
+        "service providers for services",
+        "traders are excluded",
+    ],
+
+    "purchase_preference": [
+        "purchase preference to mii sellers",
+        "maximum percentage of bid quantity for mii purchase preference",
+        "purchase preference",
+        "mii sellers",
+        "allow participation only from class",
+        "class 1 local supplier",
+        "class 2 local supplier",
+        "class-i",
+        "class-ii",
+        "local content",
+    ],
+
+    "allowed_suppliers": [
+        "allow participation only from class 1/class 2 local suppliers",
+        "class 1/class 2 local suppliers",
+        "only class-i and class-ii local suppliers",
+        "eligible to bid",
+        "local suppliers",
+    ],
+
+    "documents_required": [
+        "document required from seller",
+        "experience criteria",
+        "bidder turnover",
+        "certificate requested in atc",
+        "additional doc",
+        "compliance of boq specification",
+    ],
+
+    "eligibility": [
+        "experience criteria",
+        "past project experience",
+        "bidder turnover",
+        "financial criteria",
+        "bis licence",
+        "type test certificate",
+        "approval certificates",
+        "iso 9001",
+        "net worth",
+        "material test certificate",
+        "performance certificate",
+        "ipv6",
+    ],
+}
+
+
+# ============================================================================
+# LOAD JSON
+# ============================================================================
+
+def load_json(path: Path) -> Any:
+
+    if not path.exists():
+        raise FileNotFoundError(
+            f"Required file not found: {path}"
+        )
+
+    with open(
+        path,
+        "r",
+        encoding="utf-8",
+    ) as f:
+        return json.load(f)
+
+
+# ============================================================================
+# CHUNK EXTRACTION
+# ============================================================================
+
+def find_chunk_objects(
+    obj: Any,
+) -> List[Dict[str, Any]]:
+
+    found: List[Dict[str, Any]] = []
+
+    def walk(value: Any) -> None:
+
+        if isinstance(value, dict):
+
+            looks_like_chunk = (
+                "chunk_id" in value
+                or "chunk" in value
+                or "text" in value
+                or "embedding_text" in value
+            )
+
+            if looks_like_chunk:
+                found.append(value)
+
+            for child in value.values():
+                walk(child)
+
+        elif isinstance(value, list):
+
+            for child in value:
+                walk(child)
+
+    walk(obj)
+
+    # Deduplicate
+    unique: List[Dict[str, Any]] = []
+    seen = set()
+
+    for item in found:
+
+        cid = (
+            item.get("chunk_id")
+            or item.get("id")
+            or item.get("chunk")
+        )
+
+        if cid is None:
+            cid = id(item)
+
+        if cid in seen:
+            continue
+
+        seen.add(cid)
+        unique.append(item)
+
+    return unique
+
+
+def load_chunks() -> List[Dict[str, Any]]:
+
+    global _CHUNKS
+
+    if _CHUNKS is not None:
+        return _CHUNKS
+
+    raw = load_json(CHUNKS_PATH)
+
+    chunks = find_chunk_objects(raw)
+
+    if not chunks:
+        raise RuntimeError(
+            f"No chunk objects found in {CHUNKS_PATH}"
+        )
+
+    _CHUNKS = chunks
+
+    return _CHUNKS
+
+
+# ============================================================================
+# CHUNK HELPERS
+# ============================================================================
+
+def get_chunk_id(
+    chunk: Dict[str, Any],
+) -> str:
+
+    for key in (
+        "chunk_id",
+        "id",
+        "chunk",
+    ):
+
+        value = chunk.get(key)
+
+        if isinstance(value, str) and value.strip():
+            return value.strip()
+
+    metadata = chunk.get("metadata")
+
+    if isinstance(metadata, dict):
+
+        for key in (
+            "chunk_id",
+            "id",
+        ):
+
+            value = metadata.get(key)
+
+            if value:
+                return str(value)
+
+    return f"chunk_{id(chunk)}"
+
+
+def get_chunk_text(
+    chunk: Dict[str, Any],
+) -> str:
+
+    for key in (
+        "text",
+        "chunk_text",
+        "content",
+        "page_content",
+        "embedding_text",
+    ):
+
+        value = chunk.get(key)
+
+        if isinstance(value, str) and value.strip():
+            return value
+
+    return ""
+
+
+def get_embedding_text(
+    chunk: Dict[str, Any],
+) -> str:
+
+    for key in (
+        "embedding_text",
+        "text",
+        "chunk_text",
+        "content",
+        "page_content",
+    ):
+
+        value = chunk.get(key)
+
+        if isinstance(value, str) and value.strip():
+            return value
+
+    return ""
+
+
+def get_metadata(
+    chunk: Dict[str, Any],
+) -> Dict[str, Any]:
+
+    metadata = chunk.get("metadata")
+
+    if isinstance(metadata, dict):
+        return metadata
+
+    return {}
+
+
+# ============================================================================
+# BID EXTRACTION
+# ============================================================================
+
+def get_bid_from_chunk(
+    chunk: Dict[str, Any],
 ) -> Optional[str]:
 
-    match = re.search(
-        r"\bGEM/\d{4}/B/\d{5,}\b",
-        query,
-        re.IGNORECASE,
+    candidates = [
+        chunk.get("bid_number"),
+        chunk.get("bid"),
+        chunk.get("bid_id"),
+        chunk.get("tender_bid"),
+    ]
+
+    metadata = get_metadata(chunk)
+
+    candidates.extend(
+        [
+            metadata.get("bid_number"),
+            metadata.get("bid"),
+            metadata.get("bid_id"),
+        ]
     )
+
+    text = get_chunk_text(chunk)
+
+    for value in candidates:
+
+        if not value:
+            continue
+
+        match = BID_PATTERN.search(str(value))
+
+        if match:
+            return match.group(0).upper()
+
+    match = BID_PATTERN.search(text)
 
     if match:
         return match.group(0).upper()
@@ -498,2039 +805,2028 @@ def detect_bid_number(
     return None
 
 
-# ============================================================
-# LOAD DATA
-# ============================================================
+def chunk_belongs_to_bid(
+    chunk: Dict[str, Any],
+    bid_number: Optional[str],
+) -> bool:
 
-def load_data():
+    if not bid_number:
+        return True
 
-    if not CHUNKS_FILE.exists():
-        raise FileNotFoundError(
-            f"chunks.json not found:\n{CHUNKS_FILE}"
+    chunk_bid = get_bid_from_chunk(chunk)
+
+    # Important:
+    # If the question specifies a bid, do NOT allow
+    # unrelated chunks with another bid.
+    if chunk_bid:
+        return (
+            chunk_bid.upper()
+            == bid_number.upper()
         )
 
-    if not MAPPING_FILE.exists():
-        raise FileNotFoundError(
-            f"chunk_mapping.json not found:\n{MAPPING_FILE}"
-        )
+    # If chunk has no bid metadata, inspect text.
+    text = get_chunk_text(chunk)
 
-    if not FAISS_FILE.exists():
-        raise FileNotFoundError(
-            f"faiss.index not found:\n{FAISS_FILE}"
-        )
+    if bid_number.upper() in text.upper():
+        return True
 
-    with CHUNKS_FILE.open(
-        "r",
-        encoding="utf-8",
-    ) as f:
-
-        data = json.load(f)
-
-    if isinstance(data, list):
-        chunks = data
-    else:
-        chunks = data.get(
-            "chunks",
-            []
-        )
-
-    with MAPPING_FILE.open(
-        "r",
-        encoding="utf-8",
-    ) as f:
-
-        mapping = json.load(f)
-
-    index = faiss.read_index(
-        str(FAISS_FILE)
-    )
-
-    if not (
-        index.ntotal
-        == len(chunks)
-        == len(mapping)
-    ):
-
-        raise ValueError(
-            "FAISS/chunks/mapping mismatch:\n"
-            f"FAISS vectors = {index.ntotal}\n"
-            f"Chunks = {len(chunks)}\n"
-            f"Mapping = {len(mapping)}"
-        )
-
-    # Verify vector order
-    for i, (
-        chunk,
-        item,
-    ) in enumerate(
-        zip(chunks, mapping)
-    ):
-
-        if item.get(
-            "vector_index"
-        ) != i:
-
-            raise ValueError(
-                f"Invalid vector_index at position {i}"
-            )
-
-        if item.get(
-            "chunk_id"
-        ) != chunk.get(
-            "chunk_id"
-        ):
-
-            raise ValueError(
-                f"Chunk/mapping mismatch at "
-                f"vector {i}"
-            )
-
-    return (
-        chunks,
-        mapping,
-        index,
-    )
+    # Unknown bid association is rejected for a bid-specific query.
+    return False
 
 
-# ============================================================
-# EMBEDDING MODEL
-# ============================================================
+# ============================================================================
+# FIELD EXTRACTION
+# ============================================================================
 
-_EMBEDDING_MODEL = None
-
-
-def get_embedding_model():
-
-    global _EMBEDDING_MODEL
-
-    if _EMBEDDING_MODEL is None:
-
-        _EMBEDDING_MODEL = SentenceTransformer(
-            MODEL_NAME
-        )
-
-    return _EMBEDDING_MODEL
-
-
-# ============================================================
-# CHUNK HELPERS
-# ============================================================
-
-def get_structured_fields(
+def extract_field_objects(
     chunk: Dict[str, Any],
 ) -> List[Dict[str, Any]]:
 
-    fields = chunk.get(
+    fields: List[Dict[str, Any]] = []
+
+    possible_keys = [
+        "fields",
+        "metadata_fields",
         "structured_fields",
-        [],
-    )
+        "field_values",
+        "extracted_fields",
+    ]
 
-    if isinstance(
-        fields,
-        list,
-    ):
-        return fields
+    for key in possible_keys:
 
-    return []
+        value = chunk.get(key)
 
+        if isinstance(value, list):
 
-def get_source(
-    chunk: Dict[str, Any],
-) -> Dict[str, Any]:
+            for item in value:
 
-    source = chunk.get(
-        "source"
-    )
+                if isinstance(item, dict):
 
-    if isinstance(
-        source,
-        dict,
-    ):
-        return source
+                    fields.append(item)
 
-    return {}
+        elif isinstance(value, dict):
 
+            for field_name, field_value in value.items():
 
-def get_document_name(
-    chunk: Dict[str, Any],
-) -> str:
-
-    source = get_source(
-        chunk
-    )
-
-    value = source.get(
-        "document"
-    )
-
-    if value:
-        return str(value)
-
-    for key in [
-        "document_name",
-        "file_name",
-    ]:
-
-        value = chunk.get(
-            key
-        )
-
-        if value:
-            return str(value)
-
-    return "Unknown"
-
-
-def get_section(
-    chunk: Dict[str, Any],
-) -> Optional[str]:
-
-    source = get_source(
-        chunk
-    )
-
-    value = (
-        source.get("section")
-        or chunk.get("section_title")
-    )
-
-    if value:
-        return str(value)
-
-    return None
-
-
-def get_subsection(
-    chunk: Dict[str, Any],
-) -> Optional[str]:
-
-    source = get_source(
-        chunk
-    )
-
-    value = (
-        source.get("subsection")
-        or chunk.get("subsection_title")
-    )
-
-    if value:
-        return str(value)
-
-    return None
-
-
-def get_page_range(
-    chunk: Dict[str, Any],
-) -> Tuple[
-    Optional[int],
-    Optional[int],
-]:
-
-    source = get_source(
-        chunk
-    )
-
-    start = source.get(
-        "page_start"
-    )
-
-    end = source.get(
-        "page_end"
-    )
-
-    if start is None:
-        start = chunk.get(
-            "page_start"
-        )
-
-    if end is None:
-        end = chunk.get(
-            "page_end"
-        )
-
-    return (
-        start,
-        end,
-    )
-
-
-def get_chunk_text(
-    chunk: Dict[str, Any],
-) -> str:
-
-    return str(
-        chunk.get(
-            "text",
-            "",
-        )
-    )
-
-
-def get_searchable_text(
-    chunk: Dict[str, Any],
-) -> str:
-
-    parts = []
-
-    parts.append(
-        get_chunk_text(
-            chunk
-        )
-    )
-
-    embedding_text = chunk.get(
-        "embedding_text",
-        "",
-    )
-
-    if embedding_text:
-        parts.append(
-            str(
-                embedding_text
-            )
-        )
-
-    for item in get_structured_fields(
-        chunk
-    ):
-
-        if not isinstance(
-            item,
-            dict,
-        ):
-            continue
-
-        parts.append(
-            str(
-                item.get(
-                    "field",
-                    "",
-                )
-            )
-        )
-
-        parts.append(
-            str(
-                item.get(
-                    "value",
-                    "",
-                )
-            )
-        )
-
-    return " ".join(parts)
-
-
-# ============================================================
-# BID FILTER
-# ============================================================
-
-def filter_by_bid(
-    chunks: List[Dict[str, Any]],
-    bid_number: str,
-) -> List[int]:
-
-    bid_number = bid_number.upper().strip()
-
-    results = []
-
-    for i, chunk in enumerate(
-        chunks
-    ):
-
-        chunk_bid = str(
-            chunk.get(
-                "bid_number",
-                "",
-            )
-        ).upper().strip()
-
-        if chunk_bid == bid_number:
-            results.append(i)
-
-    return results
-
-
-# ============================================================
-# STRUCTURED FIELD MATCHING
-# ============================================================
-
-def field_match_score(
-    chunk: Dict[str, Any],
-    query_type: str,
-) -> Tuple[
-    float,
-    Optional[str],
-    Optional[str],
-]:
-
-    aliases = FIELD_ALIASES.get(
-        query_type,
-        [],
-    )
-
-    best_score = 0.0
-    best_field = None
-    best_value = None
-
-    for item in get_structured_fields(
-        chunk
-    ):
-
-        if not isinstance(
-            item,
-            dict,
-        ):
-            continue
-
-        field_original = str(
-            item.get(
-                "field",
-                "",
-            )
-        )
-
-        value = str(
-            item.get(
-                "value",
-                "",
-            )
-        ).strip()
-
-        field = normalize(
-            field_original
-        )
-
-        if not field:
-            continue
-
-        for alias in aliases:
-
-            alias_norm = normalize(
-                alias
-            )
-
-            if not alias_norm:
-                continue
-
-            if field == alias_norm:
-
-                score = (
-                    2.0
-                    if value
-                    else 1.0
+                fields.append(
+                    {
+                        "field": field_name,
+                        "value": field_value,
+                    }
                 )
 
-            elif alias_norm in field:
+    if chunk.get("field") is not None:
 
-                score = (
-                    1.8
-                    if value
-                    else 0.9
-                )
+        fields.append(
+            {
+                "field": chunk.get("field"),
+                "value": chunk.get("value"),
+            }
+        )
 
-            elif field in alias_norm:
+    metadata = get_metadata(chunk)
 
-                score = (
-                    1.6
-                    if value
-                    else 0.8
-                )
+    if metadata.get("field") is not None:
 
-            else:
-                continue
+        fields.append(
+            {
+                "field": metadata.get("field"),
+                "value": metadata.get("value"),
+            }
+        )
 
-            if score > best_score:
-
-                best_score = score
-                best_field = field_original
-                best_value = value
-
-    return (
-        best_score,
-        best_field,
-        best_value,
-    )
+    return fields
 
 
-# ============================================================
-# BROAD EVIDENCE SCORING
-# ============================================================
-
-def broad_evidence_score(
+def extract_inline_fields(
     chunk: Dict[str, Any],
-    query_type: Optional[str],
-) -> Tuple[
-    float,
-    List[str],
-    List[str],
-]:
+) -> List[Dict[str, Any]]:
 
-    if query_type not in BROAD_QUERY_TYPES:
-        return (
-            0.0,
-            [],
-            [],
-        )
-
-    text = normalize(
-        get_searchable_text(
-            chunk
-        )
-    )
+    text = get_chunk_text(chunk)
 
     if not text:
-        return (
-            0.0,
-            [],
-            [],
-        )
-
-    families = BROAD_EVIDENCE.get(
-        query_type,
-        {},
-    )
-
-    family_hits = []
-    matched_phrases = []
-
-    for family, phrases in families.items():
-
-        hits = []
-
-        for phrase in phrases:
-
-            phrase_norm = normalize(
-                phrase
-            )
-
-            if (
-                phrase_norm
-                and phrase_norm in text
-            ):
-
-                hits.append(
-                    phrase
-                )
-
-        if hits:
-
-            family_hits.append(
-                family
-            )
-
-            matched_phrases.extend(
-                hits
-            )
-
-    if not family_hits:
-        return (
-            0.0,
-            [],
-            [],
-        )
-
-    score = min(
-        4.0,
-        1.25 * len(
-            family_hits
-        ),
-    )
-
-    score += min(
-        2.0,
-        0.20 * len(
-            matched_phrases
-        ),
-    )
-
-    # Generic "Document required from seller"
-    # should NOT dominate eligibility.
-    if query_type == "eligibility":
-
-        if "document required from seller" in text:
-            score -= 4.0
-
-        requirement_phrases = [
-            "minimum",
-            "shall",
-            "must",
-            "required",
-            "criteria",
-            "same or similar",
-            "orders of at least",
-            "not under liquidation",
-            "not bankrupt",
-            "net worth",
-            "financial standing",
-        ]
-
-        requirement_hits = sum(
-            1
-            for phrase in requirement_phrases
-            if phrase in text
-        )
-
-        score += min(
-            3.0,
-            0.40 * requirement_hits,
-        )
-
-    return (
-        max(
-            0.0,
-            score,
-        ),
-        family_hits,
-        matched_phrases,
-    )
-
-
-# ============================================================
-# SECTION RELEVANCE
-# ============================================================
-
-def section_relevance(
-    chunk: Dict[str, Any],
-    query_type: Optional[str],
-) -> float:
-
-    section = normalize(
-        get_section(chunk)
-        or ""
-    )
-
-    subsection = normalize(
-        get_subsection(chunk)
-        or ""
-    )
-
-    text = normalize(
-        get_searchable_text(
-            chunk
-        )
-    )
-
-    score = 0.0
-
-    if query_type == "eligibility":
-
-        for phrase in [
-            "eligibility",
-            "experience",
-            "turnover",
-            "qualification",
-            "financial",
-            "technical",
-            "certification",
-        ]:
-
-            if phrase in section:
-                score += 0.35
-
-            if phrase in subsection:
-                score += 0.20
-
-        for phrase in [
-            "minimum",
-            "same or similar",
-            "orders of at least",
-            "not under liquidation",
-            "not bankrupt",
-            "net worth",
-        ]:
-
-            if phrase in text:
-                score += 0.25
-
-    elif query_type == "documents_required":
-
-        if "document required" in text:
-            score += 2.0
-
-        if "seller" in text:
-            score += 0.5
-
-    elif query_type == "technical_requirements":
-
-        if "technical" in section:
-            score += 1.0
-
-        if "technical" in subsection:
-            score += 0.5
-
-    elif query_type == "financial_requirements":
-
-        if "financial" in section:
-            score += 1.0
-
-        if "financial" in subsection:
-            score += 0.5
-
-        if "turnover" in text:
-            score += 0.5
-
-    return score
-
-
-# ============================================================
-# SEMANTIC SEARCH
-# ============================================================
-
-def semantic_search(
-    query: str,
-    chunks: List[Dict[str, Any]],
-    candidate_indices: List[int],
-    index,
-    query_type: Optional[str] = None,
-) -> List[Dict[str, Any]]:
-
-    if not candidate_indices:
         return []
 
-    model = get_embedding_model()
+    results: List[Dict[str, Any]] = []
 
-    query_vector = model.encode(
-        [query],
-        convert_to_numpy=True,
-        normalize_embeddings=True,
-    ).astype(
-        "float32"
-    )
+    for line in text.splitlines():
 
-    search_k = min(
-        index.ntotal,
-        max(
-            FAISS_TOP_K,
-            len(candidate_indices),
-        ),
-    )
+        line = line.strip()
 
-    scores, indices = index.search(
-        query_vector,
-        search_k,
-    )
-
-    allowed = set(
-        candidate_indices
-    )
-
-    results = []
-
-    for score, vector_index in zip(
-        scores[0],
-        indices[0],
-    ):
-
-        vector_index = int(
-            vector_index
-        )
-
-        if vector_index < 0:
+        if not line:
             continue
 
-        if vector_index not in allowed:
+        if "|" not in line:
+            continue
+
+        left, right = line.split("|", 1)
+
+        left = left.strip()
+        right = right.strip()
+
+        if not left or not right:
+            continue
+
+        if len(left) > 180:
             continue
 
         results.append(
             {
-                "index": vector_index,
-                "semantic_score": float(score),
-                "lexical_score": 0.0,
-                "structured_score": 0.0,
-                "metadata_score": 0.0,
-                "query_type_evidence": 0.0,
-                "field": None,
-                "value": None,
-                "chunk": chunks[
-                    vector_index
-                ],
-                "match_type": "semantic",
+                "field": left,
+                "value": right,
             }
         )
-
-        if len(results) >= FAISS_TOP_K:
-            break
 
     return results
 
 
-# ============================================================
-# FULL BID EVIDENCE SEARCH
-# ============================================================
-
-def full_bid_evidence_search(
-    query: str,
-    chunks: List[Dict[str, Any]],
-    candidate_indices: List[int],
-    query_type: Optional[str],
+def get_all_fields(
+    chunk: Dict[str, Any],
 ) -> List[Dict[str, Any]]:
-    """
-    IMPORTANT FIX:
 
-    For broad questions, do not rely only on FAISS.
+    fields: List[Dict[str, Any]] = []
 
-    Search EVERY chunk belonging to the selected bid.
-
-    This allows us to find:
-        - turnover
-        - experience
-        - certifications
-        - compliance
-        - technical requirements
-        - financial requirements
-
-    even when FAISS ranks another chunk higher.
-    """
-
-    if query_type not in BROAD_QUERY_TYPES:
-        return []
-
-    query_norm = normalize(
-        query
+    fields.extend(
+        extract_field_objects(chunk)
     )
 
-    stopwords = {
-        "what",
-        "are",
-        "the",
-        "is",
-        "for",
-        "of",
-        "a",
-        "an",
-        "in",
-        "on",
-        "to",
-        "from",
-        "and",
-        "or",
-        "does",
-        "do",
-        "can",
-        "please",
-        "tell",
-        "me",
-        "about",
-        "criteria",
-        "requirements",
-        "required",
-    }
+    fields.extend(
+        extract_inline_fields(chunk)
+    )
 
-    query_terms = {
-        term
-        for term in query_norm.split()
-        if len(term) >= 3
-        and term not in stopwords
-        and not term.startswith("gem")
-    }
+    result: List[Dict[str, Any]] = []
 
-    results = []
+    seen = set()
 
-    for idx in candidate_indices:
+    for item in fields:
 
-        chunk = chunks[
-            idx
+        field = str(
+            item.get("field", "")
+        ).strip()
+
+        value = str(
+            item.get("value", "")
+        ).strip()
+
+        if not field and not value:
+            continue
+
+        key = (
+            compact_text(field),
+            compact_text(value),
+        )
+
+        if key in seen:
+            continue
+
+        seen.add(key)
+
+        result.append(
+            {
+                "field": field or None,
+                "value": value or None,
+            }
+        )
+
+    return result
+
+
+# ============================================================================
+# FIELD MATCHING
+# ============================================================================
+
+def field_matches_query(
+    field: str,
+    query_type: Optional[str],
+) -> bool:
+
+    if not field or not query_type:
+        return False
+
+    field_norm = compact_text(field)
+
+    patterns = FIELD_PATTERNS.get(
+        query_type,
+        [],
+    )
+
+    for pattern in patterns:
+
+        pattern_norm = compact_text(pattern)
+
+        if field_norm == pattern_norm:
+            return True
+
+        if pattern_norm in field_norm:
+            return True
+
+    return False
+
+
+# ============================================================================
+# STRUCTURED SEARCH
+# ============================================================================
+
+def structured_search(
+    chunks: List[Dict[str, Any]],
+    query_type: Optional[str],
+    bid_number: Optional[str],
+) -> List[Dict[str, Any]]:
+
+    if not query_type:
+        return []
+
+    results: List[Dict[str, Any]] = []
+
+    for chunk in chunks:
+
+        if not chunk_belongs_to_bid(
+            chunk,
+            bid_number,
+        ):
+            continue
+
+        fields = get_all_fields(chunk)
+
+        for field_item in fields:
+
+            field = field_item.get("field")
+            value = field_item.get("value")
+
+            if not field:
+                continue
+
+            if not field_matches_query(
+                field,
+                query_type,
+            ):
+                continue
+
+            # Exact field match
+            score = 100.0
+
+            results.append(
+                {
+                    "chunk": chunk,
+                    "field": field,
+                    "value": value,
+                    "structured_score": score,
+                    "match_type": "structured",
+                }
+            )
+
+    return results
+
+
+# ============================================================================
+# SPECIAL EVIDENCE EXTRACTION
+# ============================================================================
+
+def query_evidence_score(
+    text: str,
+    query_type: Optional[str],
+) -> Tuple[float, List[str]]:
+
+    if not query_type:
+        return 0.0, []
+
+    text_norm = normalize_text(text)
+
+    score = 0.0
+    matches: List[str] = []
+
+    for term in QUERY_TERMS.get(
+        query_type,
+        [],
+    ):
+
+        term_norm = normalize_text(term)
+
+        if not term_norm:
+            continue
+
+        if term_norm in text_norm:
+
+            matches.append(term)
+
+            word_count = len(
+                term_norm.split()
+            )
+
+            if word_count >= 5:
+                score += 4.0
+            elif word_count >= 3:
+                score += 2.5
+            else:
+                score += 1.0
+
+    for phrase in QUERY_PHRASES.get(
+        query_type,
+        [],
+    ):
+
+        phrase_norm = normalize_text(
+            phrase
+        )
+
+        if (
+            phrase_norm
+            and phrase_norm in text_norm
+        ):
+
+            score += 5.0
+
+            if phrase not in matches:
+                matches.append(phrase)
+
+    return min(score, 30.0), matches
+
+
+# ============================================================================
+# LEXICAL SCORE
+# ============================================================================
+
+STOPWORDS = {
+    "what",
+    "are",
+    "the",
+    "is",
+    "for",
+    "of",
+    "in",
+    "on",
+    "to",
+    "from",
+    "how",
+    "much",
+    "many",
+    "which",
+    "who",
+    "can",
+    "be",
+    "and",
+    "a",
+    "an",
+    "this",
+    "that",
+    "do",
+    "does",
+    "their",
+    "please",
+    "tell",
+    "me",
+}
+
+
+def lexical_score(
+    question: str,
+    text: str,
+) -> float:
+
+    q_tokens = set(
+        tokenize(question)
+    ) - STOPWORDS
+
+    t_tokens = set(
+        tokenize(text)
+    )
+
+    if not q_tokens or not t_tokens:
+        return 0.0
+
+    overlap = q_tokens.intersection(
+        t_tokens
+    )
+
+    return len(overlap) / max(
+        len(q_tokens),
+        1,
+    )
+
+
+# ============================================================================
+# SPECIAL QUERY SCORING
+# ============================================================================
+
+def query_specific_score(
+    question: str,
+    text: str,
+    field: Optional[str],
+    value: Optional[str],
+    query_type: Optional[str],
+) -> Tuple[float, List[str]]:
+
+    if not query_type:
+        return 0.0, []
+
+    text_norm = normalize_text(text)
+    field_norm = normalize_text(field or "")
+    value_norm = normalize_text(value or "")
+
+    score = 0.0
+    matches: List[str] = []
+
+    # ------------------------------------------------------------
+    # Exact field
+    # ------------------------------------------------------------
+
+    if field and field_matches_query(
+        field,
+        query_type,
+    ):
+
+        score += 50.0
+        matches.append("exact field")
+
+    # ------------------------------------------------------------
+    # EXACT FIELD QUERY TYPES
+    # ------------------------------------------------------------
+
+    if query_type == "emd":
+
+        if "emd amount" in field_norm:
+            score += 100.0
+
+        if value_norm:
+            score += 10.0
+
+    elif query_type == "bid_validity":
+
+        if "bid offer validity" in field_norm:
+            score += 100.0
+
+    elif query_type == "bid_opening":
+
+        if "bid opening date/time" in field_norm:
+            score += 100.0
+
+        elif "bid opening date" in field_norm:
+            score += 80.0
+
+    elif query_type == "bid_end":
+
+        if "bid end date/time" in field_norm:
+            score += 100.0
+
+        elif "bid end date" in field_norm:
+            score += 80.0
+
+    elif query_type == "total_quantity":
+
+        if "total quantity" in field_norm:
+            score += 100.0
+
+    elif query_type == "bid_type":
+
+        if "type of bid" in field_norm:
+            score += 100.0
+
+        if "two packet bid" in value_norm:
+            score += 30.0
+
+    elif query_type == "auto_extension_count":
+
+        if (
+            "number of auto extension count"
+            in field_norm
+        ):
+            score += 120.0
+
+        elif "auto extension count" in field_norm:
+            score += 80.0
+
+    elif query_type == "technical_clarification":
+
+        if (
+            "time allowed for technical clarifications"
+            in field_norm
+        ):
+            score += 120.0
+
+        elif (
+            "technical clarifications"
+            in field_norm
+        ):
+            score += 80.0
+
+    # ------------------------------------------------------------
+    # EMD EXEMPTION
+    # ------------------------------------------------------------
+
+    elif query_type == "emd_exemption":
+
+        if "emd exemption" in text_norm:
+            score += 40.0
+
+        if "bidder seeking emd exemption" in text_norm:
+            score += 60.0
+
+        if (
+            "supporting document"
+            in text_norm
+        ):
+            score += 20.0
+
+        if (
+            "relevant category"
+            in text_norm
+        ):
+            score += 15.0
+
+        if (
+            "manufacturers for goods"
+            in text_norm
+        ):
+            score += 25.0
+
+        if (
+            "service providers for services"
+            in text_norm
+        ):
+            score += 25.0
+
+        if "traders are excluded" in text_norm:
+            score += 25.0
+
+    # ------------------------------------------------------------
+    # PURCHASE PREFERENCE
+    # ------------------------------------------------------------
+
+    elif query_type == "purchase_preference":
+
+        if (
+            "purchase preference to mii sellers"
+            in text_norm
+        ):
+            score += 100.0
+
+        if (
+            "maximum percentage of bid quantity"
+            in text_norm
+        ):
+            score += 80.0
+
+        if "purchase preference" in text_norm:
+            score += 30.0
+
+        if "mii sellers" in text_norm:
+            score += 30.0
+
+        if "make in india" in text_norm:
+            score += 25.0
+
+        if "class 1" in text_norm:
+            score += 20.0
+
+        if "class 2" in text_norm:
+            score += 20.0
+
+        if "local content" in text_norm:
+            score += 20.0
+
+    # ------------------------------------------------------------
+    # ALLOWED SUPPLIERS
+    # ------------------------------------------------------------
+
+    elif query_type == "allowed_suppliers":
+
+        if (
+            "allow participation only"
+            in text_norm
+        ):
+            score += 100.0
+
+        if (
+            "class 1/class 2 local suppliers"
+            in text_norm
+        ):
+            score += 100.0
+
+        if (
+            "only class-i and class-ii"
+            in text_norm
+        ):
+            score += 100.0
+
+        if "eligible to bid" in text_norm:
+            score += 40.0
+
+        if "local supplier" in text_norm:
+            score += 30.0
+
+        if "class 1" in text_norm:
+            score += 15.0
+
+        if "class 2" in text_norm:
+            score += 15.0
+
+    # ------------------------------------------------------------
+    # DOCUMENTS REQUIRED
+    # ------------------------------------------------------------
+
+    elif query_type == "documents_required":
+
+        if (
+            "document required from seller"
+            in text_norm
+        ):
+            score += 100.0
+
+        if "experience criteria" in text_norm:
+            score += 25.0
+
+        if "bidder turnover" in text_norm:
+            score += 25.0
+
+        if "certificate requested in atc" in text_norm:
+            score += 20.0
+
+        if "additional doc 1" in text_norm:
+            score += 15.0
+
+        if "additional doc 2" in text_norm:
+            score += 15.0
+
+        if "compliance of boq" in text_norm:
+            score += 20.0
+
+    # ------------------------------------------------------------
+    # ELIGIBILITY
+    # ------------------------------------------------------------
+
+    elif query_type == "eligibility":
+
+        eligibility_terms = [
+            "experience criteria",
+            "past project experience",
+            "bidder turnover",
+            "turnover",
+            "financial criteria",
+            "bis licence",
+            "type test certificate",
+            "approval certificates",
+            "iso 9001",
+            "net worth",
+            "ipv6",
+            "material test certificate",
+            "performance certificate",
         ]
 
-        text = normalize(
-            get_searchable_text(
-                chunk
-            )
-        )
+        for term in eligibility_terms:
+
+            if term in text_norm:
+
+                score += 15.0
+                matches.append(term)
+
+    return score, matches
+
+
+# ============================================================================
+# SPECIAL KEYWORD FALLBACK
+# ============================================================================
+
+def keyword_fallback_search(
+    question: str,
+    chunks: List[Dict[str, Any]],
+    query_type: str,
+    bid_number: Optional[str],
+) -> List[Dict[str, Any]]:
+
+    results: List[Dict[str, Any]] = []
+
+    for chunk in chunks:
+
+        if not chunk_belongs_to_bid(
+            chunk,
+            bid_number,
+        ):
+            continue
+
+        text = get_chunk_text(chunk)
 
         if not text:
             continue
 
-        (
-            evidence_score,
-            families,
-            phrases,
-        ) = broad_evidence_score(
-            chunk,
-            query_type,
+        evidence, evidence_matches = (
+            query_evidence_score(
+                text,
+                query_type,
+            )
         )
 
-        if query_terms:
-
-            term_hits = sum(
-                1
-                for term in query_terms
-                if term in text
-            )
-
-            lexical_score = (
-                term_hits
-                / len(query_terms)
-            )
-
-        else:
-
-            lexical_score = 0.0
-
-        section_score = section_relevance(
-            chunk,
-            query_type,
+        lexical = lexical_score(
+            question,
+            text,
         )
 
-        if (
-            evidence_score <= 0
-            and lexical_score <= 0
-            and section_score <= 0
-        ):
+        query_score, query_matches = (
+            query_specific_score(
+                question,
+                text,
+                None,
+                None,
+                query_type,
+            )
+        )
+
+        total = (
+            evidence
+            + lexical * 20.0
+            + query_score
+        )
+
+        if total <= 0:
             continue
-
-        final_score = (
-            evidence_score * 2.0
-            + lexical_score * 0.5
-            + section_score
-        )
-
-        if (
-            query_type == "eligibility"
-            and "document required from seller" in text
-        ):
-
-            final_score -= 5.0
 
         results.append(
             {
-                "index": idx,
-                "semantic_score": 0.0,
-                "lexical_score": lexical_score,
-                "structured_score": 0.0,
-                "metadata_score": evidence_score,
-                "query_type_evidence": 0.0,
+                "chunk": chunk,
                 "field": None,
                 "value": None,
-                "chunk": chunk,
-                "match_type": "evidence_scan",
-                "evidence_families": families,
-                "evidence_matches": phrases,
-                "section_score": section_score,
-                "final_score": final_score,
+                "semantic_score": 0.0,
+                "lexical_score": round(
+                    lexical,
+                    4,
+                ),
+                "structured_score": 0.0,
+                "evidence_score": round(
+                    evidence,
+                    4,
+                ),
+                "query_specific_score": round(
+                    query_score,
+                    4,
+                ),
+                "evidence_matches": (
+                    evidence_matches
+                ),
+                "query_matches": (
+                    query_matches
+                ),
+                "final_score": round(
+                    total,
+                    4,
+                ),
+                "match_type": "keyword",
             }
         )
 
     results.sort(
-        key=lambda x: x[
-            "final_score"
-        ],
+        key=lambda x: x["final_score"],
         reverse=True,
     )
 
     return results
 
 
-# ============================================================
-# MERGE RESULTS
-# ============================================================
+# ============================================================================
+# EMBEDDING MODEL
+# ============================================================================
 
-def merge_results(
-    semantic_results: List[Dict[str, Any]],
-    evidence_results: List[Dict[str, Any]],
-) -> List[Dict[str, Any]]:
+def load_embedding_model():
 
-    merged = {}
+    global _MODEL
 
-    for result in (
-        semantic_results
-        + evidence_results
-    ):
+    if _MODEL is not None:
+        return _MODEL
 
-        chunk = result[
-            "chunk"
-        ]
+    print("Loading embedding model...")
 
-        key = (
-            chunk.get(
-                "chunk_id"
-            )
-            or result[
-                "index"
-            ]
+    try:
+
+        from sentence_transformers import (
+            SentenceTransformer,
         )
 
-        if key not in merged:
-
-            merged[key] = dict(
-                result
-            )
-
-            continue
-
-        existing = merged[
-            key
-        ]
-
-        existing[
-            "semantic_score"
-        ] = max(
-            float(
-                existing.get(
-                    "semantic_score",
-                    0.0,
-                )
-                or 0.0
-            ),
-            float(
-                result.get(
-                    "semantic_score",
-                    0.0,
-                )
-                or 0.0
-            ),
+        _MODEL = SentenceTransformer(
+            EMBEDDING_MODEL_NAME
         )
 
-        existing[
-            "lexical_score"
-        ] = max(
-            float(
-                existing.get(
-                    "lexical_score",
-                    0.0,
-                )
-                or 0.0
-            ),
-            float(
-                result.get(
-                    "lexical_score",
-                    0.0,
-                )
-                or 0.0
-            ),
+    except Exception as exc:
+
+        raise RuntimeError(
+            "Could not load embedding model.\n"
+            f"Model: {EMBEDDING_MODEL_NAME}\n"
+            f"Error: {exc}"
         )
 
-        existing[
-            "metadata_score"
-        ] = max(
-            float(
-                existing.get(
-                    "metadata_score",
-                    0.0,
-                )
-                or 0.0
-            ),
-            float(
-                result.get(
-                    "metadata_score",
-                    0.0,
-                )
-                or 0.0
-            ),
+    return _MODEL
+
+
+# ============================================================================
+# EMBEDDINGS
+# ============================================================================
+
+def load_embeddings() -> np.ndarray:
+
+    global _EMBEDDINGS
+
+    if _EMBEDDINGS is not None:
+        return _EMBEDDINGS
+
+    if not EMBEDDINGS_PATH.exists():
+
+        raise FileNotFoundError(
+            f"Embeddings file not found: "
+            f"{EMBEDDINGS_PATH}"
         )
 
-        existing[
-            "section_score"
-        ] = max(
-            float(
-                existing.get(
-                    "section_score",
-                    0.0,
-                )
-                or 0.0
-            ),
-            float(
-                result.get(
-                    "section_score",
-                    0.0,
-                )
-                or 0.0
-            ),
-        )
-
-        existing[
-            "evidence_families"
-        ] = list(
-            dict.fromkeys(
-                list(
-                    existing.get(
-                        "evidence_families",
-                        [],
-                    )
-                )
-                + list(
-                    result.get(
-                        "evidence_families",
-                        [],
-                    )
-                )
-            )
-        )
-
-        existing[
-            "evidence_matches"
-        ] = list(
-            dict.fromkeys(
-                list(
-                    existing.get(
-                        "evidence_matches",
-                        [],
-                    )
-                )
-                + list(
-                    result.get(
-                        "evidence_matches",
-                        [],
-                    )
-                )
-            )
-        )
-
-        if result.get(
-            "match_type"
-        ) == "evidence_scan":
-
-            existing[
-                "match_type"
-            ] = "hybrid"
-
-    return list(
-        merged.values()
+    embeddings = np.load(
+        EMBEDDINGS_PATH,
+        allow_pickle=False,
     )
 
+    embeddings = np.asarray(
+        embeddings,
+        dtype=np.float32,
+    )
 
-# ============================================================
-# HYBRID RANKING
-# ============================================================
+    if embeddings.ndim == 1:
+        embeddings = embeddings.reshape(
+            1,
+            -1,
+        )
 
-def hybrid_rank(
+    norms = np.linalg.norm(
+        embeddings,
+        axis=1,
+        keepdims=True,
+    )
+
+    norms[norms == 0] = 1.0
+
+    embeddings = embeddings / norms
+
+    _EMBEDDINGS = embeddings
+
+    return _EMBEDDINGS
+
+
+# ============================================================================
+# MAPPING
+# ============================================================================
+
+def load_mapping() -> Any:
+
+    global _MAPPING
+
+    if _MAPPING is not None:
+        return _MAPPING
+
+    if not MAPPING_PATH.exists():
+
+        _MAPPING = None
+
+        return None
+
+    try:
+
+        _MAPPING = load_json(
+            MAPPING_PATH
+        )
+
+    except Exception:
+
+        _MAPPING = None
+
+    return _MAPPING
+
+
+def mapping_chunk_ids(
+    mapping: Any,
+) -> List[str]:
+
+    if mapping is None:
+        return []
+
+    ids: List[str] = []
+
+    if isinstance(mapping, list):
+
+        for item in mapping:
+
+            if isinstance(item, str):
+
+                ids.append(item)
+
+            elif isinstance(item, dict):
+
+                cid = (
+                    item.get("chunk_id")
+                    or item.get("id")
+                    or item.get("chunk")
+                )
+
+                if cid:
+                    ids.append(str(cid))
+
+    elif isinstance(mapping, dict):
+
+        # Preserve numeric ordering when keys are
+        # embedding indexes.
+        items = list(mapping.items())
+
+        try:
+            items.sort(
+                key=lambda pair: int(pair[0])
+            )
+        except Exception:
+            pass
+
+        for _, value in items:
+
+            if isinstance(value, str):
+
+                ids.append(value)
+
+            elif isinstance(value, dict):
+
+                cid = (
+                    value.get("chunk_id")
+                    or value.get("id")
+                    or value.get("chunk")
+                )
+
+                if cid:
+                    ids.append(str(cid))
+
+    return ids
+
+
+# ============================================================================
+# SEMANTIC SEARCH
+# ============================================================================
+
+def semantic_search(
+    question: str,
+    chunks: List[Dict[str, Any]],
+    bid_number: Optional[str],
+) -> List[Dict[str, Any]]:
+
+    embeddings = load_embeddings()
+    model = load_embedding_model()
+
+    query_embedding = model.encode(
+        question,
+        normalize_embeddings=True,
+        convert_to_numpy=True,
+        show_progress_bar=False,
+    )
+
+    query_embedding = np.asarray(
+        query_embedding,
+        dtype=np.float32,
+    )
+
+    if query_embedding.ndim > 1:
+        query_embedding = query_embedding[0]
+
+    mapping = load_mapping()
+
+    mapped_ids = mapping_chunk_ids(
+        mapping
+    )
+
+    chunk_by_id = {
+        get_chunk_id(chunk): chunk
+        for chunk in chunks
+    }
+
+    candidates: List[Dict[str, Any]] = []
+
+    # ------------------------------------------------------------
+    # Mapping available
+    # ------------------------------------------------------------
+
+    if (
+        mapped_ids
+        and len(mapped_ids)
+        == len(embeddings)
+    ):
+
+        scores = np.dot(
+            embeddings,
+            query_embedding,
+        )
+
+        for index, score in enumerate(
+            scores
+        ):
+
+            chunk_id = mapped_ids[index]
+
+            chunk = chunk_by_id.get(
+                chunk_id
+            )
+
+            if chunk is None:
+                continue
+
+            if not chunk_belongs_to_bid(
+                chunk,
+                bid_number,
+            ):
+                continue
+
+            candidates.append(
+                {
+                    "chunk": chunk,
+                    "semantic_score": float(
+                        score
+                    ),
+                }
+            )
+
+    # ------------------------------------------------------------
+    # Fallback: row order
+    # ------------------------------------------------------------
+
+    else:
+
+        limit = min(
+            len(embeddings),
+            len(chunks),
+        )
+
+        scores = np.dot(
+            embeddings[:limit],
+            query_embedding,
+        )
+
+        for index, score in enumerate(
+            scores
+        ):
+
+            chunk = chunks[index]
+
+            if not chunk_belongs_to_bid(
+                chunk,
+                bid_number,
+            ):
+                continue
+
+            candidates.append(
+                {
+                    "chunk": chunk,
+                    "semantic_score": float(
+                        score
+                    ),
+                }
+            )
+
+    candidates.sort(
+        key=lambda x: x[
+            "semantic_score"
+        ],
+        reverse=True,
+    )
+
+    return candidates[:SEMANTIC_TOP_K]
+
+
+# ============================================================================
+# RESULT CREATION
+# ============================================================================
+
+def make_result(
+    question: str,
+    chunk: Dict[str, Any],
+    query_type: Optional[str],
+    semantic: float = 0.0,
+    structured: float = 0.0,
+    field: Optional[str] = None,
+    value: Optional[str] = None,
+) -> Dict[str, Any]:
+
+    text = get_chunk_text(chunk)
+
+    lexical = lexical_score(
+        question,
+        text,
+    )
+
+    evidence, evidence_matches = (
+        query_evidence_score(
+            text,
+            query_type,
+        )
+    )
+
+    query_specific, query_matches = (
+        query_specific_score(
+            question,
+            text,
+            field,
+            value,
+            query_type,
+        )
+    )
+
+    # Structured field is intentionally dominant.
+    final_score = (
+        structured
+        + semantic * 10.0
+        + lexical * 20.0
+        + evidence
+        + query_specific
+    )
+
+    return {
+        "chunk": chunk,
+        "field": field,
+        "value": value,
+
+        "semantic_score": round(
+            float(semantic),
+            4,
+        ),
+
+        "lexical_score": round(
+            float(lexical),
+            4,
+        ),
+
+        "structured_score": round(
+            float(structured),
+            4,
+        ),
+
+        "evidence_score": round(
+            float(evidence),
+            4,
+        ),
+
+        "query_specific_score": round(
+            float(query_specific),
+            4,
+        ),
+
+        "evidence_matches": (
+            evidence_matches
+        ),
+
+        "query_matches": (
+            query_matches
+        ),
+
+        "final_score": round(
+            float(final_score),
+            4,
+        ),
+
+        "match_type": (
+            "structured"
+            if structured > 0
+            else "hybrid"
+        ),
+    }
+
+
+# ============================================================================
+# DEDUPLICATION
+# ============================================================================
+
+def deduplicate_results(
+    results: List[Dict[str, Any]],
+) -> List[Dict[str, Any]]:
+
+    # First keep the BEST result for every chunk.
+    best_by_chunk: Dict[
+        str,
+        Dict[str, Any]
+    ] = {}
+
+    for result in results:
+
+        chunk = result.get(
+            "chunk",
+            {},
+        )
+
+        chunk_id = get_chunk_id(
+            chunk
+        )
+
+        current = best_by_chunk.get(
+            chunk_id
+        )
+
+        if (
+            current is None
+            or result.get(
+                "final_score",
+                0.0,
+            )
+            > current.get(
+                "final_score",
+                0.0,
+            )
+        ):
+
+            best_by_chunk[
+                chunk_id
+            ] = result
+
+    unique = list(
+        best_by_chunk.values()
+    )
+
+    unique.sort(
+        key=lambda x: x.get(
+            "final_score",
+            0.0,
+        ),
+        reverse=True,
+    )
+
+    return unique
+
+
+# ============================================================================
+# SPECIAL FINAL FILTERS
+# ============================================================================
+
+def final_filter(
     results: List[Dict[str, Any]],
     query_type: Optional[str],
 ) -> List[Dict[str, Any]]:
 
-    ranked = []
-
-    for result in results:
-
-        chunk = result[
-            "chunk"
-        ]
-
-        semantic = float(
-            result.get(
-                "semantic_score",
-                0.0,
-            )
-            or 0.0
-        )
-
-        lexical = float(
-            result.get(
-                "lexical_score",
-                0.0,
-            )
-            or 0.0
-        )
-
-        metadata = float(
-            result.get(
-                "metadata_score",
-                0.0,
-            )
-            or 0.0
-        )
-
-        section_score = float(
-            result.get(
-                "section_score",
-                0.0,
-            )
-            or 0.0
-        )
-
-        (
-            evidence_score,
-            families,
-            phrases,
-        ) = broad_evidence_score(
-            chunk,
-            query_type,
-        )
-
-        all_families = list(
-            dict.fromkeys(
-                list(
-                    result.get(
-                        "evidence_families",
-                        [],
-                    )
-                )
-                + families
-            )
-        )
-
-        all_phrases = list(
-            dict.fromkeys(
-                list(
-                    result.get(
-                        "evidence_matches",
-                        [],
-                    )
-                )
-                + phrases
-            )
-        )
-
-        if query_type in BROAD_QUERY_TYPES:
-
-            final_score = (
-                semantic
-                + lexical * 0.75
-                + max(
-                    metadata,
-                    evidence_score,
-                ) * 2.0
-                + section_score
-            )
-
-            if query_type == "eligibility":
-
-                text = normalize(
-                    get_searchable_text(
-                        chunk
-                    )
-                )
-
-                # Strongly demote generic seller checklist.
-                if "document required from seller" in text:
-                    final_score -= 5.0
-
-                requirement_phrases = [
-                    "minimum",
-                    "shall",
-                    "must",
-                    "same or similar",
-                    "orders of at least",
-                    "not under liquidation",
-                    "not bankrupt",
-                    "net worth",
-                    "financial standing",
-                ]
-
-                requirement_hits = sum(
-                    1
-                    for phrase in requirement_phrases
-                    if phrase in text
-                )
-
-                final_score += min(
-                    3.0,
-                    requirement_hits * 0.4,
-                )
-
-        else:
-
-            final_score = (
-                semantic
-                + 1.5
-                * float(
-                    result.get(
-                        "query_type_evidence",
-                        0.0,
-                    )
-                    or 0.0
-                )
-            )
-
-        updated = dict(
-            result
-        )
-
-        updated[
-            "metadata_score"
-        ] = max(
-            metadata,
-            evidence_score,
-        )
-
-        updated[
-            "evidence_families"
-        ] = all_families
-
-        updated[
-            "evidence_matches"
-        ] = all_phrases
-
-        updated[
-            "final_score"
-        ] = final_score
-
-        updated[
-            "score"
-        ] = final_score
-
-        ranked.append(
-            updated
-        )
-
-    ranked.sort(
-        key=lambda x: (
-            x.get(
-                "final_score",
-                0.0,
-            ),
-            len(
-                x.get(
-                    "evidence_families",
-                    [],
-                )
-            ),
-            x.get(
-                "semantic_score",
-                0.0,
-            )
-            or 0.0,
-        ),
-        reverse=True,
-    )
-
-    return ranked
-
-
-# ============================================================
-# DIVERSE BROAD RESULT SELECTION
-# ============================================================
-
-def select_diverse_broad_results(
-    ranked: List[Dict[str, Any]],
-    query_type: Optional[str],
-    limit: int,
-) -> List[Dict[str, Any]]:
-
-    if query_type not in BROAD_QUERY_TYPES:
-        return ranked[
-            :limit
-        ]
-
-    selected = []
-    selected_ids = set()
-    selected_families = set()
-
-    # --------------------------------------------------------
-    # First pass:
-    # Prefer chunks that add a new evidence family.
-    # --------------------------------------------------------
-
-    for result in ranked:
-
-        chunk = result[
-            "chunk"
-        ]
-
-        key = (
-            chunk.get(
-                "chunk_id"
-            )
-            or result[
-                "index"
-            ]
-        )
-
-        if key in selected_ids:
-            continue
-
-        families = set(
-            result.get(
-                "evidence_families",
-                [],
-            )
-        )
-
-        new_families = (
-            families
-            - selected_families
-        )
-
-        if new_families:
-
-            selected.append(
-                result
-            )
-
-            selected_ids.add(
-                key
-            )
-
-            selected_families.update(
-                families
-            )
-
-        if len(
-            selected
-        ) >= limit:
-
-            break
-
-    # --------------------------------------------------------
-    # Second pass:
-    # Fill remaining slots by score.
-    # --------------------------------------------------------
-
-    for result in ranked:
-
-        chunk = result[
-            "chunk"
-        ]
-
-        key = (
-            chunk.get(
-                "chunk_id"
-            )
-            or result[
-                "index"
-            ]
-        )
-
-        if key in selected_ids:
-            continue
-
-        selected.append(
-            result
-        )
-
-        selected_ids.add(
-            key
-        )
-
-        if len(
-            selected
-        ) >= limit:
-
-            break
-
-    return selected[
-        :limit
-    ]
-
-
-# ============================================================
-# STRUCTURED SEARCH
-# ============================================================
-
-def structured_search(
-    chunks: List[Dict[str, Any]],
-    candidate_indices: List[int],
-    query_type: Optional[str],
-) -> List[Dict[str, Any]]:
-
-    if query_type not in STRUCTURED_QUERY_TYPES:
+    if not results:
         return []
 
-    results = []
+    # ------------------------------------------------------------
+    # Exact field questions
+    # ------------------------------------------------------------
 
-    for index in candidate_indices:
+    if query_type in EXACT_QUERY_TYPES:
 
-        chunk = chunks[
-            index
+        structured = [
+            result
+            for result in results
+            if result.get(
+                "structured_score",
+                0.0,
+            ) > 0
         ]
 
-        (
-            score,
-            field,
-            value,
-        ) = field_match_score(
-            chunk,
+        if structured:
+            return structured[:1]
+
+        return results[:3]
+
+    # ------------------------------------------------------------
+    # EMD EXEMPTION
+    # ------------------------------------------------------------
+
+    if query_type == "emd_exemption":
+
+        relevant = []
+
+        for result in results:
+
+            text = normalize_text(
+                get_chunk_text(
+                    result["chunk"]
+                )
+            )
+
+            hits = 0
+
+            for phrase in (
+                "emd exemption",
+                "bidder seeking emd exemption",
+                "supporting document",
+                "manufacturers for goods",
+                "service providers for services",
+                "traders are excluded",
+            ):
+
+                if phrase in text:
+                    hits += 1
+
+            if hits >= 1:
+                result["_relevance_hits"] = hits
+                relevant.append(result)
+
+        relevant.sort(
+            key=lambda x: (
+                x.get(
+                    "_relevance_hits",
+                    0,
+                ),
+                x.get(
+                    "final_score",
+                    0.0,
+                ),
+            ),
+            reverse=True,
+        )
+
+        return relevant[:3]
+
+    # ------------------------------------------------------------
+    # PURCHASE PREFERENCE
+    # ------------------------------------------------------------
+
+    if query_type == "purchase_preference":
+
+        relevant = []
+
+        for result in results:
+
+            text = normalize_text(
+                get_chunk_text(
+                    result["chunk"]
+                )
+            )
+
+            hits = 0
+
+            important_phrases = [
+                "purchase preference to mii sellers",
+                "maximum percentage of bid quantity",
+                "purchase preference",
+                "mii sellers",
+                "make in india",
+                "local content",
+                "class 1 local supplier",
+                "class 2 local supplier",
+                "class-i",
+                "class-ii",
+            ]
+
+            for phrase in important_phrases:
+
+                if phrase in text:
+                    hits += 1
+
+            if hits > 0:
+
+                result["_relevance_hits"] = hits
+
+                relevant.append(result)
+
+        relevant.sort(
+            key=lambda x: (
+                x.get(
+                    "_relevance_hits",
+                    0,
+                ),
+                x.get(
+                    "final_score",
+                    0.0,
+                ),
+            ),
+            reverse=True,
+        )
+
+        return relevant[:5]
+
+    # ------------------------------------------------------------
+    # ALLOWED SUPPLIERS
+    # ------------------------------------------------------------
+
+    if query_type == "allowed_suppliers":
+
+        relevant = []
+
+        for result in results:
+
+            text = normalize_text(
+                get_chunk_text(
+                    result["chunk"]
+                )
+            )
+
+            hits = 0
+
+            important_phrases = [
+                "allow participation only",
+                "class 1/class 2 local suppliers",
+                "only class-i and class-ii",
+                "eligible to bid",
+                "local supplier",
+            ]
+
+            for phrase in important_phrases:
+
+                if phrase in text:
+                    hits += 1
+
+            if hits > 0:
+
+                result["_relevance_hits"] = hits
+
+                relevant.append(result)
+
+        relevant.sort(
+            key=lambda x: (
+                x.get(
+                    "_relevance_hits",
+                    0,
+                ),
+                x.get(
+                    "final_score",
+                    0.0,
+                ),
+            ),
+            reverse=True,
+        )
+
+        return relevant[:3]
+
+    # ------------------------------------------------------------
+    # DOCUMENTS REQUIRED
+    # ------------------------------------------------------------
+
+    if query_type == "documents_required":
+
+        relevant = []
+
+        for result in results:
+
+            text = normalize_text(
+                get_chunk_text(
+                    result["chunk"]
+                )
+            )
+
+            hits = 0
+
+            for phrase in [
+                "document required from seller",
+                "experience criteria",
+                "bidder turnover",
+                "certificate requested in atc",
+                "additional doc",
+                "compliance of boq specification",
+            ]:
+
+                if phrase in text:
+                    hits += 1
+
+            if hits > 0:
+
+                result["_relevance_hits"] = hits
+
+                relevant.append(result)
+
+        relevant.sort(
+            key=lambda x: (
+                x.get(
+                    "_relevance_hits",
+                    0,
+                ),
+                x.get(
+                    "final_score",
+                    0.0,
+                ),
+            ),
+            reverse=True,
+        )
+
+        return relevant[:5]
+
+    # ------------------------------------------------------------
+    # ELIGIBILITY
+    # ------------------------------------------------------------
+
+    if query_type == "eligibility":
+
+        relevant = []
+
+        terms = [
+            "experience criteria",
+            "past project experience",
+            "bidder turnover",
+            "turnover",
+            "financial criteria",
+            "bis licence",
+            "type test certificate",
+            "approval certificates",
+            "iso 9001",
+            "net worth",
+            "ipv6",
+            "material test certificate",
+            "performance certificate",
+        ]
+
+        for result in results:
+
+            text = normalize_text(
+                get_chunk_text(
+                    result["chunk"]
+                )
+            )
+
+            hits = sum(
+                1
+                for term in terms
+                if term in text
+            )
+
+            if hits > 0:
+
+                result["_relevance_hits"] = hits
+
+                relevant.append(result)
+
+        relevant.sort(
+            key=lambda x: (
+                x.get(
+                    "_relevance_hits",
+                    0,
+                ),
+                x.get(
+                    "final_score",
+                    0.0,
+                ),
+            ),
+            reverse=True,
+        )
+
+        return relevant[:8]
+
+    return results[:FINAL_TOP_K]
+
+
+# ============================================================================
+# MAIN RETRIEVAL
+# ============================================================================
+
+def retrieve(
+    question: str,
+    top_k: int = FINAL_TOP_K,
+) -> Dict[str, Any]:
+
+    if not question or not question.strip():
+
+        return {
+            "question": question,
+            "query_type": None,
+            "bid_number": None,
+            "result_count": 0,
+            "results": [],
+        }
+
+    question = question.strip()
+
+    # ------------------------------------------------------------
+    # Detect query
+    # ------------------------------------------------------------
+
+    query_type = detect_query_type(
+        question
+    )
+
+    # ------------------------------------------------------------
+    # Detect bid
+    # ------------------------------------------------------------
+
+    bid_number = extract_bid_number(
+        question
+    )
+
+    # ------------------------------------------------------------
+    # Load chunks
+    # ------------------------------------------------------------
+
+    chunks = load_chunks()
+
+    # ------------------------------------------------------------
+    # Exact structured retrieval
+    # ------------------------------------------------------------
+
+    structured_results = (
+        structured_search(
+            chunks,
             query_type,
+            bid_number,
         )
+    )
 
-        if score <= 0:
-            continue
+    combined: List[
+        Dict[str, Any]
+    ] = []
 
-        results.append(
-            {
-                "index": index,
-                "semantic_score": None,
-                "lexical_score": 0.0,
-                "structured_score": score,
-                "metadata_score": 0.0,
-                "query_type_evidence": 1.0,
-                "field": field,
-                "value": value,
-                "chunk": chunk,
-                "match_type": "structured",
-                "final_score": 100.0 + score,
-                "score": 100.0 + score,
-            }
-        )
+    # ------------------------------------------------------------
+    # Add structured results
+    # ------------------------------------------------------------
 
-    results.sort(
-        key=lambda x: (
-            x[
+    for item in structured_results:
+
+        result = make_result(
+            question=question,
+            chunk=item["chunk"],
+            query_type=query_type,
+            semantic=0.0,
+            structured=item[
                 "structured_score"
             ],
-            x[
-                "index"
-            ],
+            field=item.get("field"),
+            value=item.get("value"),
+        )
+
+        combined.append(result)
+
+    # ------------------------------------------------------------
+    # Keyword search
+    #
+    # IMPORTANT:
+    # This is performed BEFORE semantic search for broad queries.
+    # This allows explicit tender fields to beat generic semantic
+    # similarity.
+    # ------------------------------------------------------------
+
+    if query_type:
+
+        keyword_results = (
+            keyword_fallback_search(
+                question=question,
+                chunks=chunks,
+                query_type=query_type,
+                bid_number=bid_number,
+            )
+        )
+
+        combined.extend(
+            keyword_results[:SEMANTIC_TOP_K]
+        )
+
+    # ------------------------------------------------------------
+    # Semantic search
+    #
+    # Only needed for:
+    #   - unknown query
+    #   - broad queries
+    #   - cases where structured/keyword evidence is weak
+    # ------------------------------------------------------------
+
+    should_use_semantic = (
+        query_type is None
+        or query_type in BROAD_QUERY_TYPES
+        or not structured_results
+    )
+
+    if should_use_semantic:
+
+        try:
+
+            semantic_results = (
+                semantic_search(
+                    question,
+                    chunks,
+                    bid_number,
+                )
+            )
+
+            for item in semantic_results:
+
+                chunk = item["chunk"]
+
+                semantic_score = safe_float(
+                    item.get(
+                        "semantic_score"
+                    )
+                )
+
+                matched_field = None
+                matched_value = None
+
+                # Attach the best matching field.
+                for field_item in (
+                    get_all_fields(chunk)
+                ):
+
+                    field = field_item.get(
+                        "field"
+                    )
+
+                    if field_matches_query(
+                        field or "",
+                        query_type,
+                    ):
+
+                        matched_field = field
+                        matched_value = (
+                            field_item.get(
+                                "value"
+                            )
+                        )
+
+                        break
+
+                result = make_result(
+                    question=question,
+                    chunk=chunk,
+                    query_type=query_type,
+                    semantic=max(
+                        semantic_score,
+                        0.0,
+                    ),
+                    structured=(
+                        50.0
+                        if matched_field
+                        else 0.0
+                    ),
+                    field=matched_field,
+                    value=matched_value,
+                )
+
+                combined.append(result)
+
+        except Exception as exc:
+
+            print(
+                "Warning: semantic search "
+                f"unavailable: {exc}"
+            )
+
+    # ------------------------------------------------------------
+    # Deduplicate
+    # ------------------------------------------------------------
+
+    combined = deduplicate_results(
+        combined
+    )
+
+    # ------------------------------------------------------------
+    # Sort
+    # ------------------------------------------------------------
+
+    combined.sort(
+        key=lambda x: x.get(
+            "final_score",
+            0.0,
         ),
         reverse=True,
     )
 
-    return results
+    # ------------------------------------------------------------
+    # Final query-specific filtering
+    # ------------------------------------------------------------
 
-
-# ============================================================
-# MAIN RETRIEVE FUNCTION
-# ============================================================
-
-def retrieve(
-    query: str,
-    current_bid_number: Optional[str] = None,
-) -> Dict[str, Any]:
-
-    chunks, mapping, index = load_data()
-
-    query_type = detect_query_type(
-        query
+    filtered = final_filter(
+        combined,
+        query_type,
     )
 
-    detected_bid_number = detect_bid_number(
-        query
-    )
+    # ------------------------------------------------------------
+    # Final top-k
+    # ------------------------------------------------------------
 
-    bid_number = (
-        detected_bid_number
-        or (
-            current_bid_number.upper()
-            if current_bid_number
-            else None
+    filtered = filtered[:top_k]
+
+    # Remove internal temporary fields
+    for result in filtered:
+        result.pop(
+            "_relevance_hits",
+            None,
         )
-    )
-
-    # ========================================================
-    # NO BID NUMBER
-    # ========================================================
-
-    if not bid_number:
-
-        return {
-            "query": query,
-            "query_type": query_type,
-            "bid_number": None,
-            "candidate_count": 0,
-            "requires_bid_number": True,
-            "message": (
-                "Please provide the bid number "
-                "(for example, GEM/2026/B/7442665) "
-                "so I can identify the correct tender."
-            ),
-            "results": [],
-        }
-
-    bid_number = bid_number.upper()
-
-    # ========================================================
-    # FILTER TO CORRECT TENDER
-    # ========================================================
-
-    candidate_indices = filter_by_bid(
-        chunks,
-        bid_number,
-    )
-
-    if not candidate_indices:
-
-        return {
-            "query": query,
-            "query_type": query_type,
-            "bid_number": bid_number,
-            "candidate_count": 0,
-            "requires_bid_number": False,
-            "message": (
-                f"No tender data was found for "
-                f"{bid_number}."
-            ),
-            "results": [],
-        }
-
-    # ========================================================
-    # EXACT / STRUCTURED SEARCH
-    # ========================================================
-
-    structured_results = structured_search(
-        chunks,
-        candidate_indices,
-        query_type,
-    )
-
-    if structured_results:
-
-        return {
-            "query": query,
-            "query_type": query_type,
-            "bid_number": bid_number,
-            "candidate_count": len(
-                candidate_indices
-            ),
-            "requires_bid_number": False,
-            "message": None,
-            "results": structured_results[
-                :TOP_K
-            ],
-        }
-
-    # ========================================================
-    # FAISS SEARCH
-    # ========================================================
-
-    semantic_results = semantic_search(
-        query,
-        chunks,
-        candidate_indices,
-        index,
-        query_type,
-    )
-
-    # ========================================================
-    # FULL BID EVIDENCE SEARCH
-    #
-    # THIS IS THE IMPORTANT FIX.
-    # ========================================================
-
-    evidence_results = full_bid_evidence_search(
-        query,
-        chunks,
-        candidate_indices,
-        query_type,
-    )
-
-    # ========================================================
-    # MERGE
-    # ========================================================
-
-    merged = merge_results(
-        semantic_results,
-        evidence_results,
-    )
-
-    # ========================================================
-    # HYBRID RANK
-    # ========================================================
-
-    ranked = hybrid_rank(
-        merged,
-        query_type,
-    )
-
-    # ========================================================
-    # BROAD QUESTION
-    # ========================================================
-
-    if query_type in BROAD_QUERY_TYPES:
-
-        final_results = select_diverse_broad_results(
-            ranked,
-            query_type,
-            BROAD_TOP_K,
-        )
-
-    else:
-
-        final_results = ranked[
-            :TOP_K
-        ]
 
     return {
-        "query": query,
+        "question": question,
         "query_type": query_type,
         "bid_number": bid_number,
-        "candidate_count": len(
-            candidate_indices
-        ),
-        "requires_bid_number": False,
-        "message": None,
-        "results": final_results,
+        "result_count": len(filtered),
+        "results": filtered,
     }
 
 
-# ============================================================
-# PRINT RESULT
-# ============================================================
+# ============================================================================
+# CONTEXT BUILDER
+# ============================================================================
 
-def print_result(
-    rank: int,
-    result: Dict[str, Any],
-) -> None:
+def build_context(
+    retrieval_result: Dict[str, Any],
+    max_chars: int = 18000,
+) -> str:
 
-    chunk = result[
-        "chunk"
-    ]
-
-    print(
-        "-" * 80
-    )
-
-    print(
-        "Rank:",
-        rank,
-    )
-
-    print(
-        "Final Score:",
-        round(
-            float(
-                result.get(
-                    "final_score",
-                    result.get(
-                        "score",
-                        0.0,
-                    ),
-                )
-                or 0.0
-            ),
-            4,
-        ),
-    )
-
-    semantic_score = result.get(
-        "semantic_score"
-    )
-
-    if semantic_score is not None:
-
-        print(
-            "Semantic Score:",
-            round(
-                float(
-                    semantic_score
-                ),
-                4,
-            ),
-        )
-
-    print(
-        "Lexical Score:",
-        round(
-            float(
-                result.get(
-                    "lexical_score",
-                    0.0,
-                )
-                or 0.0
-            ),
-            4,
-        ),
-    )
-
-    print(
-        "Structured Score:",
-        round(
-            float(
-                result.get(
-                    "structured_score",
-                    0.0,
-                )
-                or 0.0
-            ),
-            4,
-        ),
-    )
-
-    print(
-        "Evidence/Metadata Score:",
-        round(
-            float(
-                result.get(
-                    "metadata_score",
-                    0.0,
-                )
-                or 0.0
-            ),
-            4,
-        ),
-    )
-
-    print(
-        "Section Score:",
-        round(
-            float(
-                result.get(
-                    "section_score",
-                    0.0,
-                )
-                or 0.0
-            ),
-            4,
-        ),
-    )
-
-    families = result.get(
-        "evidence_families",
+    results = retrieval_result.get(
+        "results",
         [],
     )
 
-    if families:
+    parts: List[str] = []
 
-        print(
-            "Evidence Families:",
-            ", ".join(
-                families
-            ),
-        )
+    total_chars = 0
 
-    matches = result.get(
-        "evidence_matches",
-        [],
-    )
-
-    if matches:
-
-        print(
-            "Evidence Matches:",
-            ", ".join(
-                matches[:12]
-            ),
-        )
-
-    print(
-        "Query-Type Evidence:",
-        round(
-            float(
-                result.get(
-                    "query_type_evidence",
-                    0.0,
-                )
-                or 0.0
-            ),
-            4,
-        ),
-    )
-
-    print(
-        "Match Type:",
-        result.get(
-            "match_type"
-        ),
-    )
-
-    print(
-        "Tender:",
-        chunk.get(
-            "tender_id"
-        ),
-    )
-
-    print(
-        "Bid:",
-        chunk.get(
-            "bid_number"
-        ),
-    )
-
-    print(
-        "Document:",
-        get_document_name(
-            chunk
-        ),
-    )
-
-    print(
-        "Section:",
-        get_section(
-            chunk
-        ),
-    )
-
-    subsection = get_subsection(
-        chunk
-    )
-
-    if subsection:
-
-        print(
-            "Subsection:",
-            subsection,
-        )
-
-    start, end = get_page_range(
-        chunk
-    )
-
-    if (
-        start is not None
-        and end is not None
-    ):
-
-        print(
-            "Pages:",
-            start,
-            "-",
-            end,
-        )
-
-    elif start is not None:
-
-        print(
-            "Page:",
-            start,
-        )
-
-    else:
-
-        print(
-            "Pages: Unknown"
-        )
-
-    if result.get(
-        "field"
-    ):
-
-        print(
-            "Field:",
-            result[
-                "field"
-            ],
-        )
-
-    if result.get(
-        "value"
-    ):
-
-        print(
-            "Answer:",
-            result[
-                "value"
-            ],
-        )
-
-    print(
-        "Chunk:",
-        chunk.get(
-            "chunk_id"
-        ),
-    )
-
-    print(
-        "Text:"
-    )
-
-    print(
-        get_chunk_text(
-            chunk
-        )
-    )
-
-
-# ============================================================
-# MAIN
-# ============================================================
-
-def main():
-
-    print(
-        "=" * 80
-    )
-
-    print(
-        "TENDER HYBRID RETRIEVER"
-    )
-
-    print(
-        "=" * 80
-    )
-
-    query = input(
-        "Question: "
-    ).strip()
-
-    if not query:
-        return
-
-    query_type = detect_query_type(
-        query
-    )
-
-    detected_bid_number = detect_bid_number(
-        query
-    )
-
-    print()
-
-    print(
-        "Query type:",
-        query_type,
-    )
-
-    print(
-        "Bid number:",
-        detected_bid_number
-        or "Not specified",
-    )
-
-    print()
-
-    result = retrieve(
-        query
-    )
-
-    if result.get(
-        "requires_bid_number",
-        False,
-    ):
-
-        print(
-            "Candidates:",
-            0,
-        )
-
-        print()
-
-        print(
-            "CLARIFICATION REQUIRED"
-        )
-
-        print(
-            result[
-                "message"
-            ]
-        )
-
-        return
-
-    if not result.get(
-        "results"
-    ):
-
-        print(
-            "Candidates:",
-            result.get(
-                "candidate_count",
-                0,
-            ),
-        )
-
-        print()
-
-        print(
-            result.get(
-                "message",
-                "No relevant evidence found.",
-            )
-        )
-
-        return
-
-    print(
-        "Candidates:",
-        result[
-            "candidate_count"
-        ],
-    )
-
-    print()
-
-    for rank, item in enumerate(
-        result[
-            "results"
-        ],
+    for index, result in enumerate(
+        results,
         start=1,
     ):
 
-        print_result(
-            rank,
-            item
+        chunk = result.get(
+            "chunk",
+            {},
+        )
+
+        chunk_id = get_chunk_id(
+            chunk
+        )
+
+        field = result.get(
+            "field"
+        )
+
+        value = result.get(
+            "value"
+        )
+
+        text = get_chunk_text(
+            chunk
+        )
+
+        block: List[str] = []
+
+        block.append(
+            f"[Evidence {index}]"
+        )
+
+        block.append(
+            f"Chunk ID: {chunk_id}"
+        )
+
+        if field:
+
+            block.append(
+                f"Structured Field: {field}"
+            )
+
+        if value:
+
+            block.append(
+                f"Structured Value: {value}"
+            )
+
+        if text:
+
+            block.append(
+                "Tender Text:"
+            )
+
+            block.append(text)
+
+        evidence_text = "\n".join(
+            block
+        )
+
+        if (
+            total_chars
+            + len(evidence_text)
+            > max_chars
+        ):
+            break
+
+        parts.append(
+            evidence_text
+        )
+
+        total_chars += len(
+            evidence_text
+        )
+
+    return "\n\n".join(parts)
+
+
+# ============================================================================
+# DEBUG PRINT
+# ============================================================================
+
+def print_retrieval(
+    result: Dict[str, Any],
+) -> None:
+
+    print()
+    print("=" * 80)
+    print("TENDER HYBRID RETRIEVER")
+    print("=" * 80)
+
+    print(
+        f"Question: "
+        f"{result.get('question')}"
+    )
+
+    print(
+        f"Query type: "
+        f"{result.get('query_type')}"
+    )
+
+    print(
+        f"Bid number: "
+        f"{result.get('bid_number')}"
+    )
+
+    print(
+        f"Results: "
+        f"{result.get('result_count', 0)}"
+    )
+
+    print()
+
+    for index, item in enumerate(
+        result.get("results", []),
+        start=1,
+    ):
+
+        chunk = item.get(
+            "chunk",
+            {},
+        )
+
+        print("-" * 80)
+
+        print(
+            f"Rank: {index}"
+        )
+
+        print(
+            f"Final Score: "
+            f"{item.get('final_score', 0)}"
+        )
+
+        print(
+            f"Semantic Score: "
+            f"{item.get('semantic_score', 0)}"
+        )
+
+        print(
+            f"Lexical Score: "
+            f"{item.get('lexical_score', 0)}"
+        )
+
+        print(
+            f"Structured Score: "
+            f"{item.get('structured_score', 0)}"
+        )
+
+        print(
+            f"Evidence Score: "
+            f"{item.get('evidence_score', 0)}"
+        )
+
+        print(
+            f"Query-Specific Score: "
+            f"{item.get('query_specific_score', 0)}"
+        )
+
+        print(
+            f"Field: "
+            f"{item.get('field')}"
+        )
+
+        print(
+            f"Value: "
+            f"{item.get('value')}"
+        )
+
+        print(
+            f"Chunk: "
+            f"{get_chunk_id(chunk)}"
+        )
+
+        print(
+            f"Evidence Matches: "
+            f"{item.get('evidence_matches')}"
+        )
+
+        print(
+            f"Query Matches: "
+            f"{item.get('query_matches')}"
+        )
+
+        print("Text:")
+
+        print(
+            get_chunk_text(chunk)[:2500]
         )
 
 
+# ============================================================================
+# CLI TEST
+# ============================================================================
+
 if __name__ == "__main__":
-    main()
+
+    print("=" * 80)
+    print("TENDER HYBRID RETRIEVER")
+    print("=" * 80)
+
+    question = input(
+        "\nEnter your question: "
+    ).strip()
+
+    if not question:
+
+        print("Exiting...")
+
+    else:
+
+        result = retrieve(
+            question
+        )
+
+        print_retrieval(
+            result
+        )
