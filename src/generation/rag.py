@@ -34,11 +34,11 @@ import ollama
 # PROJECT PATH
 # ============================================================
 
-SRC_DIR = Path(__file__).resolve().parents[1]
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
+SRC_DIR = PROJECT_ROOT / "src"
 
 if str(SRC_DIR) not in sys.path:
     sys.path.insert(0, str(SRC_DIR))
-
 
 from retrieval.retriever import (
     retrieve,
@@ -195,8 +195,9 @@ def filter_results_by_bid(
             or ""
         ).upper()
 
+        # STRICT BID ISOLATION:
+        # Never allow a result with a missing bid number.
         if not result_bid:
-            filtered.append(result)
             continue
 
         if result_bid == target:
@@ -755,6 +756,10 @@ def extract_beneficiary(
     results: List[Dict[str, Any]],
 ) -> Optional[str]:
 
+    # ========================================================
+    # 1. Try structured Beneficiary field with a value
+    # ========================================================
+
     result = find_field(
         results,
         [
@@ -763,11 +768,51 @@ def extract_beneficiary(
     )
 
     if result:
-
         value = direct_answer(result)
 
         if value:
             return value
+
+    # ========================================================
+    # 2. Check raw text for a blank Beneficiary field
+    # ========================================================
+
+    for result in results:
+
+        text = get_text(result)
+
+        if not text:
+            continue
+
+        lines = [
+            line.strip()
+            for line in text.replace(
+                "\r",
+                "\n",
+            ).splitlines()
+            if line.strip()
+        ]
+
+        for line in lines:
+
+            normalized = normalize(line)
+
+            # Matches:
+            # Beneficiary :
+            # Beneficiary:
+            # Beneficiary |
+            if re.match(
+                r"^beneficiary\s*[:|]?\s*$",
+                normalized,
+                flags=re.IGNORECASE,
+            ):
+                return (
+                    "not specified in the tender document"
+                )
+
+    # ========================================================
+    # 3. Existing subsection-based fallback
+    # ========================================================
 
     for result in results:
 
@@ -782,8 +827,31 @@ def extract_beneficiary(
 
         if subsection:
 
-            if "director" in normalize(subsection):
+            subsection_norm = normalize(
+                subsection
+            )
+
+            if (
+                "director" in subsection_norm
+                and (
+                    "beneficiary"
+                    in normalize(get_text(result))
+                    or
+                    "emd"
+                    in normalize(get_text(result))
+                    or
+                    "payment"
+                    in normalize(get_text(result))
+                    or
+                    "address"
+                    in normalize(get_text(result))
+                )
+            ):
                 return subsection
+
+    # ========================================================
+    # 4. Existing raw-text Beneficiary:value fallback
+    # ========================================================
 
     for result in results:
 
@@ -814,56 +882,7 @@ def extract_beneficiary(
             ):
                 return value
 
-        lines = [
-            line.strip()
-            for line in text.replace(
-                "\r",
-                "\n",
-            ).splitlines()
-            if line.strip()
-        ]
-
-        for i, line in enumerate(lines):
-
-            if "beneficiary" not in normalize(line):
-                continue
-
-            for j in range(
-                i - 1,
-                max(
-                    -1,
-                    i - 8,
-                ),
-                -1,
-            ):
-
-                candidate = lines[j]
-
-                candidate_norm = normalize(candidate)
-
-                if candidate_norm in {
-                    "beneficiary",
-                    "beneficiary:",
-                }:
-                    continue
-
-                if any(
-                    bad in candidate_norm
-                    for bad in [
-                        "bid number",
-                        "bid end",
-                        "bid opening",
-                        "emd",
-                        "performance security",
-                    ]
-                ):
-                    continue
-
-                if len(candidate) <= 250:
-                    return candidate
-
     return None
-
 
 # ============================================================
 # DOCUMENTS REQUIRED
@@ -2600,7 +2619,7 @@ def load_first_page_chunk(
     """
 
     chunks_path = (
-        SRC_DIR
+        PROJECT_ROOT
         / "data"
         / "processed"
         / "chunks"

@@ -1156,6 +1156,12 @@ FIELD_ALIASES = {
         "document required from seller",
         "documents required from seller",
     ],
+
+    "beneficiary": [
+        "beneficiary",
+        "beneficiary name",
+        "beneficiary details",
+    ],
 }
 
 
@@ -1270,7 +1276,7 @@ def filter_by_bid(
 ) -> List[Dict[str, Any]]:
 
     if not bid_number:
-        return chunks
+        return []
 
     target = bid_number.upper()
 
@@ -1284,6 +1290,7 @@ def filter_by_bid(
             )
         ).upper() == target
     ]
+
 
 
 # ============================================================
@@ -2030,6 +2037,61 @@ def retrieve(
             )
 
         return results
+
+    # --------------------------------------------------------
+    # BENEFICIARY
+    # --------------------------------------------------------
+
+    if query_type == "beneficiary":
+
+        beneficiary_results = []
+
+        for chunk in bid_chunks:
+
+            text = str(
+                chunk.get("text", "")
+            )
+
+            subsection = str(
+                chunk.get("subsection_title", "")
+            )
+
+            section = str(
+                chunk.get("section_title", "")
+            )
+
+            combined = (
+                text
+                + " "
+                + subsection
+                + " "
+                + section
+            ).lower()
+
+            if any(
+                keyword in combined
+                for keyword in [
+                    "beneficiary",
+                    "director",
+                    "payment",
+                    "emd",
+                    "address",
+                ]
+            ):
+                beneficiary_results.append(
+                    make_result(
+                        chunk=chunk,
+                        score=90.0,
+                        match_type="beneficiary_search",
+                    )
+                )
+
+        print(
+            "Retrieval mode      : "
+            "BENEFICIARY SEARCH"
+        )
+
+        return beneficiary_results
 
     # --------------------------------------------------------
     # EXACT STRUCTURED SEARCH
