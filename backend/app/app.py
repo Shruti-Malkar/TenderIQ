@@ -2,6 +2,474 @@ import sys
 from pathlib import Path
 
 import streamlit as st
+import sqlite3
+import hashlib
+import secrets
+
+
+st.set_page_config(
+    page_title="TenderIQ",
+    page_icon="📄",
+    layout="wide",
+    initial_sidebar_state="expanded",
+)
+
+# ============================================================
+# USER AUTHENTICATION
+# ============================================================
+
+AUTH_DB = Path(__file__).resolve().parents[2] / "data" / "users.db"
+
+
+def init_auth_db():
+    """Create the users table if it does not already exist."""
+    AUTH_DB.parent.mkdir(parents=True, exist_ok=True)
+
+    conn = sqlite3.connect(AUTH_DB)
+    cursor = conn.cursor()
+
+    cursor.execute("""
+        CREATE TABLE IF NOT EXISTS users (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            name TEXT NOT NULL,
+            email TEXT UNIQUE NOT NULL,
+            password_hash TEXT NOT NULL,
+            salt TEXT NOT NULL
+        )
+    """)
+
+    conn.commit()
+    conn.close()
+
+
+def hash_password(password, salt=None):
+    """Hash a password using PBKDF2-HMAC-SHA256."""
+    if salt is None:
+        salt = secrets.token_hex(16)
+
+    password_hash = hashlib.pbkdf2_hmac(
+        "sha256",
+        password.encode("utf-8"),
+        salt.encode("utf-8"),
+        100_000
+    ).hex()
+
+    return password_hash, salt
+
+
+def create_user(name, email, password):
+    """Create a new user."""
+    email = email.strip().lower()
+
+    password_hash, salt = hash_password(password)
+
+    conn = sqlite3.connect(AUTH_DB)
+    cursor = conn.cursor()
+
+    try:
+        cursor.execute(
+            """
+            INSERT INTO users
+            (name, email, password_hash, salt)
+            VALUES (?, ?, ?, ?)
+            """,
+            (name.strip(), email, password_hash, salt)
+        )
+
+        conn.commit()
+        return True, "Account created successfully."
+
+    except sqlite3.IntegrityError:
+        return False, "An account with this email already exists."
+
+    finally:
+        conn.close()
+
+
+def authenticate_user(email, password):
+    """Authenticate a user and return basic user information."""
+    email = email.strip().lower()
+
+    conn = sqlite3.connect(AUTH_DB)
+    cursor = conn.cursor()
+
+    cursor.execute(
+        """
+        SELECT id, name, email, password_hash, salt
+        FROM users
+        WHERE email = ?
+        """,
+        (email,)
+    )
+
+    user = cursor.fetchone()
+    conn.close()
+
+    if user is None:
+        return None
+
+    user_id, name, email, stored_hash, salt = user
+
+    password_hash, _ = hash_password(password, salt)
+
+    if secrets.compare_digest(password_hash, stored_hash):
+        return {
+            "id": user_id,
+            "name": name,
+            "email": email
+        }
+
+    return None
+
+
+def show_authentication_page():
+    """Display login and signup UI."""
+    st.markdown(
+        """
+        <div style="
+            max-width:520px;
+            margin:80px auto 20px auto;
+            text-align:center;
+        ">
+            <div style="font-size:42px;">📄</div>
+            <h1 style="margin-bottom:5px;">TenderIQ</h1>
+            <p style="color:#7c879b;">
+                Tender Intelligence Assistant
+            </p>
+        </div>
+        """,
+        unsafe_allow_html=True
+    )
+
+    login_tab, signup_tab = st.tabs(
+        ["🔐 Login", "📝 Create Account"]
+    )
+
+    with login_tab:
+
+        st.subheader("Welcome back")
+
+        login_email = st.text_input(
+            "Email",
+            placeholder="Enter your email",
+            key="login_email"
+        )
+
+        login_password = st.text_input(
+            "Password",
+            type="password",
+            placeholder="Enter your password",
+            key="login_password"
+        )
+
+        if st.button(
+            "Login",
+            type="primary",
+            use_container_width=True,
+            key="login_button"
+        ):
+
+            if not login_email or not login_password:
+                st.error("Please enter both email and password.")
+
+            else:
+                user = authenticate_user(
+                    login_email,
+                    login_password
+                )
+
+                if user:
+                    st.session_state.authenticated = True
+                    st.session_state.user = user
+                    st.rerun()
+                else:
+                    st.error("Invalid email or password.")
+
+    with signup_tab:
+
+        st.subheader("Create your account")
+
+        signup_name = st.text_input(
+            "Name",
+            placeholder="Enter your name",
+            key="signup_name"
+        )
+
+        signup_email = st.text_input(
+            "Email",
+            placeholder="Enter your email",
+            key="signup_email"
+        )
+
+        signup_password = st.text_input(
+            "Password",
+            type="password",
+            placeholder="Create a password",
+            key="signup_password"
+        )
+
+        signup_confirm = st.text_input(
+            "Confirm Password",
+            type="password",
+            placeholder="Re-enter your password",
+            key="signup_confirm"
+        )
+
+        if st.button(
+            "Create Account",
+            type="primary",
+            use_container_width=True,
+            key="signup_button"
+        ):
+
+            if not signup_name or not signup_email or not signup_password:
+                st.error("Please fill all fields.")
+
+            elif "@" not in signup_email:
+                st.error("Please enter a valid email address.")
+
+            elif len(signup_password) < 6:
+                st.error("Password must contain at least 6 characters.")
+
+            elif signup_password != signup_confirm:
+                st.error("Passwords do not match.")
+
+            else:
+                success, message = create_user(
+                    signup_name,
+                    signup_email,
+                    signup_password
+                )
+
+                if success:
+                    st.success(message)
+                    st.info("You can now login using your email and password.")
+                else:
+                    st.error(message)
+
+
+init_auth_db()
+
+if "authenticated" not in st.session_state:
+    st.session_state.authenticated = False
+
+if "user" not in st.session_state:
+    st.session_state.user = None
+
+
+if not st.session_state.authenticated:
+    show_authentication_page()
+    st.stop()
+
+
+# ============================================================
+# NOTIFICATION SYSTEM
+# ============================================================
+
+NOTIFICATION_REMINDER_DAYS = [7, 3, 1, 0]
+
+
+def init_notification_db():
+    """Create tender and notification tables in the same SQLite DB."""
+    conn = sqlite3.connect(AUTH_DB)
+    cursor = conn.cursor()
+
+    cursor.execute("""
+        CREATE TABLE IF NOT EXISTS tenders (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            tender_id TEXT UNIQUE NOT NULL,
+            name TEXT NOT NULL,
+            ministry TEXT,
+            closing_date TEXT,
+            pdf_path TEXT
+        )
+    """)
+
+    cursor.execute("""
+        CREATE TABLE IF NOT EXISTS notifications (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            user_id INTEGER NOT NULL,
+            tender_id TEXT NOT NULL,
+            notification_type TEXT NOT NULL,
+            message TEXT NOT NULL,
+            created_at TEXT NOT NULL,
+            is_read INTEGER DEFAULT 0,
+            UNIQUE(user_id, tender_id, notification_type)
+        )
+    """)
+
+    conn.commit()
+    conn.close()
+
+
+def sync_tenders_to_database():
+    """Store the currently configured tender metadata."""
+    conn = sqlite3.connect(AUTH_DB)
+    cursor = conn.cursor()
+
+    for tender_id, tender in TENDERS.items():
+        cursor.execute("""
+            INSERT INTO tenders
+            (tender_id, name, ministry, closing_date, pdf_path)
+            VALUES (?, ?, ?, ?, ?)
+            ON CONFLICT(tender_id) DO UPDATE SET
+                name = excluded.name,
+                ministry = excluded.ministry,
+                closing_date = excluded.closing_date
+        """, (
+            tender_id,
+            tender["name"],
+            tender["ministry"],
+            tender.get("closing_date"),
+            tender.get("pdf_path")
+        ))
+
+    conn.commit()
+    conn.close()
+
+
+def get_notification_type(days_left):
+    """Return the reminder milestone for the given number of days."""
+    if days_left == 7:
+        return "7_day"
+
+    if days_left == 3:
+        return "3_day"
+
+    if days_left == 1:
+        return "1_day"
+
+    if days_left == 0:
+        return "closing_today"
+
+    return None
+
+
+def check_and_create_notifications(user_id):
+    """
+    Check tender closing dates and create due notifications.
+    Duplicate notifications are prevented by the database.
+    """
+    from datetime import date, datetime
+
+    conn = sqlite3.connect(AUTH_DB)
+    cursor = conn.cursor()
+
+    cursor.execute("""
+        SELECT tender_id, name, closing_date
+        FROM tenders
+        WHERE closing_date IS NOT NULL
+          AND closing_date != ''
+    """)
+
+    tenders = cursor.fetchall()
+
+    today = date.today()
+
+    for tender_id, tender_name, closing_date in tenders:
+
+        try:
+            closing = datetime.strptime(
+                closing_date,
+                "%Y-%m-%d"
+            ).date()
+        except ValueError:
+            continue
+
+        days_left = (closing - today).days
+        notification_type = get_notification_type(days_left)
+
+        if notification_type is None:
+            continue
+
+        if days_left == 0:
+            message = (
+                f"🚨 {tender_id} — {tender_name} "
+                f"closes TODAY."
+            )
+        elif days_left == 1:
+            message = (
+                f"⚠️ {tender_id} — {tender_name} "
+                f"closes TOMORROW."
+            )
+        else:
+            message = (
+                f"⚠️ {tender_id} — {tender_name} "
+                f"closes in {days_left} days."
+            )
+
+        cursor.execute("""
+            INSERT OR IGNORE INTO notifications
+            (
+                user_id,
+                tender_id,
+                notification_type,
+                message,
+                created_at
+            )
+            VALUES (?, ?, ?, ?, ?)
+        """, (
+            user_id,
+            tender_id,
+            notification_type,
+            message,
+            datetime.now().isoformat(timespec="seconds")
+        ))
+
+    conn.commit()
+
+    cursor.execute("""
+        SELECT
+            id,
+            tender_id,
+            notification_type,
+            message,
+            created_at,
+            is_read
+        FROM notifications
+        WHERE user_id = ?
+        ORDER BY is_read ASC, datetime(created_at) DESC
+    """, (user_id,))
+
+    notifications = cursor.fetchall()
+
+    conn.close()
+
+    return notifications
+
+
+def mark_all_notifications_read(user_id):
+    conn = sqlite3.connect(AUTH_DB)
+
+    conn.execute("""
+        UPDATE notifications
+        SET is_read = 1
+        WHERE user_id = ?
+    """, (user_id,))
+
+    conn.commit()
+    conn.close()
+
+
+def get_unread_notification_count(user_id):
+    conn = sqlite3.connect(AUTH_DB)
+
+    cursor = conn.cursor()
+
+    cursor.execute("""
+        SELECT COUNT(*)
+        FROM notifications
+        WHERE user_id = ? AND is_read = 0
+    """, (user_id,))
+
+    count = cursor.fetchone()[0]
+
+    conn.close()
+
+    return count
+
+
+init_notification_db()
 
 
 # ============================================================
@@ -25,32 +493,37 @@ from src.generation.rag import answer_question
 # PAGE CONFIG
 # ============================================================
 
-st.set_page_config(
-    page_title="TenderIQ",
-    page_icon="📄",
-    layout="wide",
-    initial_sidebar_state="expanded",
-)
 
 
 # ============================================================
 # TENDER DATA
 # ============================================================
+#
+# closing_date must be in YYYY-MM-DD format.
+# Replace None with the actual date extracted from your tender.
+# Later, your PDF extraction pipeline can populate this automatically.
+#
 
 TENDERS = {
     "GEM/2026/B/7442665": {
         "name": "Development Of Laser Proximity Fuze (LPF) for Underwater Application",
         "ministry": "Ministry of Defence",
+        # Replace None with the actual closing date: YYYY-MM-DD
+        "closing_date": None,
     },
 
     "GEM/2026/B/7473513": {
         "name": "DRONE BASED DUAL CHANNEL TELEMETRY SYSTEM",
         "ministry": "Ministry of Defence",
+        # Replace None with the actual closing date: YYYY-MM-DD
+        "closing_date": None,
     },
 
     "GEM/2026/B/7525405": {
         "name": "Custom Bid for Services - Supply, Installation and commissioning of Machine Condition Monitoring System (MCMS)",
         "ministry": "Ministry of Petroleum and Natural Gas",
+        # Replace None with the actual closing date: YYYY-MM-DD
+        "closing_date": None,
     },
 
     "GEM/2026/B/7611355": {
@@ -58,6 +531,10 @@ TENDERS = {
         "ministry": "Ministry of Defence",
     },
 }
+
+
+# Keep the SQLite tender table synchronized with the configured tenders.
+sync_tenders_to_database()
 
 
 # ============================================================
@@ -69,6 +546,9 @@ if "messages" not in st.session_state:
 
 if "selected_tender" not in st.session_state:
     st.session_state.selected_tender = list(TENDERS.keys())[0]
+
+if "uploaded_pdfs" not in st.session_state:
+    st.session_state.uploaded_pdfs = []
 
 
 # ============================================================
@@ -691,6 +1171,102 @@ st.markdown(
 
 with st.sidebar:
 
+    # ========================================================
+    # LOGGED-IN USER
+    # ========================================================
+
+    st.html(
+        f"""
+        <div style="
+            padding:10px 12px;
+            background:#f6f8fc;
+            border:1px solid #e5e7eb;
+            border-radius:9px;
+            margin-bottom:14px;
+        ">
+            <div style="font-size:13px; font-weight:650; color:#17233c;">
+                👤 {st.session_state.user["name"]}
+            </div>
+            <div style="font-size:10px; color:#8490a6; margin-top:3px;">
+                {st.session_state.user["email"]}
+            </div>
+        </div>
+        """
+    )
+
+    if st.button(
+        "🚪 Logout",
+        use_container_width=True,
+        key="logout_button"
+    ):
+        st.session_state.authenticated = False
+        st.session_state.user = None
+        st.session_state.messages = []
+        st.rerun()
+
+
+    # ========================================================
+    # NOTIFICATIONS
+    # ========================================================
+
+    notification_rows = check_and_create_notifications(
+        st.session_state.user["id"]
+    )
+
+    unread_count = sum(
+        1 for row in notification_rows
+        if row[5] == 0
+    )
+
+    notification_title = (
+        f"🔔 Notifications ({unread_count})"
+        if unread_count
+        else "🔔 Notifications"
+    )
+
+    st.html(
+        f"""
+        <div class="sidebar-section-title">
+            {notification_title}
+        </div>
+        """
+    )
+
+    if notification_rows:
+
+        for row in notification_rows[:5]:
+
+            notification_id = row[0]
+            message = row[3]
+            is_read = row[5]
+
+            if is_read == 0:
+                st.warning(message)
+            else:
+                st.caption(f"✓ {message}")
+
+        if unread_count > 0:
+
+            if st.button(
+                "✓ Mark all as read",
+                use_container_width=True,
+                key="mark_notifications_read"
+            ):
+
+                mark_all_notifications_read(
+                    st.session_state.user["id"]
+                )
+
+                st.rerun()
+
+    else:
+
+        st.caption("No upcoming tender reminders.")
+
+    st.html(
+        '<div class="sidebar-divider" style="margin-top:24px;"></div>'
+    )
+
 
     # ========================================================
     # BRAND
@@ -740,6 +1316,69 @@ with st.sidebar:
         st.rerun()
 
 
+    # ========================================================
+    # ADD NEW TENDER PDF
+    # ========================================================
+
+    st.html(
+        """
+        <div class="sidebar-section-title">
+            📄 Add New Tender
+        </div>
+        """
+    )
+
+    uploaded_pdf = st.file_uploader(
+        "Upload a tender PDF",
+        type=["pdf"],
+        key="new_tender_pdf",
+        help="Upload an additional tender PDF to the project."
+    )
+
+    if uploaded_pdf is not None:
+
+        st.caption(f"Selected: {uploaded_pdf.name}")
+
+        if st.button(
+            "➕ Add PDF",
+            use_container_width=True,
+            key="add_pdf_button"
+        ):
+
+            upload_dir = PROJECT_ROOT / "data" / "raw"
+            upload_dir.mkdir(parents=True, exist_ok=True)
+
+            pdf_path = upload_dir / uploaded_pdf.name
+
+            # Avoid unnecessary re-processing of the same file
+            already_uploaded = any(
+                item["name"] == uploaded_pdf.name
+                for item in st.session_state.uploaded_pdfs
+            )
+
+            if pdf_path.exists() or already_uploaded:
+                st.warning(
+                    f"'{uploaded_pdf.name}' already exists in the upload folder."
+                )
+            else:
+                with open(pdf_path, "wb") as f:
+                    f.write(uploaded_pdf.getbuffer())
+
+                st.session_state.uploaded_pdfs.append(
+                    {
+                        "name": uploaded_pdf.name,
+                        "path": str(pdf_path),
+                    }
+                )
+
+                st.success("PDF uploaded successfully!")
+                st.info(
+                    "The PDF is saved in data/raw. "
+                    "The existing FAISS/RAG indexing pipeline is not "
+                    "re-run from this UI yet."
+                )
+
+
     st.html(
         '<div class="sidebar-divider" style="margin-top:24px;"></div>'
     )
@@ -760,381 +1399,4 @@ with st.sidebar:
 
     # ========================================================
     # TENDER SELECTOR
-    # ========================================================
-
-    tender_options = list(TENDERS.keys())
-
-    selected = st.session_state.selected_tender
-
-
-    # --------------------------------------------------------
-    # CUSTOM POPOVER
-    # --------------------------------------------------------
-
-    with st.popover(
-        tender_display(selected),
-        width="stretch",
-    ):
-
-        st.markdown(
-            """
-            <div class="tender-popup-title">
-                SELECT A TENDER
-            </div>
-            """,
-            unsafe_allow_html=True,
-        )
-
-
-        for tender_id in tender_options:
-
-            button_label = tender_display(tender_id)
-
-            if st.button(
-                button_label,
-                key=f"tender_option_{tender_id}",
-                use_container_width=True,
-            ):
-
-                change_tender(tender_id)
-
-                st.rerun()
-
-
-    # ========================================================
-    # CURRENT TENDER
-    # ========================================================
-
-    selected = st.session_state.selected_tender
-
-    tender = TENDERS[selected]
-
-
-    st.html(
-        '<div class="sidebar-divider" style="margin-top:56px;"></div>'
-    )
-
-
-    # ========================================================
-    # QUICK QUESTIONS
-    # ========================================================
-
-    st.html(
-        """
-        <div class="quick-title">
-            ⚡ Quick Questions
-        </div>
-        """
-    )
-
-
-    quick_questions = [
-
-        (
-            "💰 EMD Amount",
-            "What is the EMD amount?"
-        ),
-
-        (
-            "🗓 Bid Closing Date",
-            "What is the bid closing date?"
-        ),
-
-        (
-            "📊 Minimum Turnover",
-            "What is the minimum turnover?"
-        ),
-
-        (
-            "📋 Documents Required",
-            "What documents are required?"
-        ),
-
-        (
-            "🎯 Eligibility",
-            "What are the eligibility requirements?"
-        ),
-
-        (
-            "🧾 Past Experience",
-            "What is the past experience requirement?"
-        ),
-
-    ]
-
-
-    # ========================================================
-    # QUICK QUESTION BUTTONS
-    # ========================================================
-
-    for label, question in quick_questions:
-
-        if st.button(
-            label,
-            key=f"quick_{label}",
-            use_container_width=True,
-        ):
-
-            # Save user question
-            st.session_state.messages.append(
-                {
-                    "role": "user",
-                    "content": question,
-                }
-            )
-
-
-            # Generate answer
-            answer = ask_tender_question(
-                question,
-                "Searching tender..."
-            )
-
-
-            # Save assistant response
-            st.session_state.messages.append(
-                {
-                    "role": "assistant",
-                    "content": answer,
-                }
-            )
-
-
-            st.rerun()
-
-
-    st.html(
-        '<div class="sidebar-divider" style="margin-top:24px;"></div>'
-    )
-
-
-    # ========================================================
-    # CLEAR CONVERSATION
-    # ========================================================
-
-    if st.button(
-        "🗑 Clear Conversation",
-        use_container_width=True,
-    ):
-
-        st.session_state.messages = []
-
-        st.rerun()
-
-
-    # ========================================================
-    # FOOTER
-    # ========================================================
-
-    st.html(
-        """
-        <div class="sidebar-footer">
-            TenderIQ • AI-powered tender analysis
-        </div>
-        """
-    )
-
-
-# ============================================================
-# MAIN TOP BAR
-# ============================================================
-
-st.html(
-    """
-    <div class="top-bar">
-
-        <div class="app-heading">
-
-            <div class="app-heading-title">
-                Tender Intelligence Assistant
-            </div>
-
-            <div class="app-heading-subtitle">
-                Ask questions and get answers directly from your
-                tender documents
-            </div>
-
-        </div>
-
-    </div>
-    """
-)
-
-
-# ============================================================
-# MAIN SELECTED TENDER HEADER
-# ============================================================
-
-selected_tender = st.session_state.selected_tender
-
-selected_tender_data = TENDERS[selected_tender]
-
-
-st.html(
-    f"""
-    <div class="selected-tender-header">
-
-        <div class="selected-tender-icon">
-            📄
-        </div>
-
-        <div class="selected-tender-bid">
-            {selected_tender}
-        </div>
-
-        <div class="selected-tender-name">
-            {selected_tender_data["name"]}
-        </div>
-
-        <div class="selected-tender-ministry">
-            🏛 {selected_tender_data["ministry"]}
-        </div>
-
-    </div>
-
-
-    <div class="online-pill-container">
-
-        <div class="online-pill">
-
-            <span class="online-dot"></span>
-
-            AI Assistant Online
-
-        </div>
-
-    </div>
-    """
-)
-
-
-# ============================================================
-# CHAT HISTORY
-# ============================================================
-
-for message in st.session_state.messages:
-
-    if message["role"] == "user":
-
-        with st.chat_message(
-            "user",
-            avatar="🤖",
-        ):
-
-            st.write(
-                message["content"]
-            )
-
-
-    else:
-
-        with st.chat_message(
-            "assistant",
-            avatar="🤖",
-        ):
-
-            st.write(
-                message["content"]
-            )
-
-
-# ============================================================
-# CHAT INPUT
-# ============================================================
-
-question = st.chat_input(
-    "Ask something about the selected tender..."
-)
-
-
-# ============================================================
-# PROCESS USER QUESTION
-# ============================================================
-
-if question:
-
-    question = question.strip()
-
-
-    if question:
-
-        selected_tender = (
-            st.session_state.selected_tender
-        )
-
-
-        # ====================================================
-        # SAVE USER QUESTION
-        # ====================================================
-
-        st.session_state.messages.append(
-            {
-                "role": "user",
-                "content": question,
-            }
-        )
-
-
-        # ====================================================
-        # ATTACH SELECTED TENDER
-        # ====================================================
-
-        full_question = (
-            f"{question} for {selected_tender}"
-        )
-
-
-        # ====================================================
-        # GENERATE ANSWER
-        # ====================================================
-
-        with st.spinner(
-            "Analyzing tender document..."
-        ):
-
-            try:
-
-                result = answer_question(
-                    full_question
-                )
-
-
-                answer = result.get(
-                    "answer",
-                    "I couldn't find an answer in the tender document.",
-                )
-
-
-                if not answer:
-
-                    answer = (
-                        "I couldn't find an answer in the "
-                        "selected tender document."
-                    )
-
-
-            except Exception as e:
-
-                answer = (
-                    "Sorry, I couldn't process your question "
-                    "right now. Please try again."
-                )
-
-
-        # ====================================================
-        # SAVE ASSISTANT RESPONSE
-        # ====================================================
-
-        st.session_state.messages.append(
-            {
-                "role": "assistant",
-                "content": answer,
-            }
-        )
-
-
-        # ====================================================
-        # REFRESH UI
-        # ====================================================
-
-        st.rerun()
+    # ========
