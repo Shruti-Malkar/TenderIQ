@@ -5,6 +5,9 @@ import streamlit as st
 import sqlite3
 import hashlib
 import secrets
+import json
+import re
+from datetime import date, datetime
 
 
 st.set_page_config(
@@ -18,7 +21,8 @@ st.set_page_config(
 # USER AUTHENTICATION
 # ============================================================
 
-AUTH_DB = Path(__file__).resolve().parents[2] / "data" / "users.db"
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
+AUTH_DB = PROJECT_ROOT / "data" / "users.db"
 
 
 def init_auth_db():
@@ -315,7 +319,18 @@ def sync_tenders_to_database():
             ON CONFLICT(tender_id) DO UPDATE SET
                 name = excluded.name,
                 ministry = excluded.ministry,
-                closing_date = excluded.closing_date
+                closing_date = CASE
+                    WHEN excluded.closing_date IS NOT NULL
+                         AND excluded.closing_date != ''
+                    THEN excluded.closing_date
+                    ELSE tenders.closing_date
+                END,
+                pdf_path = CASE
+                    WHEN excluded.pdf_path IS NOT NULL
+                         AND excluded.pdf_path != ''
+                    THEN excluded.pdf_path
+                    ELSE tenders.pdf_path
+                END
         """, (
             tender_id,
             tender["name"],
@@ -476,8 +491,6 @@ init_notification_db()
 # PROJECT PATH
 # ============================================================
 
-PROJECT_ROOT = Path(__file__).resolve().parents[2]
-
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
@@ -499,42 +512,256 @@ from src.generation.rag import answer_question
 # TENDER DATA
 # ============================================================
 #
-# closing_date must be in YYYY-MM-DD format.
-# Replace None with the actual date extracted from your tender.
-# Later, your PDF extraction pipeline can populate this automatically.
+# closing_date is intentionally NOT hardcoded here.
+# It is read automatically from chunks.json below.
 #
 
 TENDERS = {
     "GEM/2026/B/7442665": {
         "name": "Development Of Laser Proximity Fuze (LPF) for Underwater Application",
         "ministry": "Ministry of Defence",
-        # Replace None with the actual closing date: YYYY-MM-DD
+        # Leave None here if the date is not hardcoded; the database value is preserved.
         "closing_date": None,
     },
 
     "GEM/2026/B/7473513": {
         "name": "DRONE BASED DUAL CHANNEL TELEMETRY SYSTEM",
         "ministry": "Ministry of Defence",
-        # Replace None with the actual closing date: YYYY-MM-DD
+        # Leave None here if the date is not hardcoded; the database value is preserved.
         "closing_date": None,
     },
 
     "GEM/2026/B/7525405": {
         "name": "Custom Bid for Services - Supply, Installation and commissioning of Machine Condition Monitoring System (MCMS)",
         "ministry": "Ministry of Petroleum and Natural Gas",
-        # Replace None with the actual closing date: YYYY-MM-DD
+        # Leave None here if the date is not hardcoded; the database value is preserved.
         "closing_date": None,
     },
 
     "GEM/2026/B/7611355": {
         "name": "Centralized Information Retention Retrieval and Control Unit System (CIRRCUS)",
         "ministry": "Ministry of Defence",
+        "closing_date": None,
     },
 }
 
 
-# Keep the SQLite tender table synchronized with the configured tenders.
+# ============================================================
+# AUTOMATIC BID CLOSING DATE SYNC
+# ============================================================
+
+# The application looks for chunks.json in the common project locations.
+# If it is stored somewhere else, the recursive fallback finds it automatically.
+CHUNKS_JSON_CANDIDATES = [
+    PROJECT_ROOT / "data" / "processed" / "chunks.json",
+    PROJECT_ROOT / "data" / "chunks.json",
+    PROJECT_ROOT / "chunks.json",
+]
+
+
+def find_chunks_json():
+    """Find the project's chunks.json file."""
+    for path in CHUNKS_JSON_CANDIDATES:
+        if path.is_file():
+            return path
+
+    # Fallback: search the project tree, while ignoring virtual environments.
+    ignored_dirs = {".git", ".venv", "venv", "env", "__pycache__", ".streamlit"}
+    try:
+        for path in PROJECT_ROOT.rglob("chunks.json"):
+            if any(part in ignored_dirs for part in path.parts):
+                continue
+            if path.is_file():
+                return path
+    except OSError:
+        pass
+
+    return None
+
+
+def normalize_field_name(value):
+    """Normalize a structured field name for reliable matching."""
+    return re.sub(r"[^a-z0-9]+", " ", str(value or "").lower()).strip()
+
+
+def parse_bid_end_date(value):
+    """Convert a tender bid-end value into YYYY-MM-DD."""
+    if value is None:
+        return None
+
+    value = str(value).strip()
+    if not value:
+        return None
+
+    formats = [
+        "%d-%m-%Y %H:%M:%S",
+        "%d-%m-%Y %H:%M",
+        "%d/%m/%Y %H:%M:%S",
+        "%d/%m/%Y %H:%M",
+        "%Y-%m-%d %H:%M:%S",
+        "%Y-%m-%d %H:%M",
+        "%d-%m-%Y",
+        "%d/%m/%Y",
+        "%Y-%m-%d",
+    ]
+
+    for fmt in formats:
+        try:
+            return datetime.strptime(value, fmt).strftime("%Y-%m-%d")
+        except ValueError:
+            continue
+
+    # Last-resort extraction if the value contains extra text.
+    match = re.search(
+        r"(\d{1,2}[-/]\d{1,2}[-/]\d{4})(?:\s+\d{1,2}:\d{2}(?::\d{2})?)?",
+        value,
+    )
+    if match:
+        raw_date = match.group(1)
+        for fmt in ("%d-%m-%Y", "%d/%m/%Y"):
+            try:
+                return datetime.strptime(raw_date, fmt).strftime("%Y-%m-%d")
+            except ValueError:
+                pass
+
+    return None
+
+
+def extract_bid_end_dates_from_chunks(chunks_path):
+    """
+    Read chunks.json and build:
+        {bid_number: closing_date_in_YYYY_MM_DD}
+
+    The primary source is structured_fields, where the pipeline stores
+    "Bid End Date/Time". A text fallback is included for robustness.
+    """
+    with open(chunks_path, "r", encoding="utf-8") as f:
+        data = json.load(f)
+
+    if isinstance(data, dict):
+        chunks = data.get("chunks", [])
+        if not chunks and isinstance(data.get("data"), list):
+            chunks = data["data"]
+    elif isinstance(data, list):
+        chunks = data
+    else:
+        chunks = []
+
+    if not isinstance(chunks, list):
+        return {}
+
+    bid_end_dates = {}
+
+    for chunk in chunks:
+        if not isinstance(chunk, dict):
+            continue
+
+        bid_number = str(
+            chunk.get("bid_number")
+            or chunk.get("tender_id")
+            or ""
+        ).strip()
+
+        # Only use actual GeM bid numbers for the configured tenders.
+        if bid_number not in TENDERS:
+            continue
+
+        # --------------------------------------------------------
+        # 1. Preferred source: structured_fields
+        # --------------------------------------------------------
+        structured_fields = chunk.get("structured_fields", [])
+        if isinstance(structured_fields, dict):
+            structured_fields = [structured_fields]
+
+        for field in structured_fields:
+            if not isinstance(field, dict):
+                continue
+
+            field_name = normalize_field_name(
+                field.get("normalized_field") or field.get("field")
+            )
+
+            if field_name != "bid end date time":
+                continue
+
+            closing_date = parse_bid_end_date(field.get("value"))
+            if closing_date:
+                bid_end_dates[bid_number] = closing_date
+                break
+
+        if bid_number in bid_end_dates:
+            continue
+
+        # --------------------------------------------------------
+        # 2. Fallback: read the chunk text
+        # --------------------------------------------------------
+        text = str(chunk.get("text") or "")
+        match = re.search(
+            r"Bid\s+End\s+Date/Time\s*[|:]\s*"
+            r"(\d{1,2}[-/]\d{1,2}[-/]\d{4}(?:\s+\d{1,2}:\d{2}(?::\d{2})?)?)",
+            text,
+            flags=re.IGNORECASE,
+        )
+
+        if match:
+            closing_date = parse_bid_end_date(match.group(1))
+            if closing_date:
+                bid_end_dates[bid_number] = closing_date
+
+    return bid_end_dates
+
+
+def update_closing_dates_from_chunks():
+    """Sync extracted Bid End Date/Time values into users.db."""
+    chunks_path = find_chunks_json()
+
+    if chunks_path is None:
+        print("[TenderIQ] chunks.json not found. Closing dates were not updated.")
+        return {}
+
+    try:
+        bid_end_dates = extract_bid_end_dates_from_chunks(chunks_path)
+    except (OSError, json.JSONDecodeError) as exc:
+        print(f"[TenderIQ] Could not read chunks.json: {exc}")
+        return {}
+
+    if not bid_end_dates:
+        print(f"[TenderIQ] No Bid End Date/Time values found in {chunks_path}")
+        return {}
+
+    conn = sqlite3.connect(AUTH_DB)
+    cursor = conn.cursor()
+
+    updated = {}
+    for bid_number, closing_date in bid_end_dates.items():
+        cursor.execute(
+            """
+            UPDATE tenders
+            SET closing_date = ?
+            WHERE tender_id = ?
+            """,
+            (closing_date, bid_number),
+        )
+
+        if cursor.rowcount > 0:
+            updated[bid_number] = closing_date
+
+    conn.commit()
+    conn.close()
+
+    print(f"[TenderIQ] Source: {chunks_path}")
+    for bid_number, closing_date in updated.items():
+        print(f"[TenderIQ] {bid_number} -> closing_date={closing_date}")
+
+    return updated
+
+
+# 1. Make sure all configured tenders exist in users.db.
 sync_tenders_to_database()
+
+# 2. Read Bid End Date/Time from chunks.json and update users.db.
+# reminder.py then reads these database dates when it runs.
+update_closing_dates_from_chunks()
 
 
 # ============================================================
@@ -1399,4 +1626,421 @@ with st.sidebar:
 
     # ========================================================
     # TENDER SELECTOR
-    # ========
+    # ========================================================
+
+    tender_options = list(TENDERS.keys())
+
+    selected = st.session_state.selected_tender
+
+
+    # --------------------------------------------------------
+    # CUSTOM POPOVER
+    # --------------------------------------------------------
+
+    with st.popover(
+        tender_display(selected),
+        width="stretch",
+    ):
+
+        st.markdown(
+            """
+            <div class="tender-popup-title">
+                SELECT A TENDER
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
+
+
+        for tender_id in tender_options:
+
+            button_label = tender_display(tender_id)
+
+            if st.button(
+                button_label,
+                key=f"tender_option_{tender_id}",
+                use_container_width=True,
+            ):
+
+                change_tender(tender_id)
+
+                st.rerun()
+
+
+    # ========================================================
+    # CURRENT TENDER
+    # ========================================================
+
+    selected = st.session_state.selected_tender
+
+    tender = TENDERS[selected]
+
+
+    st.html(
+        '<div class="sidebar-divider" style="margin-top:56px;"></div>'
+    )
+
+
+    # ========================================================
+    # QUICK QUESTIONS
+    # ========================================================
+
+    st.html(
+        """
+        <div class="quick-title">
+            ⚡ Quick Questions
+        </div>
+        """
+    )
+
+
+    quick_questions = [
+
+        (
+            "💰 EMD Amount",
+            "What is the EMD amount?"
+        ),
+
+        (
+            "🗓 Bid Closing Date",
+            "What is the bid closing date?"
+        ),
+
+        (
+            "📊 Minimum Turnover",
+            "What is the minimum turnover?"
+        ),
+
+        (
+            "📋 Documents Required",
+            "What documents are required?"
+        ),
+
+        (
+            "🎯 Eligibility",
+            "What are the eligibility requirements?"
+        ),
+
+        (
+            "🧾 Past Experience",
+            "What is the past experience requirement?"
+        ),
+
+    ]
+
+
+    # ========================================================
+    # QUICK QUESTION BUTTONS
+    # ========================================================
+
+    for label, question in quick_questions:
+
+        if st.button(
+            label,
+            key=f"quick_{label}",
+            use_container_width=True,
+        ):
+
+            # Save user question
+            st.session_state.messages.append(
+                {
+                    "role": "user",
+                    "content": question,
+                }
+            )
+
+
+            # Generate answer
+            answer = ask_tender_question(
+                question,
+                "Searching tender..."
+            )
+
+
+            # Save assistant response
+            st.session_state.messages.append(
+                {
+                    "role": "assistant",
+                    "content": answer,
+                }
+            )
+
+
+            st.rerun()
+
+
+    st.html(
+        '<div class="sidebar-divider" style="margin-top:24px;"></div>'
+    )
+
+
+    # ========================================================
+    # UPLOADED PDFs
+    # ========================================================
+
+    if st.session_state.uploaded_pdfs:
+
+        st.html(
+            """
+            <div class="quick-title">
+                📚 Uploaded PDFs
+            </div>
+            """
+        )
+
+        for pdf in st.session_state.uploaded_pdfs:
+            st.caption(f"• {pdf['name']}")
+
+
+    # ========================================================
+    # CLEAR CONVERSATION
+    # ========================================================
+
+    if st.button(
+        "🗑 Clear Conversation",
+        use_container_width=True,
+    ):
+
+        st.session_state.messages = []
+
+        st.rerun()
+
+
+    # ========================================================
+    # FOOTER
+    # ========================================================
+
+    st.html(
+        """
+        <div class="sidebar-footer">
+            TenderIQ • AI-powered tender analysis
+        </div>
+        """
+    )
+
+
+# ============================================================
+# MAIN TOP BAR
+# ============================================================
+
+st.html(
+    """
+    <div class="top-bar">
+
+        <div class="app-heading">
+
+            <div class="app-heading-title">
+                Tender Intelligence Assistant
+            </div>
+
+            <div class="app-heading-subtitle">
+                Ask questions and get answers directly from your
+                tender documents
+            </div>
+
+        </div>
+
+    </div>
+    """
+)
+
+
+# ============================================================
+# MAIN SELECTED TENDER HEADER
+# ============================================================
+
+selected_tender = st.session_state.selected_tender
+
+selected_tender_data = TENDERS[selected_tender]
+
+
+st.html(
+    f"""
+    <div class="selected-tender-header">
+
+        <div class="selected-tender-icon">
+            📄
+        </div>
+
+        <div class="selected-tender-bid">
+            {selected_tender}
+        </div>
+
+        <div class="selected-tender-name">
+            {selected_tender_data["name"]}
+        </div>
+
+        <div class="selected-tender-ministry">
+            🏛 {selected_tender_data["ministry"]}
+        </div>
+
+    </div>
+
+
+    <div class="online-pill-container">
+
+        <div class="online-pill">
+
+            <span class="online-dot"></span>
+
+            AI Assistant Online
+
+        </div>
+
+    </div>
+    """
+)
+
+
+# ============================================================
+# NOTIFICATION SUMMARY
+# ============================================================
+
+unread_notifications = check_and_create_notifications(
+    st.session_state.user["id"]
+)
+
+unread_notifications = [
+    row for row in unread_notifications
+    if row[5] == 0
+]
+
+if unread_notifications:
+
+    st.info(
+        f"🔔 You have {len(unread_notifications)} "
+        f"tender reminder(s). Check the Notifications section "
+        f"in the sidebar."
+    )
+
+
+# ============================================================
+# CHAT HISTORY
+# ============================================================
+
+for message in st.session_state.messages:
+
+    if message["role"] == "user":
+
+        with st.chat_message(
+            "user",
+            avatar="🤖",
+        ):
+
+            st.write(
+                message["content"]
+            )
+
+
+    else:
+
+        with st.chat_message(
+            "assistant",
+            avatar="🤖",
+        ):
+
+            st.write(
+                message["content"]
+            )
+
+
+# ============================================================
+# CHAT INPUT
+# ============================================================
+
+question = st.chat_input(
+    "Ask something about the selected tender..."
+)
+
+
+# ============================================================
+# PROCESS USER QUESTION
+# ============================================================
+
+if question:
+
+    question = question.strip()
+
+
+    if question:
+
+        selected_tender = (
+            st.session_state.selected_tender
+        )
+
+
+        # ====================================================
+        # SAVE USER QUESTION
+        # ====================================================
+
+        st.session_state.messages.append(
+            {
+                "role": "user",
+                "content": question,
+            }
+        )
+
+
+        # ====================================================
+        # ATTACH SELECTED TENDER
+        # ====================================================
+
+        full_question = (
+            f"{question} for {selected_tender}"
+        )
+
+
+        # ====================================================
+        # GENERATE ANSWER
+        # ====================================================
+
+        with st.spinner(
+            "Analyzing tender document..."
+        ):
+
+            try:
+
+                result = answer_question(
+                    full_question
+                )
+
+
+                answer = result.get(
+                    "answer",
+                    "I couldn't find an answer in the tender document.",
+                )
+
+
+                if not answer:
+
+                    answer = (
+                        "I couldn't find an answer in the "
+                        "selected tender document."
+                    )
+
+
+            except Exception as e:
+
+                answer = (
+                    "Sorry, I couldn't process your question "
+                    "right now. Please try again."
+                )
+
+
+        # ====================================================
+        # SAVE ASSISTANT RESPONSE
+        # ====================================================
+
+        st.session_state.messages.append(
+            {
+                "role": "assistant",
+                "content": answer,
+            }
+        )
+
+
+        # ====================================================
+        # REFRESH UI
+        # ====================================================
+
+        st.rerun()
