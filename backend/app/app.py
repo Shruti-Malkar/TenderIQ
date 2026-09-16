@@ -873,7 +873,79 @@ st.markdown(
     }
 
     section[data-testid="stSidebar"] > div {
-        padding-top: 1.5rem;
+        padding-top: 0 !important;
+        margin-top: 0 !important;
+    }
+
+    section[data-testid="stSidebar"] [data-testid="stSidebarContent"],
+    section[data-testid="stSidebar"] [data-testid="stSidebarUserContent"] {
+        padding-top: 0 !important;
+        margin-top: 0 !important;
+    }
+
+    /* Streamlit can add a top spacer around the sidebar content.
+       Collapse that spacer so Notifications starts at the top. */
+    section[data-testid="stSidebar"] .stMainBlockContainer,
+    section[data-testid="stSidebar"] [data-testid="stVerticalBlock"] {
+        padding-top: 0 !important;
+        margin-top: 0 !important;
+    }
+
+    /* ========================================================
+       FIXED USER ACCOUNT AT BOTTOM OF SIDEBAR
+    ======================================================== */
+
+    section[data-testid="stSidebar"] > div {
+        padding-bottom: 145px !important;
+    }
+
+    .st-key-sidebar_account {
+        position: fixed !important;
+        left: 0 !important;
+        bottom: 0 !important;
+        width: 320px !important;
+        max-width: 100vw !important;
+        box-sizing: border-box !important;
+        padding: 9px 16px 10px 16px !important;
+        background: rgba(255, 255, 255, 0.98) !important;
+        border-top: 1px solid #e5e7eb !important;
+        z-index: 999999 !important;
+    }
+
+    .sidebar-user-card {
+        padding: 8px 10px;
+        background: #f6f8fc;
+        border: 1px solid #e5e7eb;
+        border-radius: 9px;
+        margin-bottom: 7px;
+    }
+
+    .sidebar-user-name {
+        font-size: 13px;
+        font-weight: 650;
+        color: #17233c;
+        line-height: 1.25;
+    }
+
+    .sidebar-user-email {
+        font-size: 10px;
+        color: #8490a6;
+        margin-top: 3px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .sidebar-user-bottom button {
+        min-height: 34px !important;
+        margin: 0 !important;
+    }
+
+    @media (max-width: 700px) {
+        .st-key-sidebar_account {
+            width: 100vw !important;
+            min-width: 0 !important;
+        }
     }
 
 
@@ -928,7 +1000,7 @@ st.markdown(
         font-size: 15px;
         font-weight: 650;
         color: #17233c;
-        margin: 18px 0 12px 0;
+        margin: 0 0 10px 0;
     }
 
 
@@ -1399,40 +1471,6 @@ st.markdown(
 with st.sidebar:
 
     # ========================================================
-    # LOGGED-IN USER
-    # ========================================================
-
-    st.html(
-        f"""
-        <div style="
-            padding:10px 12px;
-            background:#f6f8fc;
-            border:1px solid #e5e7eb;
-            border-radius:9px;
-            margin-bottom:14px;
-        ">
-            <div style="font-size:13px; font-weight:650; color:#17233c;">
-                👤 {st.session_state.user["name"]}
-            </div>
-            <div style="font-size:10px; color:#8490a6; margin-top:3px;">
-                {st.session_state.user["email"]}
-            </div>
-        </div>
-        """
-    )
-
-    if st.button(
-        "🚪 Logout",
-        use_container_width=True,
-        key="logout_button"
-    ):
-        st.session_state.authenticated = False
-        st.session_state.user = None
-        st.session_state.messages = []
-        st.rerun()
-
-
-    # ========================================================
     # NOTIFICATIONS
     # ========================================================
 
@@ -1807,16 +1845,40 @@ with st.sidebar:
 
 
     # ========================================================
+    # LOGGED-IN USER / ACCOUNT
+    # ========================================================
+
+    with st.container(key="sidebar_account"):
+        st.html(
+            f"""
+            <div class="sidebar-user-card">
+                <div class="sidebar-user-name">
+                    👤 {st.session_state.user["name"]}
+                </div>
+                <div class="sidebar-user-email">
+                    {st.session_state.user["email"]}
+                </div>
+            </div>
+            """
+        )
+
+        if st.button(
+            "🚪 Logout",
+            use_container_width=True,
+            key="logout_button"
+        ):
+            st.session_state.authenticated = False
+            st.session_state.user = None
+            st.session_state.messages = []
+            st.rerun()
+
+
+    # ========================================================
     # FOOTER
     # ========================================================
 
-    st.html(
-        """
-        <div class="sidebar-footer">
-            TenderIQ • AI-powered tender analysis
-        </div>
-        """
-    )
+    # Footer intentionally omitted from the visible sidebar.
+    # The logged-in user/account section is fixed at the bottom.
 
 
 # ============================================================
