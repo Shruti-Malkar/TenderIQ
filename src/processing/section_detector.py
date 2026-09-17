@@ -15,6 +15,7 @@ Design rules:
 
 from __future__ import annotations
 
+import argparse
 import json
 import os
 import re
@@ -1458,6 +1459,36 @@ def load_elements() -> List[Dict]:
 
     return elements
 
+def make_unique_tender_id(
+    bid_number: Optional[str],
+    fallback_index: int,
+) -> str:
+    """
+    Generate a stable unique tender ID.
+
+    For GeM tenders, the BID number is used so that the same
+    tender gets the same ID even when processed separately.
+
+    Example:
+        GEM/2026/B/9313285
+        ->
+        tender_GEM_2026_B_9313285
+
+    If a BID number is unavailable, fall back to the old
+    sequential format.
+    """
+
+    if bid_number:
+        clean_bid = re.sub(
+            r"[^A-Za-z0-9]+",
+            "_",
+            bid_number.upper(),
+        ).strip("_")
+
+        if clean_bid:
+            return f"tender_{clean_bid}"
+
+    return f"tender_{fallback_index:03d}"
 
 # ============================================================
 # BUILD TENDERS
@@ -1474,12 +1505,17 @@ def build_tenders(
         start=1,
     ):
 
-        tender_id = (
-            f"tender_{index:03d}"
-        )
-
         bid_number = group.get(
             "bid_number"
+        )
+
+        # --------------------------------------------------------
+        # Generate a stable tender ID
+        # --------------------------------------------------------
+
+        tender_id = make_unique_tender_id(
+            bid_number,
+            index,
         )
 
         elements = (
@@ -1550,7 +1586,6 @@ def build_tenders(
         )
 
     return tenders
-
 
 # ============================================================
 # VALIDATION
@@ -1650,12 +1685,72 @@ def validate_tender_boundaries(
 
 def main() -> None:
 
+    # ========================================================
+    # COMMAND-LINE ARGUMENTS
+    # ========================================================
+
+    parser = argparse.ArgumentParser(
+        description="Detect tender sections from layout elements."
+    )
+
+    parser.add_argument(
+        "--input",
+        required=True,
+        help="Path to layout_elements.json"
+    )
+
+    parser.add_argument(
+        "--output",
+        required=True,
+        help="Path where sections.json will be saved"
+    )
+
+    args = parser.parse_args()
+
+    input_file = Path(args.input).resolve()
+    output_file = Path(args.output).resolve()
+
+    # ========================================================
+    # VALIDATE INPUT
+    # ========================================================
+
+    if not input_file.exists():
+        raise FileNotFoundError(
+            f"Layout file not found: {input_file}"
+        )
+
+    output_file.parent.mkdir(
+        parents=True,
+        exist_ok=True,
+    )
+
     print("=" * 80)
     print(
         "ROBUST TENDER SECTION DETECTOR "
         "- ENGLISH ONLY"
     )
     print("=" * 80)
+
+    print(
+        "Input :",
+        input_file,
+    )
+
+    print(
+        "Output:",
+        output_file,
+    )
+
+    # ========================================================
+    # LOAD LAYOUT ELEMENTS
+    # ========================================================
+
+    # load_elements() currently uses the global
+    # LAYOUT_FILE, so temporarily point it to our
+    # requested input file.
+
+    global LAYOUT_FILE
+    LAYOUT_FILE = input_file
 
     elements = load_elements()
 
@@ -1668,9 +1763,9 @@ def main() -> None:
         elements
     )
 
-    # --------------------------------------------------------
-    # Tender detection
-    # --------------------------------------------------------
+    # ========================================================
+    # TENDER DETECTION
+    # ========================================================
 
     fragments = create_fragments(
         elements
@@ -1690,17 +1785,17 @@ def main() -> None:
         len(grouped),
     )
 
-    # --------------------------------------------------------
-    # Build sections
-    # --------------------------------------------------------
+    # ========================================================
+    # BUILD SECTIONS
+    # ========================================================
 
     tenders = build_tenders(
         grouped
     )
 
-    # --------------------------------------------------------
-    # Validate Hindi removal
-    # --------------------------------------------------------
+    # ========================================================
+    # VALIDATE HINDI REMOVAL
+    # ========================================================
 
     hindi_violations = (
         validate_no_hindi(
@@ -1719,9 +1814,9 @@ def main() -> None:
         "Hindi/Devanagari remaining: 0"
     )
 
-    # --------------------------------------------------------
-    # Validate tender boundaries
-    # --------------------------------------------------------
+    # ========================================================
+    # VALIDATE TENDER BOUNDARIES
+    # ========================================================
 
     boundary_problems = (
         validate_tender_boundaries(
@@ -1748,9 +1843,9 @@ def main() -> None:
             "Adjacent tender page ranges: OK"
         )
 
-    # --------------------------------------------------------
-    # Output
-    # --------------------------------------------------------
+    # ========================================================
+    # OUTPUT
+    # ========================================================
 
     output = {
         "metadata": {
@@ -1780,12 +1875,7 @@ def main() -> None:
             tenders,
     }
 
-    OUTPUT_DIR.mkdir(
-        parents=True,
-        exist_ok=True,
-    )
-
-    with OUTPUT_FILE.open(
+    with output_file.open(
         "w",
         encoding="utf-8",
     ) as f:
@@ -1821,9 +1911,8 @@ def main() -> None:
 
     print(
         "\nSaved:",
-        OUTPUT_FILE,
+        output_file,
     )
-
 
 if __name__ == "__main__":
     main()

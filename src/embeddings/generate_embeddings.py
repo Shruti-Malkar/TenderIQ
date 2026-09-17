@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import argparse
 import json
 import os
 import sys
@@ -49,6 +50,39 @@ MAPPING_FILE = (
     / "chunk_mapping.json"
 )
 
+# ============================================================
+# COMMAND LINE ARGUMENTS
+# ============================================================
+
+parser = argparse.ArgumentParser(
+    description="Generate embeddings for tender chunks."
+)
+
+parser.add_argument(
+    "--chunks",
+    default=str(CHUNKS_FILE),
+    help="Path to chunks.json"
+)
+
+parser.add_argument(
+    "--embeddings-output",
+    default=str(EMBEDDINGS_FILE),
+    help="Path where embeddings.npy will be saved"
+)
+
+parser.add_argument(
+    "--mapping-output",
+    default=str(MAPPING_FILE),
+    help="Path where chunk_mapping.json will be saved"
+)
+
+args = parser.parse_args()
+
+CHUNKS_FILE = Path(args.chunks).resolve()
+EMBEDDINGS_FILE = Path(args.embeddings_output).resolve()
+MAPPING_FILE = Path(args.mapping_output).resolve()
+
+EMBEDDINGS_DIR = EMBEDDINGS_FILE.parent
 
 # ============================================================
 # MODEL

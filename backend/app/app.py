@@ -7,6 +7,9 @@ import hashlib
 import secrets
 import json
 import re
+import shutil
+import subprocess
+import tempfile
 from datetime import date, datetime
 
 
@@ -662,10 +665,6 @@ def extract_bid_end_dates_from_chunks(chunks_path):
             or ""
         ).strip()
 
-        # Only use actual GeM bid numbers for the configured tenders.
-        if bid_number not in TENDERS:
-            continue
-
         # --------------------------------------------------------
         # 1. Preferred source: structured_fields
         # --------------------------------------------------------
@@ -756,12 +755,42 @@ def update_closing_dates_from_chunks():
     return updated
 
 
+def load_tenders_from_database():
+    """Load all tender records from users.db for the live selector."""
+    conn = sqlite3.connect(AUTH_DB)
+    cursor = conn.cursor()
+
+    cursor.execute("""
+        SELECT tender_id, name, ministry, closing_date, pdf_path
+        FROM tenders
+        ORDER BY id ASC
+    """)
+
+    rows = cursor.fetchall()
+    conn.close()
+
+    tenders = {}
+    for tender_id, name, ministry, closing_date, pdf_path in rows:
+        tenders[tender_id] = {
+            "name": name or f"Tender {tender_id}",
+            "ministry": ministry or "Not specified",
+            "closing_date": closing_date,
+            "pdf_path": pdf_path,
+        }
+
+    return tenders
+
+
 # 1. Make sure all configured tenders exist in users.db.
 sync_tenders_to_database()
 
 # 2. Read Bid End Date/Time from chunks.json and update users.db.
 # reminder.py then reads these database dates when it runs.
 update_closing_dates_from_chunks()
+
+# The four original tenders are seeded above. From this point onward,
+# the selector also includes tenders added through the upload pipeline.
+TENDERS = load_tenders_from_database()
 
 
 # ============================================================
@@ -772,7 +801,7 @@ if "messages" not in st.session_state:
     st.session_state.messages = []
 
 if "selected_tender" not in st.session_state:
-    st.session_state.selected_tender = list(TENDERS.keys())[0]
+    st.session_state.selected_tender = next(iter(TENDERS), None)
 
 if "uploaded_pdfs" not in st.session_state:
     st.session_state.uploaded_pdfs = []
@@ -834,6 +863,457 @@ def ask_tender_question(question, spinner_text="Analyzing tender document..."):
             )
 
     return answer
+
+
+# ============================================================
+# INCREMENTAL TENDER INGESTION
+# ============================================================
+
+PROCESSED_DIR = PROJECT_ROOT / "data" / "processed"
+PRODUCTION_CHUNKS = PROCESSED_DIR / "chunks" / "chunks.json"
+PRODUCTION_MAPPING = PROCESSED_DIR / "embeddings" / "chunk_mapping.json"
+PRODUCTION_EMBEDDINGS = PROCESSED_DIR / "embeddings" / "embeddings.npy"
+PRODUCTION_FAISS = PROCESSED_DIR / "vector_store" / "faiss.index"
+UPLOAD_WORK_DIR = PROCESSED_DIR / "upload_work"
+BACKUP_DIR = PROCESSED_DIR / "backups"
+
+
+PIPELINE_SCRIPTS = {
+    "layout": PROJECT_ROOT / "src" / "processing" / "layout_detector.py",
+    "sections": PROJECT_ROOT / "src" / "processing" / "section_detector.py",
+    "entities": PROJECT_ROOT / "src" / "entity_extraction" / "gliner_extractor.py",
+    "metadata": PROJECT_ROOT / "src" / "metadata_builder.py",
+    "chunks": PROJECT_ROOT / "src" / "chunking" / "chunk_documents.py",
+    "embeddings": PROJECT_ROOT / "src" / "embeddings" / "generate_embeddings.py",
+    "incremental": PROJECT_ROOT / "src" / "pipeline" / "incremental_tender_pipeline.py",
+}
+
+
+def run_pipeline_command(command, stage_name):
+    """Run one pipeline stage and raise a useful error if it fails."""
+    result = subprocess.run(
+        command,
+        cwd=str(PROJECT_ROOT),
+        text=True,
+        capture_output=True,
+        encoding="utf-8",
+        errors="replace",
+    )
+
+    if result.returncode != 0:
+        detail = (result.stderr or result.stdout or "No output").strip()
+        raise RuntimeError(
+            f"{stage_name} failed.\n\n{detail[-6000:]}"
+        )
+
+    return result.stdout
+
+
+def normalize_lookup(value):
+    return re.sub(r"[^a-z0-9]+", " ", str(value or "").lower()).strip()
+
+
+def read_chunks_file(path):
+    with open(path, "r", encoding="utf-8") as f:
+        data = json.load(f)
+
+    if isinstance(data, dict):
+        chunks = data.get("chunks", [])
+    elif isinstance(data, list):
+        chunks = data
+    else:
+        chunks = []
+
+    return chunks if isinstance(chunks, list) else []
+
+
+def get_structured_value(chunk, wanted_fields):
+    """Get a value from a chunk's structured_fields."""
+    wanted = {normalize_lookup(x) for x in wanted_fields}
+    fields = chunk.get("structured_fields", [])
+
+    if isinstance(fields, dict):
+        fields = [fields]
+
+    for field in fields:
+        if not isinstance(field, dict):
+            continue
+
+        field_name = normalize_lookup(
+            field.get("normalized_field") or field.get("field")
+        )
+
+        if field_name in wanted:
+            value = str(field.get("value") or "").strip()
+            if value:
+                return value
+
+    return None
+
+
+def extract_tender_records_from_chunks(chunks):
+    """Build database records from the newly generated chunks."""
+    records = {}
+    fallback_ministry = {}
+
+    for chunk in chunks:
+        if not isinstance(chunk, dict):
+            continue
+
+        bid = str(chunk.get("bid_number") or "").strip()
+        if not bid:
+            continue
+
+        record = records.setdefault(
+            bid,
+            {
+                "tender_id": bid,
+                "name": None,
+                "ministry": None,
+                "closing_date": None,
+                "pdf_path": None,
+            },
+        )
+
+        item_category = get_structured_value(
+            chunk,
+            ["Item Category", "Item Name", "Product Name"],
+        )
+        if item_category and not record["name"]:
+            record["name"] = item_category
+
+        ministry = get_structured_value(
+            chunk,
+            ["Ministry/State Name", "Ministry Name", "Ministry"],
+        )
+        if ministry and not record["ministry"]:
+            record["ministry"] = ministry
+
+        closing = get_structured_value(
+            chunk,
+            ["Bid End Date/Time", "Bid End Date Time", "Bid End Date"],
+        )
+        parsed = parse_bid_end_date(closing)
+        if parsed and not record["closing_date"]:
+            record["closing_date"] = parsed
+
+    return list(records.values())
+
+
+def save_tender_records(records):
+    """Insert/update uploaded tender records in the existing notification DB."""
+    conn = sqlite3.connect(AUTH_DB)
+    cursor = conn.cursor()
+
+    for record in records:
+        cursor.execute(
+            """
+            INSERT INTO tenders
+                (tender_id, name, ministry, closing_date, pdf_path)
+            VALUES (?, ?, ?, ?, ?)
+            ON CONFLICT(tender_id) DO UPDATE SET
+                name = CASE
+                    WHEN excluded.name IS NOT NULL AND excluded.name != ''
+                    THEN excluded.name
+                    ELSE tenders.name
+                END,
+                ministry = CASE
+                    WHEN excluded.ministry IS NOT NULL AND excluded.ministry != ''
+                    THEN excluded.ministry
+                    ELSE tenders.ministry
+                END,
+                closing_date = CASE
+                    WHEN excluded.closing_date IS NOT NULL AND excluded.closing_date != ''
+                    THEN excluded.closing_date
+                    ELSE tenders.closing_date
+                END,
+                pdf_path = CASE
+                    WHEN excluded.pdf_path IS NOT NULL AND excluded.pdf_path != ''
+                    THEN excluded.pdf_path
+                    ELSE tenders.pdf_path
+                END
+            """,
+            (
+                record["tender_id"],
+                record["name"] or f"Tender {record['tender_id']}",
+                record["ministry"] or "Not specified",
+                record["closing_date"],
+                record["pdf_path"],
+            ),
+        )
+
+    conn.commit()
+    conn.close()
+
+
+def refresh_retriever_cache():
+    """Force the retriever to reload the newly committed artifacts."""
+    try:
+        import src.retrieval.retriever as retriever_module
+
+        retriever_module._CHUNKS = None
+        retriever_module._MAPPING = None
+        retriever_module._FAISS_INDEX = None
+        # Keep the embedding model in memory; it is unchanged.
+    except Exception as exc:
+        raise RuntimeError(
+            f"Tender was indexed, but retriever refresh failed: {exc}"
+        ) from exc
+
+
+def commit_incremental_artifacts(staging_dir):
+    """Back up and replace production artifacts only after validation succeeds."""
+    source_files = {
+        "chunks": staging_dir / "chunks.json",
+        "mapping": staging_dir / "chunk_mapping.json",
+        "embeddings": staging_dir / "embeddings.npy",
+        "faiss": staging_dir / "faiss.index",
+    }
+
+    missing = [str(path) for path in source_files.values() if not path.is_file()]
+    if missing:
+        raise RuntimeError(
+            "Incremental pipeline completed without all expected artifacts:\n"
+            + "\n".join(missing)
+        )
+
+    for path in (
+        PRODUCTION_CHUNKS,
+        PRODUCTION_MAPPING,
+        PRODUCTION_EMBEDDINGS,
+        PRODUCTION_FAISS,
+    ):
+        if not path.is_file():
+            raise RuntimeError(f"Production artifact is missing: {path}")
+
+    timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+    backup_dir = BACKUP_DIR / timestamp
+    backup_dir.mkdir(parents=True, exist_ok=True)
+
+    for path in (
+        PRODUCTION_CHUNKS,
+        PRODUCTION_MAPPING,
+        PRODUCTION_EMBEDDINGS,
+        PRODUCTION_FAISS,
+    ):
+        shutil.copy2(path, backup_dir / path.name)
+
+    replacements = [
+        (source_files["chunks"], PRODUCTION_CHUNKS),
+        (source_files["mapping"], PRODUCTION_MAPPING),
+        (source_files["embeddings"], PRODUCTION_EMBEDDINGS),
+        (source_files["faiss"], PRODUCTION_FAISS),
+    ]
+
+    try:
+        for source, destination in replacements:
+            destination.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(source, destination)
+    except Exception:
+        # Restore the previous production state if the commit itself fails.
+        for path in (
+            PRODUCTION_CHUNKS,
+            PRODUCTION_MAPPING,
+            PRODUCTION_EMBEDDINGS,
+            PRODUCTION_FAISS,
+        ):
+            backup = backup_dir / path.name
+            if backup.exists():
+                shutil.copy2(backup, path)
+        raise
+
+    return backup_dir
+
+
+def process_uploaded_tender(pdf_path):
+    """
+    Process ONLY the newly uploaded PDF and incrementally append its vectors.
+
+    All intermediate files live in a private staging directory. Production
+    artifacts are replaced only after the incremental pipeline validates.
+    """
+    run_id = datetime.now().strftime("%Y%m%d_%H%M%S_%f")
+    staging_root = UPLOAD_WORK_DIR / run_id
+    layout_dir = staging_root / "layout"
+    sections_file = staging_root / "sections" / "sections.json"
+    entities_file = staging_root / "entities" / "entities.json"
+    metadata_file = staging_root / "metadata" / "tender_metadata.json"
+    chunks_file = staging_root / "chunks" / "chunks.json"
+    new_mapping_file = staging_root / "embeddings" / "chunk_mapping.json"
+    new_embeddings_file = staging_root / "embeddings" / "embeddings.npy"
+    incremental_dir = staging_root / "incremental"
+
+    staging_root.mkdir(parents=True, exist_ok=True)
+
+    # Verify all production inputs before starting.
+    required_production = [
+        PRODUCTION_CHUNKS,
+        PRODUCTION_MAPPING,
+        PRODUCTION_EMBEDDINGS,
+        PRODUCTION_FAISS,
+    ]
+    missing = [str(p) for p in required_production if not p.is_file()]
+    if missing:
+        raise RuntimeError(
+            "Cannot perform incremental indexing because these production "
+            "artifacts are missing:\n" + "\n".join(missing)
+        )
+
+    try:
+        # 1. Layout detection -- NEW PDF ONLY.
+        run_pipeline_command(
+            [
+                sys.executable,
+                str(PIPELINE_SCRIPTS["layout"]),
+                "--input", str(pdf_path),
+                "--output-dir", str(layout_dir),
+            ],
+            "Layout detection",
+        )
+
+        layout_file = layout_dir / "layout_elements.json"
+        if not layout_file.is_file():
+            raise RuntimeError(f"Layout output was not created: {layout_file}")
+
+        # 2. Section detection -- creates stable tender_GEM_... IDs.
+        run_pipeline_command(
+            [
+                sys.executable,
+                str(PIPELINE_SCRIPTS["sections"]),
+                "--input", str(layout_file),
+                "--output", str(sections_file),
+            ],
+            "Section detection",
+        )
+
+        # 3. GLiNER.
+        run_pipeline_command(
+            [
+                sys.executable,
+                str(PIPELINE_SCRIPTS["entities"]),
+                "--input", str(sections_file),
+                "--output", str(entities_file),
+            ],
+            "Entity extraction",
+        )
+
+        # 4. Metadata.
+        run_pipeline_command(
+            [
+                sys.executable,
+                str(PIPELINE_SCRIPTS["metadata"]),
+                "--sections", str(sections_file),
+                "--entities", str(entities_file),
+                "--output", str(metadata_file),
+            ],
+            "Metadata generation",
+        )
+
+        # 5. Chunk only the new tender.
+        run_pipeline_command(
+            [
+                sys.executable,
+                str(PIPELINE_SCRIPTS["chunks"]),
+                "--sections", str(sections_file),
+                "--metadata", str(metadata_file),
+                "--chunks-output", str(chunks_file),
+                "--mapping-output", str(new_mapping_file),
+            ],
+            "Chunking",
+        )
+
+        # 6. Generate embeddings only for the new chunks.
+        run_pipeline_command(
+            [
+                sys.executable,
+                str(PIPELINE_SCRIPTS["embeddings"]),
+                "--chunks", str(chunks_file),
+                "--embeddings-output", str(new_embeddings_file),
+                "--mapping-output", str(new_mapping_file),
+            ],
+            "Embedding generation",
+        )
+
+        # 7. Incrementally append to the existing production index.
+        incremental_dir.mkdir(parents=True, exist_ok=True)
+        output_chunks = incremental_dir / "chunks.json"
+        output_mapping = incremental_dir / "chunk_mapping.json"
+        output_embeddings = incremental_dir / "embeddings.npy"
+        output_faiss = incremental_dir / "faiss.index"
+
+        run_pipeline_command(
+            [
+                sys.executable,
+                str(PIPELINE_SCRIPTS["incremental"]),
+                "--existing-chunks", str(PRODUCTION_CHUNKS),
+                "--existing-mapping", str(PRODUCTION_MAPPING),
+                "--existing-embeddings", str(PRODUCTION_EMBEDDINGS),
+                "--existing-faiss", str(PRODUCTION_FAISS),
+                "--new-chunks", str(chunks_file),
+                "--new-mapping", str(new_mapping_file),
+                "--new-embeddings", str(new_embeddings_file),
+                "--output-chunks", str(output_chunks),
+                "--output-mapping", str(output_mapping),
+                "--output-embeddings", str(output_embeddings),
+                "--output-faiss", str(output_faiss),
+            ],
+            "Incremental FAISS update",
+        )
+
+        # 8. Validate the generated combined artifacts before committing.
+        final_chunks = read_chunks_file(output_chunks)
+        if not final_chunks:
+            raise RuntimeError("Final incremental chunks.json is empty.")
+
+        import numpy as np
+        import faiss
+
+        final_embeddings = np.load(output_embeddings)
+        final_index = faiss.read_index(str(output_faiss))
+
+        if len(final_chunks) != len(final_embeddings):
+            raise RuntimeError(
+                f"Final count mismatch: {len(final_chunks)} chunks vs "
+                f"{len(final_embeddings)} embeddings."
+            )
+
+        if len(final_chunks) != final_index.ntotal:
+            raise RuntimeError(
+                f"Final count mismatch: {len(final_chunks)} chunks vs "
+                f"{final_index.ntotal} FAISS vectors."
+            )
+
+        # 9. Commit production artifacts only now.
+        backup_dir = commit_incremental_artifacts(incremental_dir)
+
+        # 10. Update the existing tender database from the new chunks.
+        records = extract_tender_records_from_chunks(read_chunks_file(chunks_file))
+        if not records:
+            raise RuntimeError(
+                "The PDF was indexed, but no GeM BID number was found in the "
+                "generated chunks. Production artifacts were already committed; "
+                "please inspect the staged run before retrying."
+            )
+
+        for record in records:
+            record["pdf_path"] = str(pdf_path)
+
+        save_tender_records(records)
+        refresh_retriever_cache()
+
+        return {
+            "records": records,
+            "new_chunks": len(read_chunks_file(chunks_file)),
+            "final_chunks": len(final_chunks),
+            "final_vectors": int(final_index.ntotal),
+            "backup_dir": str(backup_dir),
+            "staging_dir": str(staging_root),
+        }
+
+    except Exception:
+        # Keep staging data for diagnosis. Nothing in production is changed
+        # before commit_incremental_artifacts() succeeds.
+        raise
 
 
 # ============================================================
@@ -1615,7 +2095,6 @@ with st.sidebar:
 
             pdf_path = upload_dir / uploaded_pdf.name
 
-            # Avoid unnecessary re-processing of the same file
             already_uploaded = any(
                 item["name"] == uploaded_pdf.name
                 for item in st.session_state.uploaded_pdfs
@@ -1623,25 +2102,58 @@ with st.sidebar:
 
             if pdf_path.exists() or already_uploaded:
                 st.warning(
-                    f"'{uploaded_pdf.name}' already exists in the upload folder."
+                    f"'{uploaded_pdf.name}' already exists in the upload folder. "
+                    "Please use a different filename."
                 )
             else:
-                with open(pdf_path, "wb") as f:
-                    f.write(uploaded_pdf.getbuffer())
+                try:
+                    with open(pdf_path, "wb") as f:
+                        f.write(uploaded_pdf.getbuffer())
 
-                st.session_state.uploaded_pdfs.append(
-                    {
-                        "name": uploaded_pdf.name,
-                        "path": str(pdf_path),
-                    }
-                )
+                    with st.status(
+                        "Processing new tender...",
+                        expanded=True
+                    ) as status:
+                        st.write("1/7  Running layout detection...")
+                        st.write("2/7  Detecting tender sections...")
+                        st.write("3/7  Extracting entities...")
+                        st.write("4/7  Building metadata...")
+                        st.write("5/7  Creating new chunks...")
+                        st.write("6/7  Generating new embeddings...")
+                        st.write("7/7  Updating FAISS incrementally...")
 
-                st.success("PDF uploaded successfully!")
-                st.info(
-                    "The PDF is saved in data/raw. "
-                    "The existing FAISS/RAG indexing pipeline is not "
-                    "re-run from this UI yet."
-                )
+                        result = process_uploaded_tender(pdf_path)
+                        status.update(
+                            label="Tender indexed successfully",
+                            state="complete",
+                            expanded=False,
+                        )
+
+                    st.session_state.uploaded_pdfs.append(
+                        {
+                            "name": uploaded_pdf.name,
+                            "path": str(pdf_path),
+                        }
+                    )
+
+                    # Refresh the in-memory tender registry immediately.
+                    TENDERS = load_tenders_from_database()
+
+                    if result["records"]:
+                        first_bid = result["records"][0]["tender_id"]
+                        if first_bid in TENDERS:
+                            st.session_state.selected_tender = first_bid
+
+                    st.success(
+                        f"Tender added successfully: {result['new_chunks']} new "
+                        f"chunks indexed. FAISS now contains "
+                        f"{result['final_vectors']} vectors."
+                    )
+                    st.rerun()
+
+                except Exception as exc:
+                    st.error("Tender processing failed. The existing production index was not intentionally rebuilt.")
+                    st.exception(exc)
 
 
     st.html(
@@ -1667,6 +2179,13 @@ with st.sidebar:
     # ========================================================
 
     tender_options = list(TENDERS.keys())
+
+    if not tender_options:
+        st.error("No tenders are available. Please add a tender PDF.")
+        st.stop()
+
+    if st.session_state.selected_tender not in tender_options:
+        st.session_state.selected_tender = tender_options[0]
 
     selected = st.session_state.selected_tender
 

@@ -344,66 +344,213 @@ def save_json(path: Path, data: Any) -> None:
 
 
 def main() -> None:
-    if not INPUT_FILE.exists():
-        raise FileNotFoundError(f"PDF not found: {INPUT_FILE}")
 
-    OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
+    import argparse
+
+    parser = argparse.ArgumentParser(
+        description="Run Docling layout detection on a tender PDF."
+    )
+
+    parser.add_argument(
+        "--input",
+        required=True,
+        help="Input PDF path"
+    )
+
+    parser.add_argument(
+        "--output-dir",
+        required=True,
+        help="Directory where layout outputs will be saved"
+    )
+
+    args = parser.parse_args()
+
+    # --------------------------------------------------------
+    # Paths
+    # --------------------------------------------------------
+
+    input_file = Path(args.input).resolve()
+    output_dir = Path(args.output_dir).resolve()
+
+    document_json = (
+        output_dir / "docling_document.json"
+    )
+
+    markdown_file = (
+        output_dir / "document.md"
+    )
+
+    layout_file = (
+        output_dir / "layout_elements.json"
+    )
+
+    # --------------------------------------------------------
+    # Validate input
+    # --------------------------------------------------------
+
+    if not input_file.exists():
+
+        raise FileNotFoundError(
+            f"PDF not found: {input_file}"
+        )
+
+    output_dir.mkdir(
+        parents=True,
+        exist_ok=True,
+    )
+
+    # --------------------------------------------------------
+    # Start
+    # --------------------------------------------------------
 
     print("=" * 80)
     print("ROBUST DOCLING LAYOUT DETECTION")
     print("=" * 80)
-    print("Input :", INPUT_FILE)
+
+    print("Input :", input_file)
+    print("Output:", output_dir)
     print("OCR   :", ENABLE_OCR)
     print("CUDA  :", USE_CUDA)
     print("Dedup :", DEDUPLICATE_EXACT_PAGES)
 
+    # --------------------------------------------------------
+    # Build converter
+    # --------------------------------------------------------
+
     converter = build_converter()
-    result = converter.convert(INPUT_FILE)
+
+    # --------------------------------------------------------
+    # Convert PDF
+    # --------------------------------------------------------
+
+    result = converter.convert(
+        input_file
+    )
+
     document = result.document
 
     print("PDF conversion completed.")
 
-    save_json(DOCUMENT_JSON, document.export_to_dict())
-    MARKDOWN_FILE.write_text(
+    # --------------------------------------------------------
+    # Save Docling document
+    # --------------------------------------------------------
+
+    save_json(
+        document_json,
+        document.export_to_dict()
+    )
+
+    # --------------------------------------------------------
+    # Save Markdown
+    # --------------------------------------------------------
+
+    markdown_file.write_text(
         document.export_to_markdown(),
         encoding="utf-8",
     )
 
-    elements = extract_layout_elements(document)
+    # --------------------------------------------------------
+    # Extract layout elements
+    # --------------------------------------------------------
 
-    duplicate_pages = find_exact_duplicate_pages(INPUT_FILE)
+    elements = extract_layout_elements(
+        document
+    )
+
+    # --------------------------------------------------------
+    # Remove exact duplicate pages
+    # --------------------------------------------------------
+
+    duplicate_pages = (
+        find_exact_duplicate_pages(
+            input_file
+        )
+    )
 
     if duplicate_pages:
+
         elements = [
-            e
-            for e in elements
-            if e.get("page_no") not in duplicate_pages
+            element
+            for element in elements
+            if element.get("page_no")
+            not in duplicate_pages
         ]
 
+    # --------------------------------------------------------
+    # Save layout elements
+    # --------------------------------------------------------
+
     save_json(
-        LAYOUT_FILE,
+        layout_file,
         {
-            "pipeline_stage": "layout_detection",
-            "table_rows_preserved": True,
-            "ocr_enabled": ENABLE_OCR,
-            "exact_duplicate_pages_removed": sorted(duplicate_pages),
-            "element_count": len(elements),
-            "elements": elements,
+            "pipeline_stage":
+                "layout_detection",
+
+            "table_rows_preserved":
+                True,
+
+            "ocr_enabled":
+                ENABLE_OCR,
+
+            "exact_duplicate_pages_removed":
+                sorted(
+                    duplicate_pages
+                ),
+
+            "element_count":
+                len(elements),
+
+            "elements":
+                elements,
         },
     )
 
+    # --------------------------------------------------------
+    # Statistics
+    # --------------------------------------------------------
+
     table_rows_count = sum(
-        1 for e in elements if e.get("type") == "table_row"
+        1
+        for element in elements
+        if element.get("type") == "table_row"
     )
 
-    print(f"Total elements : {len(elements)}")
-    print(f"Table rows     : {table_rows_count}")
-    print(f"Duplicate pages removed: {sorted(duplicate_pages)}")
-    print("Saved:")
-    print(DOCUMENT_JSON)
-    print(MARKDOWN_FILE)
-    print(LAYOUT_FILE)
+    text_count = sum(
+        1
+        for element in elements
+        if element.get("type") == "text"
+    )
 
+    print()
+    print("=" * 80)
+    print("LAYOUT DETECTION COMPLETED")
+    print("=" * 80)
+
+    print(
+        f"Total elements : {len(elements)}"
+    )
+
+    print(
+        f"Text elements  : {text_count}"
+    )
+
+    print(
+        f"Table rows     : {table_rows_count}"
+    )
+
+    print(
+        f"Duplicate pages: {len(duplicate_pages)}"
+    )
+
+    print(
+        f"Layout JSON    : {layout_file}"
+    )
+
+    print(
+        f"Markdown       : {markdown_file}"
+    )
+
+    print("=" * 80)
 
 if __name__ == "__main__":
     main()

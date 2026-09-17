@@ -1,3 +1,4 @@
+import argparse
 import json
 import os
 from collections import defaultdict
@@ -12,6 +13,31 @@ from gliner import GLiNER
 INPUT_FILE = "data/processed/sections/sections.json"
 
 OUTPUT_FILE = "data/processed/entities/entities.json"
+
+# ============================================================
+# COMMAND-LINE ARGUMENTS
+# ============================================================
+
+parser = argparse.ArgumentParser(
+    description="Extract entities from tender sections using GLiNER."
+)
+
+parser.add_argument(
+    "--input",
+    default=INPUT_FILE,
+    help="Path to sections.json"
+)
+
+parser.add_argument(
+    "--output",
+    default=OUTPUT_FILE,
+    help="Path where entities.json will be saved"
+)
+
+args = parser.parse_args()
+
+INPUT_FILE = args.input
+OUTPUT_FILE = args.output
 
 
 # ============================================================
@@ -236,10 +262,10 @@ for tender in tenders:
 
 
             # ------------------------------------------------
-            # PARAGRAPH OBJECT
+            # TEXT / TABLE ROW OBJECT
             # ------------------------------------------------
 
-            if item_type == "paragraph":
+            if item_type in ("paragraph", "table_row"):
 
                 if text and page_no is not None:
 

@@ -1,5 +1,6 @@
 import json
 import os
+import argparse
 from collections import defaultdict
 
 
@@ -18,6 +19,37 @@ OUTPUT_FILE = os.path.join(
     "tender_metadata.json"
 )
 
+# ============================================================
+# COMMAND LINE ARGUMENTS
+# ============================================================
+
+parser = argparse.ArgumentParser(
+    description="Build tender metadata from sections and entities."
+)
+
+parser.add_argument(
+    "--sections",
+    default=SECTIONS_FILE,
+    help="Path to sections.json"
+)
+
+parser.add_argument(
+    "--entities",
+    default=ENTITIES_FILE,
+    help="Path to entities.json"
+)
+
+parser.add_argument(
+    "--output",
+    default=OUTPUT_FILE,
+    help="Path where tender_metadata.json will be saved"
+)
+
+args = parser.parse_args()
+
+SECTIONS_FILE = args.sections
+ENTITIES_FILE = args.entities
+OUTPUT_FILE = args.output
 
 # ============================================================
 # ENTITY LABEL GROUPS
@@ -609,10 +641,13 @@ def main():
     # Create output directory
     # --------------------------------------------------------
 
-    os.makedirs(
-        OUTPUT_DIR,
-        exist_ok=True
-    )
+    output_directory = os.path.dirname(OUTPUT_FILE)
+
+    if output_directory:
+        os.makedirs(
+            output_directory,
+            exist_ok=True
+        )
 
 
     # --------------------------------------------------------

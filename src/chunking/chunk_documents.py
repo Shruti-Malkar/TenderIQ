@@ -5,6 +5,7 @@ import json
 import os
 import re
 import sys
+import argparse
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
@@ -81,6 +82,45 @@ MAPPING_FILE = (
     EMBEDDINGS_DIR
     / "chunk_mapping.json"
 )
+
+# ============================================================
+# COMMAND LINE ARGUMENTS
+# ============================================================
+
+parser = argparse.ArgumentParser(
+    description="Create structure-preserving tender chunks."
+)
+
+parser.add_argument(
+    "--sections",
+    default=str(SECTIONS_FILE),
+    help="Path to sections.json"
+)
+
+parser.add_argument(
+    "--metadata",
+    default=str(METADATA_FILE),
+    help="Path to tender_metadata.json"
+)
+
+parser.add_argument(
+    "--chunks-output",
+    default=str(CHUNKS_FILE),
+    help="Path where chunks.json will be saved"
+)
+
+parser.add_argument(
+    "--mapping-output",
+    default=str(MAPPING_FILE),
+    help="Path where chunk_mapping.json will be saved"
+)
+
+args = parser.parse_args()
+
+SECTIONS_FILE = Path(args.sections).resolve()
+METADATA_FILE = Path(args.metadata).resolve()
+CHUNKS_FILE = Path(args.chunks_output).resolve()
+MAPPING_FILE = Path(args.mapping_output).resolve()
 
 
 # ============================================================
@@ -1953,16 +1993,16 @@ def main():
         mapping,
     )
 
-    # --------------------------------------------------------
-    # Output directories.
-    # --------------------------------------------------------
+    # ============================================================
+    # CREATE OUTPUT DIRECTORIES
+    # ============================================================
 
-    CHUNKS_DIR.mkdir(
+    CHUNKS_FILE.parent.mkdir(
         parents=True,
         exist_ok=True,
     )
 
-    EMBEDDINGS_DIR.mkdir(
+    MAPPING_FILE.parent.mkdir(
         parents=True,
         exist_ok=True,
     )
