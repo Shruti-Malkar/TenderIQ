@@ -27,8 +27,13 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
-import ollama
+#import ollama
 
+from dotenv import load_dotenv
+from openai import OpenAI
+import os
+
+load_dotenv()
 
 # ============================================================
 # PROJECT PATH
@@ -51,12 +56,18 @@ from retrieval.retriever import (
 # CONFIG
 # ============================================================
 
-MODEL_NAME = "qwen3:4b"
+#MODEL_NAME = "qwen3:4b"
+
+MODEL_NAME = "gpt-5.6-luna"
 
 MAX_CONTEXT_CHARS = 18000
 
 NOT_AVAILABLE = (
     "The information is not available in the retrieved tender documents."
+)
+
+client = OpenAI(
+    api_key=os.getenv("OPENAI_API_KEY")
 )
 
 
@@ -2905,6 +2916,95 @@ STRICT RULES:
 """
 
 
+# def generate_answer(
+#     question: str,
+#     context: str,
+# ) -> str:
+
+#     if not context:
+#         return NOT_AVAILABLE
+
+#     prompt = f"""
+# QUESTION:
+# {question}
+
+# TENDER CONTEXT:
+# {context}
+
+# Answer the question using ONLY the tender context.
+# """
+
+#     try:
+
+#         response = ollama.chat(
+#             model=MODEL_NAME,
+#             messages=[
+#                 {
+#                     "role": "system",
+#                     "content": SYSTEM_PROMPT.strip(),
+#                 },
+#                 {
+#                     "role": "user",
+#                     "content": prompt,
+#                 },
+#             ],
+#         )
+
+#         answer = ""
+
+#         if isinstance(
+#             response,
+#             dict,
+#         ):
+
+#             message = response.get(
+#                 "message",
+#                 {},
+#             )
+
+#             if isinstance(
+#                 message,
+#                 dict,
+#             ):
+
+#                 answer = message.get(
+#                     "content",
+#                     "",
+#                 )
+
+#         else:
+
+#             message = getattr(
+#                 response,
+#                 "message",
+#                 None,
+#             )
+
+#             if message:
+
+#                 answer = getattr(
+#                     message,
+#                     "content",
+#                     "",
+#                 )
+
+#         answer = clean_answer(
+#             answer
+#         )
+
+#         if not answer:
+#             return NOT_AVAILABLE
+
+#         return answer
+
+#     except Exception as exc:
+
+#         print(
+#             f"\nWarning: Qwen generation failed: {exc}"
+#         )
+
+#         return NOT_AVAILABLE
+
 def generate_answer(
     question: str,
     context: str,
@@ -2925,61 +3025,15 @@ Answer the question using ONLY the tender context.
 
     try:
 
-        response = ollama.chat(
+        response = client.responses.create(
             model=MODEL_NAME,
-            messages=[
-                {
-                    "role": "system",
-                    "content": SYSTEM_PROMPT.strip(),
-                },
-                {
-                    "role": "user",
-                    "content": prompt,
-                },
-            ],
+            instructions=SYSTEM_PROMPT.strip(),
+            input=prompt,
         )
 
-        answer = ""
+        answer = response.output_text
 
-        if isinstance(
-            response,
-            dict,
-        ):
-
-            message = response.get(
-                "message",
-                {},
-            )
-
-            if isinstance(
-                message,
-                dict,
-            ):
-
-                answer = message.get(
-                    "content",
-                    "",
-                )
-
-        else:
-
-            message = getattr(
-                response,
-                "message",
-                None,
-            )
-
-            if message:
-
-                answer = getattr(
-                    message,
-                    "content",
-                    "",
-                )
-
-        answer = clean_answer(
-            answer
-        )
+        answer = clean_answer(answer)
 
         if not answer:
             return NOT_AVAILABLE
@@ -2989,11 +3043,10 @@ Answer the question using ONLY the tender context.
     except Exception as exc:
 
         print(
-            f"\nWarning: Qwen generation failed: {exc}"
+            f"\nWarning: OpenAI API generation failed: {exc}"
         )
 
         return NOT_AVAILABLE
-
 
 # ============================================================
 # SOURCE FORMAT
@@ -3650,7 +3703,8 @@ def print_answer(
 def main():
 
     print("=" * 80)
-    print("TENDER RAG - QWEN3-4B")
+    #print("TENDER RAG - QWEN3-4B")
+    print("TENDER RAG - GPT-5.6-LUNA")
     print("=" * 80)
 
     while True:
