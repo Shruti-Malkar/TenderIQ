@@ -131,22 +131,127 @@ def authenticate_user(email, password):
 
 def show_authentication_page():
     """Display login and signup UI."""
+
     st.markdown(
         """
-        <div style="
-            max-width:520px;
-            margin:80px auto 20px auto;
-            text-align:center;
-        ">
-            <div style="font-size:42px;">📄</div>
-            <h1 style="margin-bottom:5px;">TenderIQ</h1>
-            <p style="color:#7c879b;">
-                Tender Intelligence Assistant
-            </p>
-        </div>
+        <style>
+
+        /* =====================================================
+           AUTHENTICATION PAGE
+        ===================================================== */
+
+        .main .block-container,
+        div[data-testid="stMainBlockContainer"] {
+            width: 430px !important;
+            max-width: 430px !important;
+            margin-left: auto !important;
+            margin-right: auto !important;
+            padding-top: 55px !important;
+            padding-bottom: 40px !important;
+        }
+
+        /* TenderIQ logo/header */
+        .auth-header {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        .auth-header-icon {
+            font-size: 38px;
+            margin-bottom: 5px;
+        }
+
+        .auth-header-title {
+            font-size: 30px;
+            font-weight: 750;
+            color: #17233c;
+            margin: 0;
+        }
+
+        .auth-header-subtitle {
+            font-size: 12px;
+            color: #8490a6;
+            margin-top: 6px;
+        }
+
+        /* Login / Signup card */
+        div[data-testid="stTabs"] {
+            width: 430px !important;
+            max-width: 430px !important;
+            box-sizing: border-box !important;
+
+            margin-left: auto !important;
+            margin-right: auto !important;
+
+            background: #ffffff;
+            border: 1px solid #e5e7eb;
+            border-radius: 16px;
+            padding: 8px 28px 28px 28px;
+
+            box-shadow: 0 8px 30px rgba(40, 50, 80, 0.08);
+        }
+
+        /* Tab labels */
+        div[data-testid="stTabs"] button[role="tab"] {
+            color: #65728a !important;
+            font-size: 13px !important;
+            font-weight: 600 !important;
+        }
+
+        div[data-testid="stTabs"] button[role="tab"][aria-selected="true"] {
+            color: #65558f !important;
+        }
+
+        /* Form labels */
+        div[data-testid="stTabs"] label {
+            color: #39445c !important;
+            font-size: 12px !important;
+            font-weight: 600 !important;
+        }
+
+        /* Input boxes */
+        div[data-testid="stTabs"] input {
+            border-radius: 8px !important;
+            border: 1px solid #dfe3eb !important;
+            background: #fafbfe !important;
+        }
+
+        div[data-testid="stTabs"] input:focus {
+            border-color: #b9addc !important;
+            box-shadow: 0 0 0 1px #b9addc !important;
+        }
+
+        /* Primary Login / Create Account button */
+        div[data-testid="stTabs"] button[kind="primary"] {
+            background: #e9e3f7 !important;
+            color: #554879 !important;
+            border: 1px solid #d8cfee !important;
+            border-radius: 9px !important;
+            font-weight: 650 !important;
+            min-height: 40px !important;
+        }
+
+        div[data-testid="stTabs"] button[kind="primary"]:hover {
+            background: #ded5f1 !important;
+            border-color: #cbbfe4 !important;
+        }
+
+        </style>
         """,
-        unsafe_allow_html=True
+        unsafe_allow_html=True,
     )
+
+    st.markdown(
+        "<div class='auth-header'>"
+        "<div class='auth-header-icon'>📄</div>"
+        "<div class='auth-header-title'>TenderIQ</div>"
+        "<div class='auth-header-subtitle'>"
+        "Tender Intelligence Assistant"
+        "</div>"
+        "</div>",
+        unsafe_allow_html=True,
+    )
+
 
     login_tab, signup_tab = st.tabs(
         ["🔐 Login", "📝 Create Account"]
