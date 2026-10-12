@@ -9,6 +9,10 @@ const QUICK_QUESTIONS = [
   ["📋", "Documents Required", "What documents are required?"],
   ["🎯", "Eligibility", "What are the eligibility requirements?"],
   ["🧾", "Past Experience", "What is the past experience requirement?"],
+
+  ["✅", "Bid to RA Enabled", "Is bid to RA enabled for this tender?"],
+  ["💸", "EMD Exemption", "Is EMD exemption applicable to this tender?"],
+  ["📅", "Start Date", "What is the start date of this tender?"],
 ];
 
 async function request(path, { token, ...options } = {}) {
@@ -67,6 +71,9 @@ export default function App() {
   const [success, setSuccess] = useState("");
   const [showTenderList, setShowTenderList] = useState(false);
   const [showNotifications, setShowNotifications] = useState(true);
+
+  const [showQuickQuestions, setShowQuickQuestions] = useState(true);
+
   const endRef = useRef(null);
   const selected = useMemo(() => tenders.find((t) => t.tender_id === selectedId), [tenders, selectedId]);
   const unread = notifications.filter((n) => !n.is_read).length;
@@ -125,10 +132,50 @@ export default function App() {
           {showTenderList && <div className="tender-options">{tenders.map((t) => <button key={t.tender_id} className={t.tender_id === selectedId ? "chosen" : ""} onClick={() => chooseTender(t.tender_id)}><strong>{t.tender_id}</strong><span>{t.name}</span></button>)}</div>}
         </section>
         <div className="divider" />
-        <section className="side-section">
-          <div className="section-heading">⚡ Quick Questions</div>
-          <div className="quick-list">{QUICK_QUESTIONS.map(([icon, label, prompt]) => <button key={label} className="quick-button" onClick={() => ask(prompt)} disabled={!selectedId || busy}><span>{icon}</span>{label}<span className="quick-arrow">↗</span></button>)}</div>
+
+
+
+        <section className="side-section quick-questions-section">
+
+          {/* Quick Questions Heading */}
+          <button
+            type="button"
+            className="section-heading heading-toggle"
+            onClick={() => setShowQuickQuestions((prev) => !prev)}
+            aria-expanded={showQuickQuestions}
+            aria-label={
+              showQuickQuestions
+                ? "Collapse Quick Questions"
+                : "Expand Quick Questions"
+            }
+          >
+            <span>⚡ Quick Questions</span>
+
+            <span className="chevron">
+              {showQuickQuestions ? "⌄" : "›"}
+            </span>
+          </button>
+
+          {/* Questions are visible only when expanded */}
+          {showQuickQuestions && (
+            <div className="quick-list">
+              {QUICK_QUESTIONS.map(([icon, label, prompt]) => (
+                <button
+                  key={label}
+                  className="quick-button"
+                  onClick={() => ask(prompt)}
+                  disabled={!selectedId || busy}
+                >
+                  <span>{icon}</span>
+                  {label}
+                  <span className="quick-arrow">↗</span>
+                </button>
+              ))}
+            </div>
+          )}
         </section>
+
+
         <div className="divider" />
         <button className="outline full clear-button" onClick={() => setMessages([])}>🗑 Clear Conversation</button>
       </div>

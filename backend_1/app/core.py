@@ -363,6 +363,8 @@ TENDERS = {
 }
 
 CHUNKS_JSON_CANDIDATES = [
+    # The canonical production file used by retrieval and cleanup.
+    PROJECT_ROOT / "data" / "processed" / "chunks" / "chunks.json",
     PROJECT_ROOT / "data" / "processed" / "chunks.json",
     PROJECT_ROOT / "data" / "chunks.json",
     PROJECT_ROOT / "chunks.json",
@@ -557,28 +559,113 @@ def update_closing_dates_from_chunks():
     return updated
 
 def load_tenders_from_database():
-    """Load all tender records from users.db for the live selector."""
+    """
+    Load only tender records whose bid IDs still exist in the production
+    chunks.json file. Stale database rows are kept (not deleted), but they
+    are excluded from the Select Tender dropdown.
+    """
+    # Read the database records first. These are the IDs the selector may show.
     conn = sqlite3.connect(AUTH_DB)
-    cursor = conn.cursor()
+    try:
+        cursor = conn.cursor()
+        cursor.execute("""
+            SELECT tender_id, name, ministry, closing_date, pdf_path
+            FROM tenders
+            ORDER BY id ASC
+        """)
+        rows = cursor.fetchall()
+    finally:
+        conn.close()
 
-    cursor.execute("""
-        SELECT tender_id, name, ministry, closing_date, pdf_path
-        FROM tenders
-        ORDER BY id ASC
-    """)
+    chunks_path = find_chunks_json()
+    if chunks_path is None:
+        # Fail closed: do not show stale tenders if the source of truth is missing.
+        print(
+            "[TenderIQ] chunks.json was not found. "
+            "The tender selector will be empty rather than showing stale records."
+        )
+        return {}
 
-    rows = cursor.fetchall()
-    conn.close()
+    try:
+        with open(chunks_path, "r", encoding="utf-8") as file:
+            data = json.load(file)
+    except (OSError, json.JSONDecodeError) as exc:
+        # Fail closed rather than returning every database row.
+        print(
+            f"[TenderIQ] Could not read {chunks_path}: {exc}. "
+            "The tender selector will be empty rather than showing stale records."
+        )
+        return {}
+
+    if isinstance(data, dict):
+        chunks = data.get("chunks", [])
+        if not chunks and isinstance(data.get("data"), list):
+            chunks = data["data"]
+    elif isinstance(data, list):
+        chunks = data
+    else:
+        chunks = []
+
+    if not isinstance(chunks, list):
+        print(f"[TenderIQ] Invalid chunks.json structure at {chunks_path}.")
+        return {}
+
+    # Build the set of bid IDs actually represented in the production chunks.
+    # Direct fields are preferred; a regex fallback supports chunks where the
+    # GeM bid ID appears inside source metadata or another text field.
+    available_tender_ids = set()
+    bid_id_pattern = re.compile(r"GEM/\d{4}/B/\d+", re.IGNORECASE)
+
+    for chunk in chunks:
+        if not isinstance(chunk, dict):
+            continue
+
+        for key in ("bid_number", "tender_id"):
+            value = str(chunk.get(key) or "").strip()
+            if value:
+                available_tender_ids.add(value.casefold())
+
+        source = chunk.get("source")
+        if isinstance(source, dict):
+            for key in ("document", "filename", "file_name", "source"):
+                value = str(source.get(key) or "").strip()
+                if value:
+                    available_tender_ids.update(
+                        match.group(0).casefold()
+                        for match in bid_id_pattern.finditer(value)
+                    )
+
+        # Fallback for alternative chunk schemas.
+        try:
+            serialized_chunk = json.dumps(chunk, ensure_ascii=False)
+        except (TypeError, ValueError):
+            serialized_chunk = ""
+
+        available_tender_ids.update(
+            match.group(0).casefold()
+            for match in bid_id_pattern.finditer(serialized_chunk)
+        )
 
     tenders = {}
+    skipped_count = 0
+
     for tender_id, name, ministry, closing_date, pdf_path in rows:
-        tenders[tender_id] = {
-            "name": name or f"Tender {tender_id}",
+        tender_key = str(tender_id or "").strip()
+        if not tender_key or tender_key.casefold() not in available_tender_ids:
+            skipped_count += 1
+            continue
+
+        tenders[tender_key] = {
+            "name": name or f"Tender {tender_key}",
             "ministry": ministry or "Not specified",
             "closing_date": closing_date,
             "pdf_path": pdf_path,
         }
 
+    print(
+        f"[TenderIQ] Tender selector loaded {len(tenders)} active/documented "
+        f"tenders from {chunks_path}; excluded {skipped_count} stale database rows."
+    )
     return tenders
 
 def tender_display(tender_id):

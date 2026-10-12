@@ -695,8 +695,8 @@ def main():
 
     parser = argparse.ArgumentParser(
         description=(
-            "Incrementally add a new tender "
-            "to an existing FAISS dataset."
+            "Append a newly processed tender to the shared main chunks, mapping, "
+            "embeddings, and FAISS artifacts."
         )
     )
 
@@ -706,26 +706,26 @@ def main():
 
     parser.add_argument(
         "--existing-chunks",
-        required=True,
-        help="Existing chunks.json",
+        default=str(PROJECT_ROOT / "data/processed/chunks/chunks.json"),
+        help="Main chunks.json (default: data/processed/chunks/chunks.json)",
     )
 
     parser.add_argument(
         "--existing-mapping",
-        required=True,
-        help="Existing chunk_mapping.json",
+        default=str(PROJECT_ROOT / "data/processed/embeddings/chunk_mapping.json"),
+        help="Main chunk_mapping.json (default: data/processed/embeddings/chunk_mapping.json)",
     )
 
     parser.add_argument(
         "--existing-embeddings",
-        required=True,
-        help="Existing embeddings.npy",
+        default=str(PROJECT_ROOT / "data/processed/embeddings/embeddings.npy"),
+        help="Main embeddings.npy (default: data/processed/embeddings/embeddings.npy)",
     )
 
     parser.add_argument(
         "--existing-faiss",
-        required=True,
-        help="Existing FAISS index",
+        default=str(PROJECT_ROOT / "data/processed/vector_store/faiss.index"),
+        help="Main FAISS index (default: data/processed/vector_store/faiss.index)",
     )
 
     # --------------------------------------------------------
@@ -756,26 +756,26 @@ def main():
 
     parser.add_argument(
         "--output-chunks",
-        required=True,
-        help="Output combined chunks.json",
+        default=None,
+        help="Output combined chunks.json (defaults to --existing-chunks)",
     )
 
     parser.add_argument(
         "--output-mapping",
-        required=True,
-        help="Output combined chunk_mapping.json",
+        default=None,
+        help="Output combined chunk_mapping.json (defaults to --existing-mapping)",
     )
 
     parser.add_argument(
         "--output-embeddings",
-        required=True,
-        help="Output combined embeddings.npy",
+        default=None,
+        help="Output combined embeddings.npy (defaults to --existing-embeddings)",
     )
 
     parser.add_argument(
         "--output-faiss",
-        required=True,
-        help="Output combined FAISS index",
+        default=None,
+        help="Output combined FAISS index (defaults to --existing-faiss)",
     )
 
     args = parser.parse_args()
@@ -813,19 +813,19 @@ def main():
     ).resolve()
 
     output_chunks_path = Path(
-        args.output_chunks
+        args.output_chunks or args.existing_chunks
     ).resolve()
 
     output_mapping_path = Path(
-        args.output_mapping
+        args.output_mapping or args.existing_mapping
     ).resolve()
 
     output_embeddings_path = Path(
-        args.output_embeddings
+        args.output_embeddings or args.existing_embeddings
     ).resolve()
 
     output_faiss_path = Path(
-        args.output_faiss
+        args.output_faiss or args.existing_faiss
     ).resolve()
 
     # --------------------------------------------------------
@@ -990,20 +990,23 @@ def main():
 
     print()
     print("=" * 80)
-    print("INCREMENTAL FAISS TEST COMPLETE")
+    print("INCREMENTAL TENDER UPDATE COMPLETE")
     print("=" * 80)
 
     print()
-    print(
-        "396 existing vectors + "
-        "22 new vectors = "
-        "418 total vectors"
-    )
+    print(f"New PDF chunks appended : {len(new_chunks)}")
+    print(f"Total chunks now        : {len(combined_chunks)}")
+    print(f"Total FAISS vectors     : {updated_index.ntotal}")
 
     print()
-    print(
-        "Production artifacts were NOT modified."
-    )
+    print("The combined data has been saved to the configured output files.")
+    if (
+        output_chunks_path == existing_chunks_path
+        and output_mapping_path == existing_mapping_path
+        and output_embeddings_path == existing_embeddings_path
+        and output_faiss_path == existing_faiss_path
+    ):
+        print("Main artifacts were updated in place.")
 
 
 if __name__ == "__main__":
