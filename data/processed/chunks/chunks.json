@@ -11,14 +11,14 @@
       "subsection_title": null,
       "page_start": 1,
       "page_end": 1,
-      "text": "Bid End Date/Time | 13-10-2026 09:00:00\nBid Opening Date/Time | 14-10-2026 09:00:00\nBid Offer Validity (From End Date) | 180 (Days)\nMinistry/State Name | Ministry Of Defence\nDepartment Name | Department Of Military Affairs\nOrganisation Name | Indian Air Force\nOffice Name | ***********\n% � / Contact details of Grievance redressal | HOD Email id :mondar.8691@gov.in Buyer Email id: success.road@gov.in\nTotal Quantity | 1\nItem Category | VEHICLE JUMP STARTER\nGeMARPTS * / / Searched Strings used in GeMARPTS | VEHICLE JUMP STARTER\nGeMARPTS * 0 / Searched Result generated in GeMARPTS | Standard obstacle Clear Jump, Passenger Car, Spring/Jump board-Gymnastic, High Jump Landing Mat, DOL starter, Starter Motors for IC Engines, Submersible Pump Starters (Motor starter controls), Lead Acid Storage Batteries For Motor Vehicles with Light Weight and High Cranking Performance (V2) Conforming to IS 14257, Skipping Rope (V2), Truck Mounted Fog Cannon / Anti Smog Gun / Dust Suppression System\n5 ( - / Relevant Categories selected for notification | Online UPS (>10 KVA) With Battery Submersible Pump Starters (Motor starter controls) Battery Tester\n8 5 ; / MSE Relaxation for Years Of Experience | Yes | Complete",
-      "embedding_text": "Section: Bid Document\nBid End Date/Time | 13-10-2026 09:00:00 Bid Opening Date/Time | 14-10-2026 09:00:00 Bid Offer Validity (From End Date) | 180 (Days)Ministry/State Name | Ministry Of Defence Department Name | Department Of Military Affairs Organisation Name | Indian Air Force Office Name | % � / Contact details of Grievance redressal | HOD Email id :mondar.8691@gov.in Buyer Email id: success.road@gov.in Total Quantity | 1 Item Category | VEHICLE JUMP STARTER GeMARPTS * / / Searched Strings used in GeMARPTS | VEHICLE JUMP STARTER GeMARPTS * 0 / Searched Result generated in GeMARPTS | Standard obstacle Clear Jump, Passenger Car, Spring/Jump board-Gymnastic, High Jump Landing Mat, DOL starter, Starter Motors for IC Engines, Submersible Pump Starters (Motor starter controls), Lead Acid Storage Batteries For Motor Vehicles with Light Weight and High Cranking Performance (V2) Conforming to IS 14257, Skipping Rope (V2), Truck Mounted Fog Cannon / Anti Smog Gun / Dust Suppression System 5 ( - / Relevant Categories selected for notification | Online UPS (>10 KVA) With Battery Submersible Pump Starters (Motor starter controls) Battery Tester 8 5 ; / MSE Relaxation for Years Of Experience | Yes | Complete",
+      "text": "Bid End Date/Time | 13-10-2027 09:00:00\nBid Opening Date/Time | 14-10-2026 09:00:00\nBid Offer Validity (From End Date) | 180 (Days)\nMinistry/State Name | Ministry Of Defence\nDepartment Name | Department Of Military Affairs\nOrganisation Name | Indian Air Force\nOffice Name | ***********\n% � / Contact details of Grievance redressal | HOD Email id :mondar.8691@gov.in Buyer Email id: success.road@gov.in\nTotal Quantity | 1\nItem Category | VEHICLE JUMP STARTER\nGeMARPTS * / / Searched Strings used in GeMARPTS | VEHICLE JUMP STARTER\nGeMARPTS * 0 / Searched Result generated in GeMARPTS | Standard obstacle Clear Jump, Passenger Car, Spring/Jump board-Gymnastic, High Jump Landing Mat, DOL starter, Starter Motors for IC Engines, Submersible Pump Starters (Motor starter controls), Lead Acid Storage Batteries For Motor Vehicles with Light Weight and High Cranking Performance (V2) Conforming to IS 14257, Skipping Rope (V2), Truck Mounted Fog Cannon / Anti Smog Gun / Dust Suppression System\n5 ( - / Relevant Categories selected for notification | Online UPS (>10 KVA) With Battery Submersible Pump Starters (Motor starter controls) Battery Tester\n8 5 ; / MSE Relaxation for Years Of Experience | Yes | Complete",
+      "embedding_text": "Section: Bid Document\nBid End Date/Time | 13-10-2027 09:00:00 Bid Opening Date/Time | 14-10-2026 09:00:00 Bid Offer Validity (From End Date) | 180 (Days)Ministry/State Name | Ministry Of Defence Department Name | Department Of Military Affairs Organisation Name | Indian Air Force Office Name | % � / Contact details of Grievance redressal | HOD Email id :mondar.8691@gov.in Buyer Email id: success.road@gov.in Total Quantity | 1 Item Category | VEHICLE JUMP STARTER GeMARPTS * / / Searched Strings used in GeMARPTS | VEHICLE JUMP STARTER GeMARPTS * 0 / Searched Result generated in GeMARPTS | Standard obstacle Clear Jump, Passenger Car, Spring/Jump board-Gymnastic, High Jump Landing Mat, DOL starter, Starter Motors for IC Engines, Submersible Pump Starters (Motor starter controls), Lead Acid Storage Batteries For Motor Vehicles with Light Weight and High Cranking Performance (V2) Conforming to IS 14257, Skipping Rope (V2), Truck Mounted Fog Cannon / Anti Smog Gun / Dust Suppression System 5 ( - / Relevant Categories selected for notification | Online UPS (>10 KVA) With Battery Submersible Pump Starters (Motor starter controls) Battery Tester 8 5 ; / MSE Relaxation for Years Of Experience | Yes | Complete",
       "word_count": 191,
       "structured_fields": [
         {
           "field": "Bid End Date/Time",
           "normalized_field": "bid end date time",
-          "value": "13-10-2026 09:00:00"
+          "value": "13-10-2027 09:00:00"
         },
         {
           "field": "Bid Opening Date/Time",
@@ -84,7 +84,7 @@
       "source_items": [
         {
           "type": "table_row",
-          "text": "Bid End Date/Time | 13-10-2026 09:00:00",
+          "text": "Bid End Date/Time | 13-10-2027 09:00:00",
           "page_no": 1,
           "table_index": 0,
           "row_index": 0
@@ -235,7 +235,7 @@
             "content": [
               {
                 "type": "table_row",
-                "text": "Bid End Date/Time | 13-10-2026 09:00:00",
+                "text": "Bid End Date/Time | 13-10-2027 09:00:00",
                 "page_no": 1
               },
               {
@@ -325,7 +325,7 @@
           {
             "field": "Bid End Date/Time",
             "normalized_field": "bid end date time",
-            "value": "13-10-2026 09:00:00"
+            "value": "13-10-2027 09:00:00"
           },
           {
             "field": "Bid Opening Date/Time",
@@ -512,7 +512,7 @@
             "content": [
               {
                 "type": "table_row",
-                "text": "Bid End Date/Time | 13-10-2026 09:00:00",
+                "text": "Bid End Date/Time | 13-10-2027 09:00:00",
                 "page_no": 1
               },
               {
@@ -875,7 +875,7 @@
             "content": [
               {
                 "type": "table_row",
-                "text": "Bid End Date/Time | 13-10-2026 09:00:00",
+                "text": "Bid End Date/Time | 13-10-2027 09:00:00",
                 "page_no": 1
               },
               {
@@ -1208,7 +1208,7 @@
             "content": [
               {
                 "type": "table_row",
-                "text": "Bid End Date/Time | 13-10-2026 09:00:00",
+                "text": "Bid End Date/Time | 13-10-2027 09:00:00",
                 "page_no": 1
               },
               {
@@ -1416,7 +1416,7 @@
             "content": [
               {
                 "type": "table_row",
-                "text": "Bid End Date/Time | 13-10-2026 09:00:00",
+                "text": "Bid End Date/Time | 13-10-2027 09:00:00",
                 "page_no": 1
               },
               {
@@ -1602,7 +1602,7 @@
             "content": [
               {
                 "type": "table_row",
-                "text": "Bid End Date/Time | 13-10-2026 09:00:00",
+                "text": "Bid End Date/Time | 13-10-2027 09:00:00",
                 "page_no": 1
               },
               {
@@ -1796,7 +1796,7 @@
             "content": [
               {
                 "type": "table_row",
-                "text": "Bid End Date/Time | 13-10-2026 09:00:00",
+                "text": "Bid End Date/Time | 13-10-2027 09:00:00",
                 "page_no": 1
               },
               {
@@ -2037,7 +2037,7 @@
             "content": [
               {
                 "type": "table_row",
-                "text": "Bid End Date/Time | 13-10-2026 09:00:00",
+                "text": "Bid End Date/Time | 13-10-2027 09:00:00",
                 "page_no": 1
               },
               {
@@ -2250,7 +2250,7 @@
             "content": [
               {
                 "type": "table_row",
-                "text": "Bid End Date/Time | 13-10-2026 09:00:00",
+                "text": "Bid End Date/Time | 13-10-2027 09:00:00",
                 "page_no": 1
               },
               {
@@ -2431,7 +2431,7 @@
             "content": [
               {
                 "type": "table_row",
-                "text": "Bid End Date/Time | 13-10-2026 09:00:00",
+                "text": "Bid End Date/Time | 13-10-2027 09:00:00",
                 "page_no": 1
               },
               {
@@ -2672,7 +2672,7 @@
             "content": [
               {
                 "type": "table_row",
-                "text": "Bid End Date/Time | 13-10-2026 09:00:00",
+                "text": "Bid End Date/Time | 13-10-2027 09:00:00",
                 "page_no": 1
               },
               {
@@ -2899,7 +2899,7 @@
             "content": [
               {
                 "type": "table_row",
-                "text": "Bid End Date/Time | 13-10-2026 09:00:00",
+                "text": "Bid End Date/Time | 13-10-2027 09:00:00",
                 "page_no": 1
               },
               {
@@ -3094,7 +3094,7 @@
             "content": [
               {
                 "type": "table_row",
-                "text": "Bid End Date/Time | 13-10-2026 09:00:00",
+                "text": "Bid End Date/Time | 13-10-2027 09:00:00",
                 "page_no": 1
               },
               {
@@ -3282,7 +3282,7 @@
             "content": [
               {
                 "type": "table_row",
-                "text": "Bid End Date/Time | 13-10-2026 09:00:00",
+                "text": "Bid End Date/Time | 13-10-2027 09:00:00",
                 "page_no": 1
               },
               {
@@ -3498,7 +3498,7 @@
             "content": [
               {
                 "type": "table_row",
-                "text": "Bid End Date/Time | 13-10-2026 09:00:00",
+                "text": "Bid End Date/Time | 13-10-2027 09:00:00",
                 "page_no": 1
               },
               {
@@ -3693,7 +3693,7 @@
             "content": [
               {
                 "type": "table_row",
-                "text": "Bid End Date/Time | 13-10-2026 09:00:00",
+                "text": "Bid End Date/Time | 13-10-2027 09:00:00",
                 "page_no": 1
               },
               {
@@ -3800,14 +3800,14 @@
       "subsection_title": null,
       "page_start": 1,
       "page_end": 1,
-      "text": "Bid End Date/Time | 13-10-2026 09:00:00\nBid Opening Date/Time | 14-10-2026 09:00:00\nBid Offer Validity (From End Date) | 120 (Days)\nMinistry/State Name | Ministry Of Defence\nDepartment Name | Department Of Defence Production\nOrganisation Name | Hindustan Aeronautics Limited (hal)\nOffice Name | ***********\n% � / Contact details of Grievance redressal | HOD Email id :kailash.nath1@hal-india.com Buyer Email id: shantipriya.anand@hal-india.co.in\nTotal Quantity | 1850\nItem Category | MALARIA CARD TEST , PREGNANCY TEST CARD , Dengue card test , VDRL CARD TEST SYPHLIIS , H b S A g TEST CARD , HIV IC2 CARD TEST , HCV FLAVISCREEN\nGeMARPTS * / / Searched Strings used in GeMARPTS | MALARIA CARD TEST, PREGNANCY TEST CARD, Dengue card test, VDRL CARD TEST (SYPHLIIS, H b S A g TEST CARD, H.I.V. (IC2) CARD TEST, H.C.V. (FLAVISCREEN)\n� ' / Bid Document",
-      "embedding_text": "Section: Bid Document\nBid End Date/Time | 13-10-2026 09:00:00 Bid Opening Date/Time | 14-10-2026 09:00:00 Bid Offer Validity (From End Date) | 120 (Days)Ministry/State Name | Ministry Of Defence Department Name | Department Of Defence Production Organisation Name | Hindustan Aeronautics Limited (hal)Office Name | % � / Contact details of Grievance redressal | HOD Email id :kailash.nath1@hal-india.com Buyer Email id: shantipriya.anand@hal-india.co.in Total Quantity | 1850 Item Category | MALARIA CARD TEST , PREGNANCY TEST CARD , Dengue card test , VDRL CARD TEST SYPHLIIS , H b S A g TEST CARD , HIV IC2 CARD TEST , HCV FLAVISCREEN GeMARPTS * / / Searched Strings used in GeMARPTS | MALARIA CARD TEST, PREGNANCY TEST CARD, Dengue card test, VDRL CARD TEST (SYPHLIIS, H b S A g TEST CARD, H.I.V. (IC2) CARD TEST, H.C.V. (FLAVISCREEN) � ' / Bid Document",
+      "text": "Bid End Date/Time | 13-10-2027 09:00:00\nBid Opening Date/Time | 14-10-2026 09:00:00\nBid Offer Validity (From End Date) | 120 (Days)\nMinistry/State Name | Ministry Of Defence\nDepartment Name | Department Of Defence Production\nOrganisation Name | Hindustan Aeronautics Limited (hal)\nOffice Name | ***********\n% � / Contact details of Grievance redressal | HOD Email id :kailash.nath1@hal-india.com Buyer Email id: shantipriya.anand@hal-india.co.in\nTotal Quantity | 1850\nItem Category | MALARIA CARD TEST , PREGNANCY TEST CARD , Dengue card test , VDRL CARD TEST SYPHLIIS , H b S A g TEST CARD , HIV IC2 CARD TEST , HCV FLAVISCREEN\nGeMARPTS * / / Searched Strings used in GeMARPTS | MALARIA CARD TEST, PREGNANCY TEST CARD, Dengue card test, VDRL CARD TEST (SYPHLIIS, H b S A g TEST CARD, H.I.V. (IC2) CARD TEST, H.C.V. (FLAVISCREEN)\n� ' / Bid Document",
+      "embedding_text": "Section: Bid Document\nBid End Date/Time | 13-10-2027 09:00:00 Bid Opening Date/Time | 14-10-2026 09:00:00 Bid Offer Validity (From End Date) | 120 (Days)Ministry/State Name | Ministry Of Defence Department Name | Department Of Defence Production Organisation Name | Hindustan Aeronautics Limited (hal)Office Name | % � / Contact details of Grievance redressal | HOD Email id :kailash.nath1@hal-india.com Buyer Email id: shantipriya.anand@hal-india.co.in Total Quantity | 1850 Item Category | MALARIA CARD TEST , PREGNANCY TEST CARD , Dengue card test , VDRL CARD TEST SYPHLIIS , H b S A g TEST CARD , HIV IC2 CARD TEST , HCV FLAVISCREEN GeMARPTS * / / Searched Strings used in GeMARPTS | MALARIA CARD TEST, PREGNANCY TEST CARD, Dengue card test, VDRL CARD TEST (SYPHLIIS, H b S A g TEST CARD, H.I.V. (IC2) CARD TEST, H.C.V. (FLAVISCREEN) � ' / Bid Document",
       "word_count": 142,
       "structured_fields": [
         {
           "field": "Bid End Date/Time",
           "normalized_field": "bid end date time",
-          "value": "13-10-2026 09:00:00"
+          "value": "13-10-2027 09:00:00"
         },
         {
           "field": "Bid Opening Date/Time",
@@ -3858,7 +3858,7 @@
       "source_items": [
         {
           "type": "table_row",
-          "text": "Bid End Date/Time | 13-10-2026 09:00:00",
+          "text": "Bid End Date/Time | 13-10-2027 09:00:00",
           "page_no": 1,
           "table_index": 0,
           "row_index": 0
@@ -3997,7 +3997,7 @@
             "content": [
               {
                 "type": "table_row",
-                "text": "Bid End Date/Time | 13-10-2026 09:00:00",
+                "text": "Bid End Date/Time | 13-10-2027 09:00:00",
                 "page_no": 1
               },
               {
@@ -4062,7 +4062,7 @@
           {
             "field": "Bid End Date/Time",
             "normalized_field": "bid end date time",
-            "value": "13-10-2026 09:00:00"
+            "value": "13-10-2027 09:00:00"
           },
           {
             "field": "Bid Opening Date/Time",
@@ -4277,7 +4277,7 @@
             "content": [
               {
                 "type": "table_row",
-                "text": "Bid End Date/Time | 13-10-2026 09:00:00",
+                "text": "Bid End Date/Time | 13-10-2027 09:00:00",
                 "page_no": 1
               },
               {
@@ -4575,7 +4575,7 @@
             "content": [
               {
                 "type": "table_row",
-                "text": "Bid End Date/Time | 13-10-2026 09:00:00",
+                "text": "Bid End Date/Time | 13-10-2027 09:00:00",
                 "page_no": 1
               },
               {
@@ -4929,7 +4929,7 @@
             "content": [
               {
                 "type": "table_row",
-                "text": "Bid End Date/Time | 13-10-2026 09:00:00",
+                "text": "Bid End Date/Time | 13-10-2027 09:00:00",
                 "page_no": 1
               },
               {
@@ -5157,7 +5157,7 @@
             "content": [
               {
                 "type": "table_row",
-                "text": "Bid End Date/Time | 13-10-2026 09:00:00",
+                "text": "Bid End Date/Time | 13-10-2027 09:00:00",
                 "page_no": 1
               },
               {
@@ -5320,7 +5320,7 @@
             "content": [
               {
                 "type": "table_row",
-                "text": "Bid End Date/Time | 13-10-2026 09:00:00",
+                "text": "Bid End Date/Time | 13-10-2027 09:00:00",
                 "page_no": 1
               },
               {
@@ -5504,7 +5504,7 @@
             "content": [
               {
                 "type": "table_row",
-                "text": "Bid End Date/Time | 13-10-2026 09:00:00",
+                "text": "Bid End Date/Time | 13-10-2027 09:00:00",
                 "page_no": 1
               },
               {
@@ -5767,7 +5767,7 @@
             "content": [
               {
                 "type": "table_row",
-                "text": "Bid End Date/Time | 13-10-2026 09:00:00",
+                "text": "Bid End Date/Time | 13-10-2027 09:00:00",
                 "page_no": 1
               },
               {
@@ -6003,7 +6003,7 @@
             "content": [
               {
                 "type": "table_row",
-                "text": "Bid End Date/Time | 13-10-2026 09:00:00",
+                "text": "Bid End Date/Time | 13-10-2027 09:00:00",
                 "page_no": 1
               },
               {
@@ -6175,7 +6175,7 @@
             "content": [
               {
                 "type": "table_row",
-                "text": "Bid End Date/Time | 13-10-2026 09:00:00",
+                "text": "Bid End Date/Time | 13-10-2027 09:00:00",
                 "page_no": 1
               },
               {
@@ -6333,7 +6333,7 @@
             "content": [
               {
                 "type": "table_row",
-                "text": "Bid End Date/Time | 13-10-2026 09:00:00",
+                "text": "Bid End Date/Time | 13-10-2027 09:00:00",
                 "page_no": 1
               },
               {
@@ -6484,7 +6484,7 @@
             "content": [
               {
                 "type": "table_row",
-                "text": "Bid End Date/Time | 13-10-2026 09:00:00",
+                "text": "Bid End Date/Time | 13-10-2027 09:00:00",
                 "page_no": 1
               },
               {
@@ -6662,7 +6662,7 @@
             "content": [
               {
                 "type": "table_row",
-                "text": "Bid End Date/Time | 13-10-2026 09:00:00",
+                "text": "Bid End Date/Time | 13-10-2027 09:00:00",
                 "page_no": 1
               },
               {
@@ -6972,7 +6972,7 @@
             "content": [
               {
                 "type": "table_row",
-                "text": "Bid End Date/Time | 13-10-2026 09:00:00",
+                "text": "Bid End Date/Time | 13-10-2027 09:00:00",
                 "page_no": 1
               },
               {
@@ -7302,7 +7302,7 @@
             "content": [
               {
                 "type": "table_row",
-                "text": "Bid End Date/Time | 13-10-2026 09:00:00",
+                "text": "Bid End Date/Time | 13-10-2027 09:00:00",
                 "page_no": 1
               },
               {
@@ -7617,7 +7617,7 @@
             "content": [
               {
                 "type": "table_row",
-                "text": "Bid End Date/Time | 13-10-2026 09:00:00",
+                "text": "Bid End Date/Time | 13-10-2027 09:00:00",
                 "page_no": 1
               },
               {
@@ -7897,7 +7897,7 @@
             "content": [
               {
                 "type": "table_row",
-                "text": "Bid End Date/Time | 13-10-2026 09:00:00",
+                "text": "Bid End Date/Time | 13-10-2027 09:00:00",
                 "page_no": 1
               },
               {
@@ -8146,7 +8146,7 @@
             "content": [
               {
                 "type": "table_row",
-                "text": "Bid End Date/Time | 13-10-2026 09:00:00",
+                "text": "Bid End Date/Time | 13-10-2027 09:00:00",
                 "page_no": 1
               },
               {
@@ -8362,7 +8362,7 @@
             "content": [
               {
                 "type": "table_row",
-                "text": "Bid End Date/Time | 13-10-2026 09:00:00",
+                "text": "Bid End Date/Time | 13-10-2027 09:00:00",
                 "page_no": 1
               },
               {
@@ -8540,7 +8540,7 @@
             "content": [
               {
                 "type": "table_row",
-                "text": "Bid End Date/Time | 13-10-2026 09:00:00",
+                "text": "Bid End Date/Time | 13-10-2027 09:00:00",
                 "page_no": 1
               },
               {
@@ -8752,7 +8752,7 @@
             "content": [
               {
                 "type": "table_row",
-                "text": "Bid End Date/Time | 13-10-2026 09:00:00",
+                "text": "Bid End Date/Time | 13-10-2027 09:00:00",
                 "page_no": 1
               },
               {
@@ -8944,7 +8944,7 @@
             "content": [
               {
                 "type": "table_row",
-                "text": "Bid End Date/Time | 13-10-2026 09:00:00",
+                "text": "Bid End Date/Time | 13-10-2027 09:00:00",
                 "page_no": 1
               },
               {
@@ -9123,7 +9123,7 @@
             "content": [
               {
                 "type": "table_row",
-                "text": "Bid End Date/Time | 13-10-2026 09:00:00",
+                "text": "Bid End Date/Time | 13-10-2027 09:00:00",
                 "page_no": 1
               },
               {
@@ -9320,7 +9320,7 @@
             "content": [
               {
                 "type": "table_row",
-                "text": "Bid End Date/Time | 13-10-2026 09:00:00",
+                "text": "Bid End Date/Time | 13-10-2027 09:00:00",
                 "page_no": 1
               },
               {
@@ -9540,7 +9540,7 @@
             "content": [
               {
                 "type": "table_row",
-                "text": "Bid End Date/Time | 13-10-2026 09:00:00",
+                "text": "Bid End Date/Time | 13-10-2027 09:00:00",
                 "page_no": 1
               },
               {
@@ -9749,7 +9749,7 @@
             "content": [
               {
                 "type": "table_row",
-                "text": "Bid End Date/Time | 13-10-2026 09:00:00",
+                "text": "Bid End Date/Time | 13-10-2027 09:00:00",
                 "page_no": 1
               },
               {
@@ -9921,7 +9921,7 @@
             "content": [
               {
                 "type": "table_row",
-                "text": "Bid End Date/Time | 13-10-2026 09:00:00",
+                "text": "Bid End Date/Time | 13-10-2027 09:00:00",
                 "page_no": 1
               },
               {
@@ -10086,7 +10086,7 @@
             "content": [
               {
                 "type": "table_row",
-                "text": "Bid End Date/Time | 13-10-2026 09:00:00",
+                "text": "Bid End Date/Time | 13-10-2027 09:00:00",
                 "page_no": 1
               },
               {
@@ -10244,7 +10244,7 @@
             "content": [
               {
                 "type": "table_row",
-                "text": "Bid End Date/Time | 13-10-2026 09:00:00",
+                "text": "Bid End Date/Time | 13-10-2027 09:00:00",
                 "page_no": 1
               },
               {
@@ -10326,14 +10326,14 @@
       "subsection_title": null,
       "page_start": 1,
       "page_end": 1,
-      "text": "Bid End Date/Time | 13-10-2026 09:00:00\nBid Opening Date/Time | 14-10-2026 09:00:00\nBid Offer Validity (From End Date) | 180 (Days)\nMinistry/State Name | Ministry Of Petroleum And Natural Gas\nDepartment Name | Bharat Petroleum Corporation Ltd\nOrganisation Name | Bharat Petroleum Corporation Ltd\nOffice Name | Lpg Western Region\n% � / Contact details of Grievance redressal | HOD Email id :gujaratipj@bharatpetroleum.in Buyer Email id: kokkulaganesh@bharatpetroleum.in\nItem Category | Custom Bid for Services - OPEN E-TENDER FOR MANUAL FILLING AND EVACUATION OF LPG CYLINDERS AT SOLAPUR LPG PLANT\nSimilar Category | Refilling of LPG cylinders\nContract Period | 1 Year(s)\n� + � % % (3 2 ) /Minimum Average Annual Turnover of the bidder (For 3 Years) | 6.9 Lakh (s)\n+ � / 56 �Years of Past Experience Required for same/similar service | 3 Year (s)\nTurnover eligibility criteria | To be verified by the buyer at the time of technical evaluation\n2 % 9 �MSE Relaxation for Years of Experience and Turnover | No\n% 2 % 9 �Startup Relaxation for Years of Experience and Turnover | No",
-      "embedding_text": "Section: Bid Document\nBid End Date/Time | 13-10-2026 09:00:00 Bid Opening Date/Time | 14-10-2026 09:00:00 Bid Offer Validity (From End Date) | 180 (Days)Ministry/State Name | Ministry Of Petroleum And Natural Gas Department Name | Bharat Petroleum Corporation Ltd Organisation Name | Bharat Petroleum Corporation Ltd Office Name | Lpg Western Region % � / Contact details of Grievance redressal | HOD Email id :gujaratipj@bharatpetroleum.in Buyer Email id: kokkulaganesh@bharatpetroleum.in Item Category | Custom Bid for Services - OPEN E-TENDER FOR MANUAL FILLING AND EVACUATION OF LPG CYLINDERS AT SOLAPUR LPG PLANT Similar Category | Refilling of LPG cylinders Contract Period | 1 Year(s) � + � % % (3 2 ) /Minimum Average Annual Turnover of the bidder (For 3 Years) | 6.9 Lakh (s) + � / 56 �Years of Past Experience Required for same/similar service | 3 Year (s) Turnover eligibility criteria | To be verified by the buyer at the time of technical evaluation 2 % 9 �MSE Relaxation for Years of Experience and Turnover | No % 2 % 9 �Startup Relaxation for Years of Experience and Turnover | No",
+      "text": "Bid End Date/Time | 13-10-2027 09:00:00\nBid Opening Date/Time | 14-10-2026 09:00:00\nBid Offer Validity (From End Date) | 180 (Days)\nMinistry/State Name | Ministry Of Petroleum And Natural Gas\nDepartment Name | Bharat Petroleum Corporation Ltd\nOrganisation Name | Bharat Petroleum Corporation Ltd\nOffice Name | Lpg Western Region\n% � / Contact details of Grievance redressal | HOD Email id :gujaratipj@bharatpetroleum.in Buyer Email id: kokkulaganesh@bharatpetroleum.in\nItem Category | Custom Bid for Services - OPEN E-TENDER FOR MANUAL FILLING AND EVACUATION OF LPG CYLINDERS AT SOLAPUR LPG PLANT\nSimilar Category | Refilling of LPG cylinders\nContract Period | 1 Year(s)\n� + � % % (3 2 ) /Minimum Average Annual Turnover of the bidder (For 3 Years) | 6.9 Lakh (s)\n+ � / 56 �Years of Past Experience Required for same/similar service | 3 Year (s)\nTurnover eligibility criteria | To be verified by the buyer at the time of technical evaluation\n2 % 9 �MSE Relaxation for Years of Experience and Turnover | No\n% 2 % 9 �Startup Relaxation for Years of Experience and Turnover | No",
+      "embedding_text": "Section: Bid Document\nBid End Date/Time | 13-10-2027 09:00:00 Bid Opening Date/Time | 14-10-2026 09:00:00 Bid Offer Validity (From End Date) | 180 (Days)Ministry/State Name | Ministry Of Petroleum And Natural Gas Department Name | Bharat Petroleum Corporation Ltd Organisation Name | Bharat Petroleum Corporation Ltd Office Name | Lpg Western Region % � / Contact details of Grievance redressal | HOD Email id :gujaratipj@bharatpetroleum.in Buyer Email id: kokkulaganesh@bharatpetroleum.in Item Category | Custom Bid for Services - OPEN E-TENDER FOR MANUAL FILLING AND EVACUATION OF LPG CYLINDERS AT SOLAPUR LPG PLANT Similar Category | Refilling of LPG cylinders Contract Period | 1 Year(s) � + � % % (3 2 ) /Minimum Average Annual Turnover of the bidder (For 3 Years) | 6.9 Lakh (s) + � / 56 �Years of Past Experience Required for same/similar service | 3 Year (s) Turnover eligibility criteria | To be verified by the buyer at the time of technical evaluation 2 % 9 �MSE Relaxation for Years of Experience and Turnover | No % 2 % 9 �Startup Relaxation for Years of Experience and Turnover | No",
       "word_count": 182,
       "structured_fields": [
         {
           "field": "Bid End Date/Time",
           "normalized_field": "bid end date time",
-          "value": "13-10-2026 09:00:00"
+          "value": "13-10-2027 09:00:00"
         },
         {
           "field": "Bid Opening Date/Time",
@@ -10414,7 +10414,7 @@
       "source_items": [
         {
           "type": "table_row",
-          "text": "Bid End Date/Time | 13-10-2026 09:00:00",
+          "text": "Bid End Date/Time | 13-10-2027 09:00:00",
           "page_no": 1,
           "table_index": 0,
           "row_index": 0
@@ -10574,7 +10574,7 @@
             "content": [
               {
                 "type": "table_row",
-                "text": "Bid End Date/Time | 13-10-2026 09:00:00",
+                "text": "Bid End Date/Time | 13-10-2027 09:00:00",
                 "page_no": 1
               },
               {
@@ -10664,7 +10664,7 @@
           {
             "field": "Bid End Date/Time",
             "normalized_field": "bid end date time",
-            "value": "13-10-2026 09:00:00"
+            "value": "13-10-2027 09:00:00"
           },
           {
             "field": "Bid Opening Date/Time",
@@ -10837,7 +10837,7 @@
             "content": [
               {
                 "type": "table_row",
-                "text": "Bid End Date/Time | 13-10-2026 09:00:00",
+                "text": "Bid End Date/Time | 13-10-2027 09:00:00",
                 "page_no": 1
               },
               {
@@ -11128,7 +11128,7 @@
             "content": [
               {
                 "type": "table_row",
-                "text": "Bid End Date/Time | 13-10-2026 09:00:00",
+                "text": "Bid End Date/Time | 13-10-2027 09:00:00",
                 "page_no": 1
               },
               {
@@ -11433,7 +11433,7 @@
             "content": [
               {
                 "type": "table_row",
-                "text": "Bid End Date/Time | 13-10-2026 09:00:00",
+                "text": "Bid End Date/Time | 13-10-2027 09:00:00",
                 "page_no": 1
               },
               {
@@ -11661,7 +11661,7 @@
             "content": [
               {
                 "type": "table_row",
-                "text": "Bid End Date/Time | 13-10-2026 09:00:00",
+                "text": "Bid End Date/Time | 13-10-2027 09:00:00",
                 "page_no": 1
               },
               {
@@ -11847,7 +11847,7 @@
             "content": [
               {
                 "type": "table_row",
-                "text": "Bid End Date/Time | 13-10-2026 09:00:00",
+                "text": "Bid End Date/Time | 13-10-2027 09:00:00",
                 "page_no": 1
               },
               {
@@ -12035,7 +12035,7 @@
             "content": [
               {
                 "type": "table_row",
-                "text": "Bid End Date/Time | 13-10-2026 09:00:00",
+                "text": "Bid End Date/Time | 13-10-2027 09:00:00",
                 "page_no": 1
               },
               {
@@ -12230,7 +12230,7 @@
             "content": [
               {
                 "type": "table_row",
-                "text": "Bid End Date/Time | 13-10-2026 09:00:00",
+                "text": "Bid End Date/Time | 13-10-2027 09:00:00",
                 "page_no": 1
               },
               {
@@ -12534,7 +12534,7 @@
             "content": [
               {
                 "type": "table_row",
-                "text": "Bid End Date/Time | 13-10-2026 09:00:00",
+                "text": "Bid End Date/Time | 13-10-2027 09:00:00",
                 "page_no": 1
               },
               {
@@ -12845,7 +12845,7 @@
             "content": [
               {
                 "type": "table_row",
-                "text": "Bid End Date/Time | 13-10-2026 09:00:00",
+                "text": "Bid End Date/Time | 13-10-2027 09:00:00",
                 "page_no": 1
               },
               {
@@ -13083,7 +13083,7 @@
             "content": [
               {
                 "type": "table_row",
-                "text": "Bid End Date/Time | 13-10-2026 09:00:00",
+                "text": "Bid End Date/Time | 13-10-2027 09:00:00",
                 "page_no": 1
               },
               {
@@ -13287,7 +13287,7 @@
             "content": [
               {
                 "type": "table_row",
-                "text": "Bid End Date/Time | 13-10-2026 09:00:00",
+                "text": "Bid End Date/Time | 13-10-2027 09:00:00",
                 "page_no": 1
               },
               {
@@ -13491,7 +13491,7 @@
             "content": [
               {
                 "type": "table_row",
-                "text": "Bid End Date/Time | 13-10-2026 09:00:00",
+                "text": "Bid End Date/Time | 13-10-2027 09:00:00",
                 "page_no": 1
               },
               {
@@ -13674,7 +13674,7 @@
             "content": [
               {
                 "type": "table_row",
-                "text": "Bid End Date/Time | 13-10-2026 09:00:00",
+                "text": "Bid End Date/Time | 13-10-2027 09:00:00",
                 "page_no": 1
               },
               {
@@ -13884,7 +13884,7 @@
             "content": [
               {
                 "type": "table_row",
-                "text": "Bid End Date/Time | 13-10-2026 09:00:00",
+                "text": "Bid End Date/Time | 13-10-2027 09:00:00",
                 "page_no": 1
               },
               {
@@ -14093,7 +14093,7 @@
             "content": [
               {
                 "type": "table_row",
-                "text": "Bid End Date/Time | 13-10-2026 09:00:00",
+                "text": "Bid End Date/Time | 13-10-2027 09:00:00",
                 "page_no": 1
               },
               {
@@ -14289,7 +14289,7 @@
             "content": [
               {
                 "type": "table_row",
-                "text": "Bid End Date/Time | 13-10-2026 09:00:00",
+                "text": "Bid End Date/Time | 13-10-2027 09:00:00",
                 "page_no": 1
               },
               {
@@ -14493,7 +14493,7 @@
             "content": [
               {
                 "type": "table_row",
-                "text": "Bid End Date/Time | 13-10-2026 09:00:00",
+                "text": "Bid End Date/Time | 13-10-2027 09:00:00",
                 "page_no": 1
               },
               {
@@ -14676,7 +14676,7 @@
             "content": [
               {
                 "type": "table_row",
-                "text": "Bid End Date/Time | 13-10-2026 09:00:00",
+                "text": "Bid End Date/Time | 13-10-2027 09:00:00",
                 "page_no": 1
               },
               {
@@ -14774,7 +14774,7 @@
     },
     {
       "chunk_id": "tender_GEM_2026_B_7967202_tender_GEM_2026_B_7967202_section_001_chunk_00000",
-      "vector_index": 0,
+      "vector_index": 64,
       "tender_id": "tender_GEM_2026_B_7967202",
       "bid_number": "GEM/2026/B/7967202",
       "section_id": "tender_GEM_2026_B_7967202_section_001",
@@ -14783,14 +14783,14 @@
       "subsection_title": null,
       "page_start": 1,
       "page_end": 1,
-      "text": "Bid End Date/Time | 13-10-2026 09:00:00\nBid Opening Date/Time | 14-10-2026 09:00:00\nBid Offer Validity (From End Date) | 180 (Days)\nMinistry/State Name | Pmo\nDepartment Name | Department Of Atomic Energy\nOrganisation Name | Nuclear Power Corporation Of India Limited\nOffice Name | Rajasthan\n% � / Contact details of Grievance redressal | HOD Email id :sucon4083@npcil.co.in Buyer Email id: dhbuyer7368@npcil.co.in\nTotal Quantity | 20\nItem Category | industrial vacuum cleaner (Q3)\n+ % 3 4 / MSE Relaxation for Years Of Experience and Turnover | Yes | Complete\n% + % 3 � / Startup Relaxation for Years Of Experience and Turnover | Yes | Complete\n� 6 Document required from seller | Additional Doc 1 (Requested in ATC),Additional Doc 2 (Requested in ATC),Additional Doc 3 (Requested in ATC) *In case any bidder is seeking exemption from Experience / Turnover Criteria, the supporting documents to prove his eligibility for exemption must be uploaded for evaluation by the buyer\n8 � : ; < ' : � = � : < ? ? % /Do you want to show documents uploaded by bidders to all bidders participated in bid? | No",
-      "embedding_text": "Section: Bid Document\nBid End Date/Time | 13-10-2026 09:00:00 Bid Opening Date/Time | 14-10-2026 09:00:00 Bid Offer Validity (From End Date) | 180 (Days)Ministry/State Name | Pmo Department Name | Department Of Atomic Energy Organisation Name | Nuclear Power Corporation Of India Limited Office Name | Rajasthan % � / Contact details of Grievance redressal | HOD Email id :sucon4083@npcil.co.in Buyer Email id: dhbuyer7368@npcil.co.in Total Quantity | 20 Item Category | industrial vacuum cleaner (Q3) + % 3 4 / MSE Relaxation for Years Of Experience and Turnover | Yes | Complete % + % 3 � / Startup Relaxation for Years Of Experience and Turnover | Yes | Complete � 6 Document required from seller | Additional Doc 1 (Requested in ATC),Additional Doc 2 (Requested in ATC),Additional Doc 3 (Requested in ATC) *In case any bidder is seeking exemption from Experience / Turnover Criteria, the supporting documents to prove his eligibility for exemption must be uploaded for evaluation by the buyer 8 � : ; < ' : � = � : < ? ? % /Do you want to show documents uploaded by bidders to all bidders participated in bid? | No",
+      "text": "Bid End Date/Time | 13-10-2027 09:00:00\nBid Opening Date/Time | 14-10-2026 09:00:00\nBid Offer Validity (From End Date) | 180 (Days)\nMinistry/State Name | Pmo\nDepartment Name | Department Of Atomic Energy\nOrganisation Name | Nuclear Power Corporation Of India Limited\nOffice Name | Rajasthan\n% � / Contact details of Grievance redressal | HOD Email id :sucon4083@npcil.co.in Buyer Email id: dhbuyer7368@npcil.co.in\nTotal Quantity | 20\nItem Category | industrial vacuum cleaner (Q3)\n+ % 3 4 / MSE Relaxation for Years Of Experience and Turnover | Yes | Complete\n% + % 3 � / Startup Relaxation for Years Of Experience and Turnover | Yes | Complete\n� 6 Document required from seller | Additional Doc 1 (Requested in ATC),Additional Doc 2 (Requested in ATC),Additional Doc 3 (Requested in ATC) *In case any bidder is seeking exemption from Experience / Turnover Criteria, the supporting documents to prove his eligibility for exemption must be uploaded for evaluation by the buyer\n8 � : ; < ' : � = � : < ? ? % /Do you want to show documents uploaded by bidders to all bidders participated in bid? | No",
+      "embedding_text": "Section: Bid Document\nBid End Date/Time | 13-10-2027 09:00:00 Bid Opening Date/Time | 14-10-2026 09:00:00 Bid Offer Validity (From End Date) | 180 (Days)Ministry/State Name | Pmo Department Name | Department Of Atomic Energy Organisation Name | Nuclear Power Corporation Of India Limited Office Name | Rajasthan % � / Contact details of Grievance redressal | HOD Email id :sucon4083@npcil.co.in Buyer Email id: dhbuyer7368@npcil.co.in Total Quantity | 20 Item Category | industrial vacuum cleaner (Q3) + % 3 4 / MSE Relaxation for Years Of Experience and Turnover | Yes | Complete % + % 3 � / Startup Relaxation for Years Of Experience and Turnover | Yes | Complete � 6 Document required from seller | Additional Doc 1 (Requested in ATC),Additional Doc 2 (Requested in ATC),Additional Doc 3 (Requested in ATC) *In case any bidder is seeking exemption from Experience / Turnover Criteria, the supporting documents to prove his eligibility for exemption must be uploaded for evaluation by the buyer 8 � : ; < ' : � = � : < ? ? % /Do you want to show documents uploaded by bidders to all bidders participated in bid? | No",
       "word_count": 192,
       "structured_fields": [
         {
           "field": "Bid End Date/Time",
           "normalized_field": "bid end date time",
-          "value": "13-10-2026 09:00:00"
+          "value": "13-10-2027 09:00:00"
         },
         {
           "field": "Bid Opening Date/Time",
@@ -14861,7 +14861,7 @@
       "source_items": [
         {
           "type": "table_row",
-          "text": "Bid End Date/Time | 13-10-2026 09:00:00",
+          "text": "Bid End Date/Time | 13-10-2027 09:00:00",
           "page_no": 1,
           "table_index": 0,
           "row_index": 0
@@ -15008,7 +15008,7 @@
             "content": [
               {
                 "type": "table_row",
-                "text": "Bid End Date/Time | 13-10-2026 09:00:00",
+                "text": "Bid End Date/Time | 13-10-2027 09:00:00",
                 "page_no": 1
               },
               {
@@ -15093,7 +15093,7 @@
           {
             "field": "Bid End Date/Time",
             "normalized_field": "bid end date time",
-            "value": "13-10-2026 09:00:00"
+            "value": "13-10-2027 09:00:00"
           },
           {
             "field": "Bid Opening Date/Time",
@@ -15172,7 +15172,7 @@
     },
     {
       "chunk_id": "tender_GEM_2026_B_7967202_tender_GEM_2026_B_7967202_section_001_chunk_00001",
-      "vector_index": 1,
+      "vector_index": 65,
       "tender_id": "tender_GEM_2026_B_7967202",
       "bid_number": "GEM/2026/B/7967202",
       "section_id": "tender_GEM_2026_B_7967202_section_001",
@@ -15269,7 +15269,7 @@
             "content": [
               {
                 "type": "table_row",
-                "text": "Bid End Date/Time | 13-10-2026 09:00:00",
+                "text": "Bid End Date/Time | 13-10-2027 09:00:00",
                 "page_no": 1
               },
               {
@@ -15373,7 +15373,7 @@
     },
     {
       "chunk_id": "tender_GEM_2026_B_7967202_tender_GEM_2026_B_7967202_section_001_chunk_00002",
-      "vector_index": 2,
+      "vector_index": 66,
       "tender_id": "tender_GEM_2026_B_7967202",
       "bid_number": "GEM/2026/B/7967202",
       "section_id": "tender_GEM_2026_B_7967202_section_001",
@@ -15627,7 +15627,7 @@
             "content": [
               {
                 "type": "table_row",
-                "text": "Bid End Date/Time | 13-10-2026 09:00:00",
+                "text": "Bid End Date/Time | 13-10-2027 09:00:00",
                 "page_no": 1
               },
               {
@@ -15776,7 +15776,7 @@
     },
     {
       "chunk_id": "tender_GEM_2026_B_7967202_tender_GEM_2026_B_7967202_section_001_chunk_00003",
-      "vector_index": 3,
+      "vector_index": 67,
       "tender_id": "tender_GEM_2026_B_7967202",
       "bid_number": "GEM/2026/B/7967202",
       "section_id": "tender_GEM_2026_B_7967202_section_001",
@@ -15890,7 +15890,7 @@
             "content": [
               {
                 "type": "table_row",
-                "text": "Bid End Date/Time | 13-10-2026 09:00:00",
+                "text": "Bid End Date/Time | 13-10-2027 09:00:00",
                 "page_no": 1
               },
               {
@@ -16004,7 +16004,7 @@
     },
     {
       "chunk_id": "tender_GEM_2026_B_7967202_tender_GEM_2026_B_7967202_section_001_chunk_00004",
-      "vector_index": 4,
+      "vector_index": 68,
       "tender_id": "tender_GEM_2026_B_7967202",
       "bid_number": "GEM/2026/B/7967202",
       "section_id": "tender_GEM_2026_B_7967202_section_001",
@@ -16082,7 +16082,7 @@
             "content": [
               {
                 "type": "table_row",
-                "text": "Bid End Date/Time | 13-10-2026 09:00:00",
+                "text": "Bid End Date/Time | 13-10-2027 09:00:00",
                 "page_no": 1
               },
               {
@@ -16181,7 +16181,7 @@
     },
     {
       "chunk_id": "tender_GEM_2026_B_7967202_tender_GEM_2026_B_7967202_section_001_chunk_00005",
-      "vector_index": 5,
+      "vector_index": 69,
       "tender_id": "tender_GEM_2026_B_7967202",
       "bid_number": "GEM/2026/B/7967202",
       "section_id": "tender_GEM_2026_B_7967202_section_001",
@@ -16253,7 +16253,7 @@
             "content": [
               {
                 "type": "table_row",
-                "text": "Bid End Date/Time | 13-10-2026 09:00:00",
+                "text": "Bid End Date/Time | 13-10-2027 09:00:00",
                 "page_no": 1
               },
               {
@@ -16346,7 +16346,7 @@
     },
     {
       "chunk_id": "tender_GEM_2026_B_7967202_tender_GEM_2026_B_7967202_section_001_chunk_00006",
-      "vector_index": 6,
+      "vector_index": 70,
       "tender_id": "tender_GEM_2026_B_7967202",
       "bid_number": "GEM/2026/B/7967202",
       "section_id": "tender_GEM_2026_B_7967202_section_001",
@@ -16432,7 +16432,7 @@
             "content": [
               {
                 "type": "table_row",
-                "text": "Bid End Date/Time | 13-10-2026 09:00:00",
+                "text": "Bid End Date/Time | 13-10-2027 09:00:00",
                 "page_no": 1
               },
               {
@@ -16525,7 +16525,7 @@
     },
     {
       "chunk_id": "tender_GEM_2026_B_7967202_tender_GEM_2026_B_7967202_section_001_chunk_00007",
-      "vector_index": 7,
+      "vector_index": 71,
       "tender_id": "tender_GEM_2026_B_7967202",
       "bid_number": "GEM/2026/B/7967202",
       "section_id": "tender_GEM_2026_B_7967202_section_001",
@@ -16611,7 +16611,7 @@
             "content": [
               {
                 "type": "table_row",
-                "text": "Bid End Date/Time | 13-10-2026 09:00:00",
+                "text": "Bid End Date/Time | 13-10-2027 09:00:00",
                 "page_no": 1
               },
               {
@@ -16704,7 +16704,7 @@
     },
     {
       "chunk_id": "tender_GEM_2026_B_7967202_tender_GEM_2026_B_7967202_section_001_chunk_00008",
-      "vector_index": 8,
+      "vector_index": 72,
       "tender_id": "tender_GEM_2026_B_7967202",
       "bid_number": "GEM/2026/B/7967202",
       "section_id": "tender_GEM_2026_B_7967202_section_001",
@@ -16811,7 +16811,7 @@
             "content": [
               {
                 "type": "table_row",
-                "text": "Bid End Date/Time | 13-10-2026 09:00:00",
+                "text": "Bid End Date/Time | 13-10-2027 09:00:00",
                 "page_no": 1
               },
               {
@@ -16904,7 +16904,7 @@
     },
     {
       "chunk_id": "tender_GEM_2026_B_7967202_tender_GEM_2026_B_7967202_section_001_chunk_00009",
-      "vector_index": 9,
+      "vector_index": 73,
       "tender_id": "tender_GEM_2026_B_7967202",
       "bid_number": "GEM/2026/B/7967202",
       "section_id": "tender_GEM_2026_B_7967202_section_001",
@@ -16989,7 +16989,7 @@
             "content": [
               {
                 "type": "table_row",
-                "text": "Bid End Date/Time | 13-10-2026 09:00:00",
+                "text": "Bid End Date/Time | 13-10-2027 09:00:00",
                 "page_no": 1
               },
               {
@@ -17088,7 +17088,7 @@
     },
     {
       "chunk_id": "tender_GEM_2026_B_7967202_tender_GEM_2026_B_7967202_section_001_chunk_00010",
-      "vector_index": 10,
+      "vector_index": 74,
       "tender_id": "tender_GEM_2026_B_7967202",
       "bid_number": "GEM/2026/B/7967202",
       "section_id": "tender_GEM_2026_B_7967202_section_001",
@@ -17173,7 +17173,7 @@
             "content": [
               {
                 "type": "table_row",
-                "text": "Bid End Date/Time | 13-10-2026 09:00:00",
+                "text": "Bid End Date/Time | 13-10-2027 09:00:00",
                 "page_no": 1
               },
               {
@@ -17272,7 +17272,7 @@
     },
     {
       "chunk_id": "tender_GEM_2026_B_7967202_tender_GEM_2026_B_7967202_section_001_chunk_00011",
-      "vector_index": 11,
+      "vector_index": 75,
       "tender_id": "tender_GEM_2026_B_7967202",
       "bid_number": "GEM/2026/B/7967202",
       "section_id": "tender_GEM_2026_B_7967202_section_001",
@@ -17495,7 +17495,7 @@
             "content": [
               {
                 "type": "table_row",
-                "text": "Bid End Date/Time | 13-10-2026 09:00:00",
+                "text": "Bid End Date/Time | 13-10-2027 09:00:00",
                 "page_no": 1
               },
               {
@@ -17634,7 +17634,7 @@
     },
     {
       "chunk_id": "tender_GEM_2026_B_7967202_tender_GEM_2026_B_7967202_section_001_chunk_00012",
-      "vector_index": 12,
+      "vector_index": 76,
       "tender_id": "tender_GEM_2026_B_7967202",
       "bid_number": "GEM/2026/B/7967202",
       "section_id": "tender_GEM_2026_B_7967202_section_001",
@@ -17747,7 +17747,7 @@
             "content": [
               {
                 "type": "table_row",
-                "text": "Bid End Date/Time | 13-10-2026 09:00:00",
+                "text": "Bid End Date/Time | 13-10-2027 09:00:00",
                 "page_no": 1
               },
               {
@@ -17846,7 +17846,7 @@
     },
     {
       "chunk_id": "tender_GEM_2026_B_7967202_tender_GEM_2026_B_7967202_section_001_chunk_00013",
-      "vector_index": 13,
+      "vector_index": 77,
       "tender_id": "tender_GEM_2026_B_7967202",
       "bid_number": "GEM/2026/B/7967202",
       "section_id": "tender_GEM_2026_B_7967202_section_001",
@@ -17938,7 +17938,7 @@
             "content": [
               {
                 "type": "table_row",
-                "text": "Bid End Date/Time | 13-10-2026 09:00:00",
+                "text": "Bid End Date/Time | 13-10-2027 09:00:00",
                 "page_no": 1
               },
               {
@@ -18037,7 +18037,7 @@
     },
     {
       "chunk_id": "tender_GEM_2026_B_7967202_tender_GEM_2026_B_7967202_section_001_chunk_00014",
-      "vector_index": 14,
+      "vector_index": 78,
       "tender_id": "tender_GEM_2026_B_7967202",
       "bid_number": "GEM/2026/B/7967202",
       "section_id": "tender_GEM_2026_B_7967202_section_001",
@@ -18206,7 +18206,7 @@
             "content": [
               {
                 "type": "table_row",
-                "text": "Bid End Date/Time | 13-10-2026 09:00:00",
+                "text": "Bid End Date/Time | 13-10-2027 09:00:00",
                 "page_no": 1
               },
               {
@@ -18305,7 +18305,7 @@
     },
     {
       "chunk_id": "tender_GEM_2026_B_7967202_tender_GEM_2026_B_7967202_section_001_chunk_00015",
-      "vector_index": 15,
+      "vector_index": 79,
       "tender_id": "tender_GEM_2026_B_7967202",
       "bid_number": "GEM/2026/B/7967202",
       "section_id": "tender_GEM_2026_B_7967202_section_001",
@@ -18391,7 +18391,7 @@
             "content": [
               {
                 "type": "table_row",
-                "text": "Bid End Date/Time | 13-10-2026 09:00:00",
+                "text": "Bid End Date/Time | 13-10-2027 09:00:00",
                 "page_no": 1
               },
               {
@@ -18484,7 +18484,7 @@
     },
     {
       "chunk_id": "tender_GEM_2026_B_7967202_tender_GEM_2026_B_7967202_section_001_chunk_00016",
-      "vector_index": 16,
+      "vector_index": 80,
       "tender_id": "tender_GEM_2026_B_7967202",
       "bid_number": "GEM/2026/B/7967202",
       "section_id": "tender_GEM_2026_B_7967202_section_001",
@@ -18570,7 +18570,7 @@
             "content": [
               {
                 "type": "table_row",
-                "text": "Bid End Date/Time | 13-10-2026 09:00:00",
+                "text": "Bid End Date/Time | 13-10-2027 09:00:00",
                 "page_no": 1
               },
               {
@@ -18663,7 +18663,7 @@
     },
     {
       "chunk_id": "tender_GEM_2026_B_7967202_tender_GEM_2026_B_7967202_section_001_chunk_00017",
-      "vector_index": 17,
+      "vector_index": 81,
       "tender_id": "tender_GEM_2026_B_7967202",
       "bid_number": "GEM/2026/B/7967202",
       "section_id": "tender_GEM_2026_B_7967202_section_001",
@@ -18735,7 +18735,7 @@
             "content": [
               {
                 "type": "table_row",
-                "text": "Bid End Date/Time | 13-10-2026 09:00:00",
+                "text": "Bid End Date/Time | 13-10-2027 09:00:00",
                 "page_no": 1
               },
               {
@@ -18828,7 +18828,7 @@
     },
     {
       "chunk_id": "tender_GEM_2026_B_7967202_tender_GEM_2026_B_7967202_section_001_chunk_00018",
-      "vector_index": 18,
+      "vector_index": 82,
       "tender_id": "tender_GEM_2026_B_7967202",
       "bid_number": "GEM/2026/B/7967202",
       "section_id": "tender_GEM_2026_B_7967202_section_001",
@@ -18907,7 +18907,7 @@
             "content": [
               {
                 "type": "table_row",
-                "text": "Bid End Date/Time | 13-10-2026 09:00:00",
+                "text": "Bid End Date/Time | 13-10-2027 09:00:00",
                 "page_no": 1
               },
               {
@@ -19000,7 +19000,7 @@
     },
     {
       "chunk_id": "tender_GEM_2026_B_7967202_tender_GEM_2026_B_7967202_section_001_chunk_00019",
-      "vector_index": 19,
+      "vector_index": 83,
       "tender_id": "tender_GEM_2026_B_7967202",
       "bid_number": "GEM/2026/B/7967202",
       "section_id": "tender_GEM_2026_B_7967202_section_001",
@@ -19134,7 +19134,7 @@
             "content": [
               {
                 "type": "table_row",
-                "text": "Bid End Date/Time | 13-10-2026 09:00:00",
+                "text": "Bid End Date/Time | 13-10-2027 09:00:00",
                 "page_no": 1
               },
               {
@@ -19233,7 +19233,7 @@
     },
     {
       "chunk_id": "tender_GEM_2026_B_7967202_tender_GEM_2026_B_7967202_section_001_chunk_00020",
-      "vector_index": 20,
+      "vector_index": 84,
       "tender_id": "tender_GEM_2026_B_7967202",
       "bid_number": "GEM/2026/B/7967202",
       "section_id": "tender_GEM_2026_B_7967202_section_001",
@@ -19305,7 +19305,7 @@
             "content": [
               {
                 "type": "table_row",
-                "text": "Bid End Date/Time | 13-10-2026 09:00:00",
+                "text": "Bid End Date/Time | 13-10-2027 09:00:00",
                 "page_no": 1
               },
               {
@@ -19398,7 +19398,7 @@
     },
     {
       "chunk_id": "tender_GEM_2026_B_7967202_tender_GEM_2026_B_7967202_section_001_chunk_00021",
-      "vector_index": 21,
+      "vector_index": 85,
       "tender_id": "tender_GEM_2026_B_7967202",
       "bid_number": "GEM/2026/B/7967202",
       "section_id": "tender_GEM_2026_B_7967202_section_001",
@@ -19477,7 +19477,7 @@
             "content": [
               {
                 "type": "table_row",
-                "text": "Bid End Date/Time | 13-10-2026 09:00:00",
+                "text": "Bid End Date/Time | 13-10-2027 09:00:00",
                 "page_no": 1
               },
               {
@@ -19570,7 +19570,7 @@
     },
     {
       "chunk_id": "tender_GEM_2026_B_7967202_tender_GEM_2026_B_7967202_section_001_chunk_00022",
-      "vector_index": 22,
+      "vector_index": 86,
       "tender_id": "tender_GEM_2026_B_7967202",
       "bid_number": "GEM/2026/B/7967202",
       "section_id": "tender_GEM_2026_B_7967202_section_001",
@@ -19684,7 +19684,7 @@
             "content": [
               {
                 "type": "table_row",
-                "text": "Bid End Date/Time | 13-10-2026 09:00:00",
+                "text": "Bid End Date/Time | 13-10-2027 09:00:00",
                 "page_no": 1
               },
               {
@@ -19777,7 +19777,7 @@
     },
     {
       "chunk_id": "tender_GEM_2026_B_7967202_tender_GEM_2026_B_7967202_section_001_chunk_00023",
-      "vector_index": 23,
+      "vector_index": 87,
       "tender_id": "tender_GEM_2026_B_7967202",
       "bid_number": "GEM/2026/B/7967202",
       "section_id": "tender_GEM_2026_B_7967202_section_001",
@@ -19870,7 +19870,7 @@
             "content": [
               {
                 "type": "table_row",
-                "text": "Bid End Date/Time | 13-10-2026 09:00:00",
+                "text": "Bid End Date/Time | 13-10-2027 09:00:00",
                 "page_no": 1
               },
               {
@@ -19963,7 +19963,7 @@
     },
     {
       "chunk_id": "tender_GEM_2026_B_7967202_tender_GEM_2026_B_7967202_section_001_chunk_00024",
-      "vector_index": 24,
+      "vector_index": 88,
       "tender_id": "tender_GEM_2026_B_7967202",
       "bid_number": "GEM/2026/B/7967202",
       "section_id": "tender_GEM_2026_B_7967202_section_001",
@@ -20077,7 +20077,7 @@
             "content": [
               {
                 "type": "table_row",
-                "text": "Bid End Date/Time | 13-10-2026 09:00:00",
+                "text": "Bid End Date/Time | 13-10-2027 09:00:00",
                 "page_no": 1
               },
               {
@@ -20170,7 +20170,7 @@
     },
     {
       "chunk_id": "tender_GEM_2026_B_7967202_tender_GEM_2026_B_7967202_section_001_chunk_00025",
-      "vector_index": 25,
+      "vector_index": 89,
       "tender_id": "tender_GEM_2026_B_7967202",
       "bid_number": "GEM/2026/B/7967202",
       "section_id": "tender_GEM_2026_B_7967202_section_001",
@@ -20277,7 +20277,7 @@
             "content": [
               {
                 "type": "table_row",
-                "text": "Bid End Date/Time | 13-10-2026 09:00:00",
+                "text": "Bid End Date/Time | 13-10-2027 09:00:00",
                 "page_no": 1
               },
               {
@@ -20370,7 +20370,7 @@
     },
     {
       "chunk_id": "tender_GEM_2026_B_7967202_tender_GEM_2026_B_7967202_section_001_chunk_00026",
-      "vector_index": 26,
+      "vector_index": 90,
       "tender_id": "tender_GEM_2026_B_7967202",
       "bid_number": "GEM/2026/B/7967202",
       "section_id": "tender_GEM_2026_B_7967202_section_001",
@@ -20456,7 +20456,7 @@
             "content": [
               {
                 "type": "table_row",
-                "text": "Bid End Date/Time | 13-10-2026 09:00:00",
+                "text": "Bid End Date/Time | 13-10-2027 09:00:00",
                 "page_no": 1
               },
               {
@@ -20549,7 +20549,7 @@
     },
     {
       "chunk_id": "tender_GEM_2026_B_7967202_tender_GEM_2026_B_7967202_section_001_chunk_00027",
-      "vector_index": 27,
+      "vector_index": 91,
       "tender_id": "tender_GEM_2026_B_7967202",
       "bid_number": "GEM/2026/B/7967202",
       "section_id": "tender_GEM_2026_B_7967202_section_001",
@@ -20663,7 +20663,7 @@
             "content": [
               {
                 "type": "table_row",
-                "text": "Bid End Date/Time | 13-10-2026 09:00:00",
+                "text": "Bid End Date/Time | 13-10-2027 09:00:00",
                 "page_no": 1
               },
               {
@@ -20756,7 +20756,7 @@
     },
     {
       "chunk_id": "tender_GEM_2026_B_7967202_tender_GEM_2026_B_7967202_section_001_chunk_00028",
-      "vector_index": 28,
+      "vector_index": 92,
       "tender_id": "tender_GEM_2026_B_7967202",
       "bid_number": "GEM/2026/B/7967202",
       "section_id": "tender_GEM_2026_B_7967202_section_001",
@@ -20863,7 +20863,7 @@
             "content": [
               {
                 "type": "table_row",
-                "text": "Bid End Date/Time | 13-10-2026 09:00:00",
+                "text": "Bid End Date/Time | 13-10-2027 09:00:00",
                 "page_no": 1
               },
               {
@@ -20956,7 +20956,7 @@
     },
     {
       "chunk_id": "tender_GEM_2026_B_7967202_tender_GEM_2026_B_7967202_section_001_chunk_00029",
-      "vector_index": 29,
+      "vector_index": 93,
       "tender_id": "tender_GEM_2026_B_7967202",
       "bid_number": "GEM/2026/B/7967202",
       "section_id": "tender_GEM_2026_B_7967202_section_001",
@@ -21063,7 +21063,7 @@
             "content": [
               {
                 "type": "table_row",
-                "text": "Bid End Date/Time | 13-10-2026 09:00:00",
+                "text": "Bid End Date/Time | 13-10-2027 09:00:00",
                 "page_no": 1
               },
               {
@@ -21156,7 +21156,7 @@
     },
     {
       "chunk_id": "tender_GEM_2026_B_7967202_tender_GEM_2026_B_7967202_section_001_chunk_00030",
-      "vector_index": 30,
+      "vector_index": 94,
       "tender_id": "tender_GEM_2026_B_7967202",
       "bid_number": "GEM/2026/B/7967202",
       "section_id": "tender_GEM_2026_B_7967202_section_001",
@@ -21235,7 +21235,7 @@
             "content": [
               {
                 "type": "table_row",
-                "text": "Bid End Date/Time | 13-10-2026 09:00:00",
+                "text": "Bid End Date/Time | 13-10-2027 09:00:00",
                 "page_no": 1
               },
               {

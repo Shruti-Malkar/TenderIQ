@@ -92,7 +92,7 @@ export default function App() {
     setQuestion(""); setError(""); setSuccess("");
     setMessages((m) => [...m, { role: "user", content: text }]); setBusy(true);
     try { const data = await request("/chat", { token: session.token, method: "POST", body: JSON.stringify({ question: text, tender_id: selectedId }) }); setMessages((m) => [...m, { role: "assistant", content: data.answer }]); }
-    catch (err) { setMessages((m) => [...m, { role: "assistant", content: err.message || "Sorry, I couldn't process your question right now. Please try again." }]); }
+    catch (err) { console.error("Tender chat request failed:", err); setMessages((m) => [...m, { role: "assistant", content: "The information is not available in the retrieved tender documents." }]); }
     finally { setBusy(false); }
   }
   async function upload() {

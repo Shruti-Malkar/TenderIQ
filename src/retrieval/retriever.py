@@ -182,6 +182,42 @@ def detect_query_type(
         return None
 
     # --------------------------------------------------------
+    # TENDER ISSUE / DOCUMENT DATE (the PDF header uses "Dated:")
+    # --------------------------------------------------------
+
+    if (
+        "start date" in q
+        or "tender date" in q
+        or "date of tender" in q
+        or "document date" in q
+        or "dated" in q and ("date" in q or "start" in q)
+    ):
+        return "start_date"
+
+    # --------------------------------------------------------
+    # GRIEVANCE REDRESSAL CONTACT
+    # --------------------------------------------------------
+
+    if (
+        "grievance" in q
+        or "redressal" in q
+        or ("contact" in q and ("hod" in q or "buyer" in q))
+    ):
+        return "grievance_contact"
+
+    # --------------------------------------------------------
+    # BID TO RA
+    # --------------------------------------------------------
+
+    if (
+        "bid to ra" in q
+        or "reverse auction" in q
+        or "reverse-auction" in q
+        or "ra enabled" in q
+    ):
+        return "bid_to_ra"
+
+    # --------------------------------------------------------
     # EMD EXEMPTION
     # --------------------------------------------------------
 
@@ -451,11 +487,23 @@ def detect_query_type(
 
     if (
         "documents required" in q
+        or "document required" in q
+        or "required document" in q
         or "required documents" in q
+        or "what document" in q
         or "what documents" in q
+        or "which document" in q
+        or "which documents" in q
         or "seller documents" in q
         or "documents to upload" in q
+        or "document to upload" in q
         or "supporting documents" in q
+        or (
+            ("document" in q or "documents" in q)
+            and any(word in q for word in (
+                "need", "needed", "upload", "submit", "provide", "require"
+            ))
+        )
     ):
         return "documents_required"
 
@@ -607,6 +655,9 @@ def detect_query_type(
     if (
         "eligibility" in q
         or "eligible bidder" in q
+        or "eligible" in q and ("requirement" in q or "criteria" in q)
+        or "qualification requirements" in q
+        or "eligibility requirements" in q
         or "qualification criteria" in q
         or "qualification requirement" in q
         or "qualifications" in q
@@ -1063,6 +1114,30 @@ FIELD_ALIASES = {
         "earnest money deposit amount",
     ],
 
+    "emd_exemption": [
+        "emd exemption",
+        "exemption from emd",
+        "earnest money deposit exemption",
+    ],
+
+    "bid_to_ra": [
+        "bid to ra enabled",
+        "bid to ra",
+        "reverse auction enabled",
+    ],
+
+    "grievance_contact": [
+        "contact details of grievance redressal",
+        "grievance redressal contact details",
+        "grievance redressal",
+    ],
+
+    "start_date": [
+        "dated",
+        "tender date",
+        "document date",
+    ],
+
     "bid_opening": [
         "bid opening date/time",
         "bid opening date",
@@ -1457,6 +1532,10 @@ ELIGIBILITY_PHRASES = {
     "experience": [
         "experience criteria",
         "past experience",
+        "years of past experience required",
+        "experience required",
+        "relaxation for years of experience",
+        "relaxation from experience criteria",
         "regularly, manufactured and supplied",
         "relevant contracts",
         "delivery acceptance certificates",
@@ -1468,6 +1547,8 @@ ELIGIBILITY_PHRASES = {
     "turnover": [
         "minimum average annual turnover",
         "minimum average annual financial turnover",
+        "turnover eligibility criteria",
+        "relaxation from turnover criteria",
         "bidder turn over criteria",
         "bidder turnover criteria",
         "financial turnover",
@@ -1951,6 +2032,7 @@ def semantic_search(
 
 def retrieve(
     query: str,
+    selected_bid_number: Optional[str] = None,
 ) -> List[Dict[str, Any]]:
 
     query = str(
@@ -1964,16 +2046,23 @@ def retrieve(
     # BID
     # --------------------------------------------------------
 
-    bid_number = detect_bid_number(
-        query
-    )
+    # The tender selected in the UI is the scope for this request.
+    # Fall back to a bid number written in the question for CLI/backward compatibility.
+    bid_number = None
+    if selected_bid_number:
+        selected_match = re.search(
+            r"\bGEM/\d{4}/B/\d+\b",
+            str(selected_bid_number).strip(),
+            flags=re.IGNORECASE,
+        )
+        if selected_match:
+            bid_number = selected_match.group(0).upper()
 
     if not bid_number:
+        bid_number = detect_bid_number(query)
 
-        print(
-            "No bid number detected."
-        )
-
+    if not bid_number:
+        print("No selected tender or bid number detected.")
         return []
 
     # --------------------------------------------------------
@@ -1983,6 +2072,22 @@ def retrieve(
     query_type = detect_query_type(
         query
     )
+
+    if query_type is None:
+        q = normalize_text(query)
+        tender_terms = (
+            "tender", "bid", "bidder", "seller", "buyer", "gem/",
+            "eligibility", "qualification", "turnover", "experience",
+            "emd", "earnest money", "warranty", "delivery", "payment",
+            "inspection", "certificate", "documents", "purchase preference",
+            "local supplier", "reverse auction", "submission deadline",
+            "beneficiary", "product", "item category", "department",
+            "ministry", "organisation", "organization", "office", "contract",
+            "performance security", "e-pbg", "mse", "startup",
+        )
+        if not any(term in q for term in tender_terms):
+            print("Query is not tender-related; returning no results.")
+            return []
 
     print(
         f"Detected Bid       : {bid_number}"
@@ -2011,6 +2116,59 @@ def retrieve(
         return []
 
     # --------------------------------------------------------
+    # EMD EXEMPTION / EMD REQUIREMENT
+    # This search belongs in retrieve(), after query_type and
+    # bid_chunks have been defined. It must not run inside
+    # detect_query_type().
+    # --------------------------------------------------------
+
+    if query_type == "emd_exemption":
+        emd_results = []
+        for chunk in bid_chunks:
+            text = get_chunk_text(chunk)
+            if re.search(r"EMD\\s*(?:Detail|Exemption)", text, flags=re.IGNORECASE):
+                emd_results.append(
+                    make_result(
+                        chunk=chunk,
+                        score=115.0,
+                        field="EMD Detail",
+                        value="",
+                        match_type="emd_detail_context",
+                    )
+                )
+        if emd_results:
+            print("Retrieval mode      : EMD EXEMPTION CONTEXT")
+            return emd_results[:TOP_K]
+
+    # --------------------------------------------------------
+    # START DATE: this tender template prints "Dated: DD-MM-YYYY"
+    # in the page header instead of a field named "Start Date".
+    # Search only chunks belonging to the requested bid.
+    # --------------------------------------------------------
+
+    if query_type == "start_date":
+        date_results = []
+        for chunk in bid_chunks:
+            text = get_chunk_text(chunk)
+            match = re.search(
+                r"\bDated\s*:\s*(\d{2}-\d{2}-\d{4})",
+                text,
+                flags=re.IGNORECASE,
+            )
+            if match:
+                date_results.append(
+                    make_result(
+                        chunk=chunk,
+                        score=120.0,
+                        field="Dated",
+                        value=match.group(1),
+                        match_type="header_date",
+                    )
+                )
+        if date_results:
+            return date_results[:TOP_K]
+
+    # --------------------------------------------------------
     # ELIGIBILITY
     # --------------------------------------------------------
 
@@ -2018,8 +2176,95 @@ def retrieve(
 
         results = eligibility_search(
             bid_chunks,
-            top_k=ELIGIBILITY_TOP_K,
+            top_k=max(ELIGIBILITY_TOP_K, 24),
         )
+
+        # Add relevant tender chunks that use alternate/OCR-noisy wording.
+        # The category scorer intentionally uses a finite phrase list, so this
+        # second pass prevents valid eligibility clauses from being dropped.
+        eligibility_terms = (
+            "years of past experience required",
+            "minimum average annual turnover",
+            "turnover eligibility criteria",
+            "relaxation for years of experience",
+            "relaxation from experience criteria",
+            "relaxation from turnover criteria",
+            "mse relaxation",
+            "startup relaxation",
+            "document required from seller",
+            "supporting documents to prove",
+            "eligibility criteria",
+            "eligible to bid",
+            "quality and technical specifications",
+            "financial standing",
+            "net worth",
+            "registration / empanelment requirement",
+            "purchase preference to micro and small enterprises",
+            "land border",
+        )
+        existing_ids = {
+            str(result.get("chunk_id") or result.get("chunk", {}).get("chunk_id") or "")
+            for result in results
+        }
+        for chunk in bid_chunks:
+            text = normalize_text(get_chunk_text(chunk))
+            chunk_id = str(chunk.get("chunk_id") or "")
+            if chunk_id in existing_ids:
+                continue
+            if any(normalize_text(term) in text for term in eligibility_terms):
+                results.append(
+                    make_result(
+                        chunk=chunk,
+                        score=1.0,
+                        match_type="eligibility_text_fallback",
+                        extra={"eligibility_categories": ["raw_text_fallback"]},
+                    )
+                )
+                existing_ids.add(chunk_id)
+
+        # Fallback: some GeM/OCR tenders keep eligibility data in the
+        # first-page table but the category scorer may not recognize the
+        # noisy OCR field labels. Never discard those chunks for an
+        # eligibility question when the selected bid has matching content.
+        if not results:
+            eligibility_terms = (
+                "past experience",
+                "years of past experience required",
+                "experience required",
+                "experience criteria",
+                "relaxation from experience criteria",
+                "minimum average annual turnover",
+                "turnover eligibility criteria",
+                "relaxation from turnover criteria",
+                "mse relaxation",
+                "startup relaxation",
+                "relaxation for years of experience",
+                "document required from seller",
+                "supporting documents to prove",
+                "eligibility criteria",
+                "eligible to bid",
+                "qualification criteria",
+                "quality and technical specifications",
+                "financial standing",
+                "net worth",
+                "registration / empanelment requirement",
+                "land border",
+                "purchase preference to micro and small enterprises",
+            )
+            fallback_chunks = []
+            for chunk in bid_chunks:
+                text = normalize_text(get_chunk_text(chunk))
+                if any(normalize_text(term) in text for term in eligibility_terms):
+                    fallback_chunks.append(chunk)
+            results = [
+                make_result(
+                    chunk=chunk,
+                    score=1.0,
+                    match_type="eligibility_text_fallback",
+                    extra={"eligibility_categories": ["raw_text_fallback"]},
+                )
+                for chunk in fallback_chunks[:max(ELIGIBILITY_TOP_K, 8)]
+            ]
 
         print(
             "Retrieval mode      : "

@@ -281,6 +281,64 @@ def answer_exact(
         return None
 
     # ========================================================
+    # HEADER / TENDER DATE
+    # ========================================================
+
+    if question_type == "start_date":
+        for result in results:
+            value = direct_answer(result)
+            if value and re.fullmatch(r"\d{2}-\d{2}-\d{4}", value):
+                return f"The tender document date is {value}."
+            match = re.search(
+                r"\bDated\s*:\s*(\d{2}-\d{2}-\d{4})",
+                get_text(result),
+                flags=re.IGNORECASE,
+            )
+            if match:
+                return f"The tender document date is {match.group(1)}."
+
+    # ========================================================
+    # BID TO RA / REVERSE AUCTION
+    # ========================================================
+
+    elif question_type == "bid_to_ra":
+        result = find_field(
+            results,
+            ["Bid to RA enabled", "Bid to RA", "Reverse Auction Enabled"],
+        )
+        if result:
+            return f"Bid to RA (reverse auction) is {direct_answer(result)}."
+        for result in results:
+            match = re.search(
+                r"Bid to RA enabled\s*\|\s*(Yes|No)",
+                get_text(result),
+                flags=re.IGNORECASE,
+            )
+            if match:
+                return f"Bid to RA (reverse auction) is {match.group(1)}."
+
+    # ========================================================
+    # GRIEVANCE REDRESSAL CONTACT
+    # ========================================================
+
+    elif question_type == "grievance_contact":
+        result = find_field(
+            results,
+            ["Contact details of Grievance redressal", "Grievance redressal"],
+        )
+        if result:
+            return f"Grievance redressal contact details: {direct_answer(result)}"
+        for result in results:
+            text = get_text(result)
+            match = re.search(
+                r"Contact details of Grievance redressal\s*\|\s*(.*?)(?=\s+(?:Total Quantity|Item Category|GeMARPTS)|$)",
+                text,
+                flags=re.IGNORECASE | re.DOTALL,
+            )
+            if match:
+                return "Grievance redressal contact details: " + match.group(1).strip()
+
+    # ========================================================
     # EMD
     # ========================================================
 
@@ -909,7 +967,11 @@ def answer_documents(
             get_field(result)
         )
 
-        if "document required from seller" not in field:
+        if not (
+            "document required from seller" in field
+            or "documents required from seller" in field
+            or field.strip() in {"document required", "documents required"}
+        ):
             continue
 
         value = get_value(result)
@@ -962,7 +1024,7 @@ def answer_documents(
         text = get_text(result)
 
         match = re.search(
-            r"Document required from seller\s*\|\s*"
+            r"Document(?:s)? required(?: from seller)?\s*\|\s*"
             r"(.*?)(?:\s*\*In case any bidder|$)",
             text,
             flags=re.IGNORECASE,
@@ -1292,6 +1354,31 @@ def answer_emd_exemption(
                 "The EMD exemption information is:\n"
                 + text.strip()
             )
+
+    # GeM bid documents may not contain a literal "EMD EXEMPTION"
+    # label. In that case report the explicit EMD Detail -> Required value,
+    # without claiming a separate exemption that the document does not state.
+    for result in results:
+        text = get_text(result)
+        if re.search(r"EMD Detail", text, flags=re.IGNORECASE):
+            match = re.search(
+                r"(?:EMD Detail.{0,250}?Required\s*\|\s*(Yes|No)|Required\s*\|\s*(Yes|No).{0,100}?EMD Detail)",
+                text,
+                flags=re.IGNORECASE | re.DOTALL,
+            )
+            if match:
+                required = (match.group(1) or match.group(2)).capitalize()
+                if required == "No":
+                    return (
+                        "The tender states that EMD is not required "
+                        "(EMD Detail — Required: No). It does not specify "
+                        "a separate EMD exemption field."
+                    )
+                return (
+                    "The tender states that EMD is required "
+                    "(EMD Detail — Required: Yes). No separate EMD "
+                    "exemption value was found."
+                )
 
     return None
 
@@ -2343,6 +2430,28 @@ def extract_relaxation(
             if match:
                 startup = match.group(1).strip()
 
+        # GeM bid-summary chunks often use these exact field labels instead
+        # of "MSE Purchase Preference" / "Startup Purchase Preference".
+        if mse is None:
+            match = re.search(
+                r"MSE\s+Relaxation\s+for\s+Years(?:\s+of)?\s+Experience"
+                r"(?:\s+and\s+Turnover)?\s*\|\s*([^|\r\n]+)",
+                text,
+                flags=re.IGNORECASE,
+            )
+            if match:
+                mse = match.group(1).strip()
+
+        if startup is None:
+            match = re.search(
+                r"Startup\s+Relaxation\s+for\s+Years(?:\s+of)?\s+Experience"
+                r"(?:\s+and\s+Turnover)?\s*\|\s*([^|\r\n]+)",
+                text,
+                flags=re.IGNORECASE,
+            )
+            if match:
+                startup = match.group(1).strip()
+
     return {
         "mse": mse,
         "startup": startup,
@@ -2361,6 +2470,9 @@ def answer_eligibility(
         return None
 
     sections = []
+    relaxation = extract_relaxation(results)
+    mse_relaxation = relaxation.get("mse")
+    startup_relaxation = relaxation.get("startup")
 
     # ========================================================
     # 1. EXPERIENCE
@@ -2565,38 +2677,106 @@ def answer_eligibility(
     # 8. MSE / STARTUP
     # ========================================================
 
-    relaxation = extract_relaxation(
-        results
-    )
+    if mse_relaxation or startup_relaxation:
+        lines = ["8. MSE / startup relaxation:"]
+        if mse_relaxation:
+            lines.append(f"   - MSE relaxation: {mse_relaxation}")
+        if startup_relaxation:
+            lines.append(f"   - Startup relaxation: {startup_relaxation}")
+        sections.append("\n".join(lines))
 
-    mse = relaxation["mse"]
-    startup = relaxation["startup"]
+    # --------------------------------------------------------
+    # DETERMINISTIC FALLBACK FROM RAW CHUNK TEXT / STRUCTURED FIELDS
+    # --------------------------------------------------------
+    # Some GeM chunks store eligibility values in structured_fields while
+    # the result wrapper's top-level field/value are empty. Parse the actual
+    # selected-tender chunks directly so eligibility does not incorrectly
+    # fall back to NOT_AVAILABLE when the data is present.
+    raw_text_parts = []
+    structured_pairs = []
+    for result in results:
+        chunk = get_chunk(result)
+        raw_text_parts.append(get_text(result))
+        raw_text_parts.append(str(result.get("text", "") or ""))
+        raw_text_parts.append(str(chunk.get("embedding_text", "") or ""))
+        for field_item in chunk.get("structured_fields", []) or []:
+            if isinstance(field_item, dict):
+                field_name = str(field_item.get("field", "") or field_item.get("normalized_field", ""))
+                field_value = str(field_item.get("value", "") or "").strip()
+                if field_name and field_value:
+                    structured_pairs.append((field_name, field_value))
+                    raw_text_parts.append(f"{field_name} | {field_value}")
 
-    if (
-        mse is not None
-        or
-        startup is not None
-    ):
+    raw_text = "\n".join(part for part in raw_text_parts if part)
+    normalized_raw = normalize(raw_text)
 
-        lines = [
-            "8. Relaxation:"
-        ]
-
-        if mse is not None:
-
-            lines.append(
-                f"   - MSE relaxation: {mse}"
-            )
-
-        if startup is not None:
-
-            lines.append(
-                f"   - Startup relaxation: {startup}"
-            )
-
-        sections.append(
-            "\n".join(lines)
+    # Experience years, e.g. "Years of Past Experience ... | 3 Year (s)".
+    if not any("Past experience:" in section for section in sections):
+        exp_match = re.search(
+            r"Years\s+of\s+Past\s+Experience\s+Required[^|\r\n]*\|\s*([^|\r\n]+)",
+            raw_text,
+            flags=re.IGNORECASE,
         )
+        if exp_match:
+            sections.append("1. Past experience:\n   - Required experience: " + exp_match.group(1).strip())
+
+    # Turnover can have descriptive text between "Turnover" and the pipe.
+    turnover_match = re.search(
+        r"Minimum\s+Average\s+Annual\s+Turnover[^|\r\n]*\|\s*([^|\r\n]+)",
+        raw_text,
+        flags=re.IGNORECASE,
+    )
+    if turnover_match and not any("Minimum average annual turnover" in section for section in sections):
+        turnover_value = turnover_match.group(1).strip()
+        sections.append("2. Minimum average annual turnover:\n   - " + turnover_value)
+
+    turnover_criteria_match = re.search(
+        r"Turnover\s+eligibility\s+criteria\s*\|\s*([^|\r\n]+)",
+        raw_text,
+        flags=re.IGNORECASE,
+    )
+    if turnover_criteria_match:
+        criterion = turnover_criteria_match.group(1).strip()
+        if not any("Turnover eligibility criteria" in section for section in sections):
+            sections.append("   - Turnover eligibility criteria: " + criterion)
+
+    # Relaxation labels are noisy in OCR, so allow optional OCR characters
+    # between the label words and use structured fields when available.
+    mse_value = mse_relaxation
+    startup_value = startup_relaxation
+    for field_name, field_value in structured_pairs:
+        field_norm = normalize(field_name)
+        if "mse" in field_norm and "relaxation" in field_norm and "experience" in field_norm:
+            mse_value = field_value
+        if "startup" in field_norm and "relaxation" in field_norm and "experience" in field_norm:
+            startup_value = field_value
+
+    if mse_value is None:
+        m = re.search(r"MSE\s+Relaxation\s+for\s+Years\s+of\s+Experience(?:\s+and\s+Turnover)?\s*\|\s*([^|\r\n]+)", raw_text, re.IGNORECASE)
+        if m:
+            mse_value = m.group(1).strip()
+    if startup_value is None:
+        m = re.search(r"Startup\s+Relaxation\s+for\s+Years\s+of\s+Experience(?:\s+and\s+Turnover)?\s*\|\s*([^|\r\n]+)", raw_text, re.IGNORECASE)
+        if m:
+            startup_value = m.group(1).strip()
+
+    if mse_value or startup_value:
+        lines = ["8. MSE / startup relaxation:"]
+        if mse_value:
+            lines.append(f"   - MSE relaxation for experience and turnover: {mse_value}")
+        if startup_value:
+            lines.append(f"   - Startup relaxation for experience and turnover: {startup_value}")
+        if not any("MSE / startup relaxation:" in section for section in sections):
+            sections.append("\n".join(lines))
+
+    # Required seller documents are often stored as structured fields.
+    docs_value = None
+    for field_name, field_value in structured_pairs:
+        if "document required from seller" in normalize(field_name):
+            docs_value = field_value
+            break
+    if docs_value and not any("Documents required:" in section for section in sections):
+        sections.append("6. Documents required:\n   - " + docs_value)
 
     if not sections:
         return None
@@ -2788,6 +2968,102 @@ def ensure_first_page_for_eligibility(
     return [
         wrapped
     ] + results
+
+
+def ensure_eligibility_evidence(
+    results: List[Dict[str, Any]],
+    bid_number: str,
+) -> List[Dict[str, Any]]:
+    """
+    Recover eligibility-related chunks for the selected bid when semantic /
+    category retrieval returns only a partial set. This is deliberately scoped
+    to the selected bid and reads the same processed chunks.json used by the
+    retriever.
+    """
+    chunks_path = (
+        PROJECT_ROOT
+        / "data"
+        / "processed"
+        / "chunks"
+        / "chunks.json"
+    )
+    if not chunks_path.exists():
+        return results
+
+    terms = (
+        "years of past experience required",
+        "experience criteria",
+        "relaxation from experience criteria",
+        "minimum average annual turnover",
+        "turnover eligibility criteria",
+        "relaxation from turnover criteria",
+        "mse relaxation",
+        "startup relaxation",
+        "relaxation for years of experience",
+        "document required from seller",
+        "supporting documents to prove",
+        "eligibility criteria",
+        "eligible to bid",
+        "quality and technical specifications",
+        "financial standing",
+        "net worth",
+        "registration / empanelment requirement",
+        "purchase preference to micro and small enterprises",
+        "land border",
+    )
+
+    try:
+        with chunks_path.open("r", encoding="utf-8") as file:
+            data = json.load(file)
+    except Exception as exc:
+        print(f"Warning: Could not expand eligibility evidence: {exc}")
+        return results
+
+    chunks = data if isinstance(data, list) else (
+        data.get("chunks") or data.get("data") or []
+        if isinstance(data, dict) else []
+    )
+    target_bid = str(bid_number or "").strip().upper()
+    existing_ids = {
+        get_chunk_id(result)
+        for result in results
+        if get_chunk_id(result)
+    }
+
+    expanded = list(results)
+    for chunk in chunks:
+        if not isinstance(chunk, dict):
+            continue
+        chunk_bid = str(chunk.get("bid_number") or "").strip().upper()
+        if chunk_bid != target_bid:
+            continue
+
+        chunk_id = str(chunk.get("chunk_id") or "").strip()
+        if not chunk_id or chunk_id in existing_ids:
+            continue
+
+        text = " ".join([
+            str(chunk.get("text") or ""),
+            str(chunk.get("embedding_text") or ""),
+            " ".join(
+                f"{item.get('field', '')} {item.get('value', '')}"
+                for item in (chunk.get("structured_fields") or [])
+                if isinstance(item, dict)
+            ),
+        ]).lower()
+
+        if any(term in text for term in terms):
+            expanded.append({
+                "chunk": chunk,
+                "chunk_id": chunk_id,
+                "bid_number": target_bid,
+                "score": 1.0,
+                "retrieval_mode": "ELIGIBILITY_EVIDENCE_FALLBACK",
+                "match_type": "eligibility_text_fallback",
+            })
+            existing_ids.add(chunk_id)
+
+    return expanded
 
 
 # ============================================================
@@ -3124,46 +3400,73 @@ def format_sources(
 # ANSWER QUESTION
 # ============================================================
 
+def is_tender_related_question(question: str) -> bool:
+    """Conservatively reject clearly off-topic questions before retrieval."""
+    q = normalize(question)
+    tender_terms = (
+        "tender", "bid", "bidder", "seller", "buyer", "gem/",
+        "eligibility", "qualification", "turnover", "experience",
+        "emd", "earnest money", "warranty", "delivery", "payment",
+        "inspection", "certificate", "certification", "documents required",
+        "documents to upload", "purchase preference", "local supplier",
+        "reverse auction", "bid opening", "bid end", "closing date",
+        "submission deadline", "beneficiary", "product", "item category",
+        "department", "ministry", "organisation", "organization", "office",
+        "technical clarification", "auto extension", "past experience",
+        "contract", "geM", "performance security", "e-pbg", "mse", "startup",
+    )
+    return any(term in q for term in tender_terms)
+
+
 def answer_question(
     question: str,
+    selected_bid_number: Optional[str] = None,
 ) -> Dict[str, Any]:
 
-    question = str(
-        question
-    ).strip()
+    question = str(question).strip()
 
-    # ========================================================
-    # BID NUMBER
-    # ========================================================
+    # Detect the query type before requiring a bid number, so unrelated
+    # questions such as weather receive the required NOT_AVAILABLE response.
+    question_type = detect_query_type(question)
 
-    bid_number = detect_bid_number(
-        question
-    )
-
-    if not bid_number:
-
+    if question_type is None and not is_tender_related_question(question):
         return {
             "success": False,
-            "requires_bid_number": True,
+            "requires_bid_number": False,
             "query": question,
-            "query_type": "missing_bid_number",
-            "bid_number": None,
-            "answer": (
-                "Please provide the bid number "
-                "(for example, GEM/2026/B/7442665) "
-                "so I can identify the correct tender."
-            ),
+            "query_type": "unrelated",
+            "bid_number": detect_bid_number(question),
+            "answer": NOT_AVAILABLE,
             "results": [],
             "sources": [],
         }
 
-    # ========================================================
-    # QUERY TYPE
-    # ========================================================
+    # Use the bid in the question if present; otherwise use the tender
+    # selected in the UI/API request. Do not silently choose among all bids.
+    bid_number = detect_bid_number(question)
+    if not bid_number and selected_bid_number:
+        selected_match = re.search(
+            r"\bGEM/\d{4}/B/\d+\b",
+            str(selected_bid_number).strip(),
+            flags=re.IGNORECASE,
+        )
+        if selected_match:
+            bid_number = selected_match.group(0).upper()
 
-    question_type = detect_query_type(
-        question
-    )
+    if not bid_number:
+        return {
+            "success": False,
+            "requires_bid_number": True,
+            "query": question,
+            "query_type": question_type or "missing_bid_number",
+            "bid_number": None,
+            "answer": (
+                "Please select a tender or provide its bid number "
+                "(for example, GEM/2026/B/8065620)."
+            ),
+            "results": [],
+            "sources": [],
+        }
 
     # ========================================================
     # RETRIEVE
@@ -3172,7 +3475,8 @@ def answer_question(
     try:
 
         results = retrieve(
-            question
+            question,
+            selected_bid_number=bid_number,
         )
 
     except Exception as exc:
@@ -3183,7 +3487,7 @@ def answer_question(
             "query": question,
             "query_type": question_type,
             "bid_number": bid_number,
-            "answer": f"Retrieval failed: {exc}",
+            "answer": NOT_AVAILABLE,
             "results": [],
             "sources": [],
         }
@@ -3214,6 +3518,10 @@ def answer_question(
             results,
             bid_number,
         )
+        results = ensure_eligibility_evidence(
+            results,
+            bid_number,
+        )
 
     # ========================================================
     # NO RESULTS
@@ -3238,6 +3546,9 @@ def answer_question(
 
     exact_types = {
         "emd",
+        "start_date",
+        "bid_to_ra",
+        "grievance_contact",
         "bid_opening",
         "bid_end",
         "bid_validity",
@@ -3309,12 +3620,13 @@ def answer_question(
 
     if question_type == "eligibility":
 
-        answer = answer_eligibility(
-            results
-        )
+        try:
+            answer = answer_eligibility(results)
+        except Exception as exc:
+            print(f"Eligibility answer extraction failed: {exc}")
+            answer = None
 
         if answer:
-
             return {
                 "success": True,
                 "requires_bid_number": False,
@@ -3323,10 +3635,19 @@ def answer_question(
                 "bid_number": bid_number,
                 "answer": clean_answer(answer),
                 "results": results,
-                "sources": format_sources(
-                    results
-                ),
+                "sources": format_sources(results),
             }
+
+        return {
+            "success": False,
+            "requires_bid_number": False,
+            "query": question,
+            "query_type": question_type,
+            "bid_number": bid_number,
+            "answer": NOT_AVAILABLE,
+            "results": results,
+            "sources": format_sources(results),
+        }
 
     # ========================================================
     # DOCUMENTS
@@ -3594,6 +3915,14 @@ def answer_question(
         question,
         context,
     )
+
+    if not answer or normalize(answer) in {
+        "sorry, i couldn't process your question right now. please try again.",
+        "i don't know",
+        "i do not know",
+        "not found",
+    }:
+        answer = NOT_AVAILABLE
 
     return {
         "success": True,

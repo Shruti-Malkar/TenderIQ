@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import json
 import re
 import secrets
 import subprocess
@@ -479,34 +480,28 @@ async def chat(
             detail="Please enter a question.",
         )
 
-    full_question = f"{question} for {body.tender_id}"
-
+    # Keep the raw question separate from the selected tender. Appending the
+    # bid number to the question made off-topic checks misclassify every query
+    # as tender-related and also obscured where the selected bid came from.
     try:
         result = await run_in_threadpool(
             core.answer_question,
-            full_question,
+            question,
+            selected_bid_number=body.tender_id,
         )
 
-        answer = (
-            result.get("answer")
-            or (
-                "I couldn't find an answer in the selected "
-                "tender document."
-            )
-        )
+        answer = result.get("answer") if isinstance(result, dict) else None
+        if not isinstance(answer, str) or not answer.strip():
+            answer = "The information is not available in the retrieved tender documents."
 
-        return {
-            "answer": answer,
-        }
+        return {"answer": answer.strip()}
 
     except Exception as exc:
-        print(f"Chat processing error: {exc}")
-
+        # Keep diagnostic detail in backend logs, never show a generic apology
+        # or internal exception to the user.
+        print(f"Chat processing error: {exc!r}")
         return {
-            "answer": (
-                "Sorry, I couldn't process your question "
-                "right now. Please try again."
-            )
+            "answer": "The information is not available in the retrieved tender documents."
         }
 
 
@@ -554,6 +549,77 @@ def read_all_notifications(
 # UPLOAD AND PROCESS A NEW TENDER PDF
 # ============================================================
 
+def _extract_bid_numbers_from_pdf_bytes(content: bytes) -> set[str]:
+    """Extract GeM bid numbers from an uploaded PDF without relying on its filename."""
+    text_parts = []
+    try:
+        import fitz  # PyMuPDF, already used by the document pipeline
+        with fitz.open(stream=content, filetype="pdf") as document:
+            for page in document:
+                text_parts.append(page.get_text())
+    except Exception:
+        # Fallback can still find IDs in PDFs whose text is stored plainly.
+        text_parts.append(content.decode("latin-1", errors="ignore"))
+
+    searchable_text = "\\n".join(text_parts)
+    return {
+        match.group(0).upper()
+        for match in re.finditer(
+            r"\\bGEM\\s*/\\s*\\d{4}\\s*/\\s*B\\s*/\\s*\\d+\\b",
+            searchable_text,
+            re.IGNORECASE,
+        )
+    }
+
+
+def _existing_bid_numbers_from_chunks(chunks_path: Path) -> set[str]:
+    """Read existing tender IDs from the canonical production chunks.json."""
+    if not chunks_path.is_file():
+        return set()
+
+    try:
+        with chunks_path.open("r", encoding="utf-8") as handle:
+            payload = json.load(handle)
+    except (OSError, json.JSONDecodeError):
+        # Do not incorrectly label a tender as a duplicate if the file
+        # cannot be read; the indexing pipeline will report data problems.
+        return set()
+
+    chunks = payload.get("chunks", []) if isinstance(payload, dict) else payload
+    if not isinstance(chunks, list):
+        return set()
+
+    existing = set()
+    for chunk in chunks:
+        if not isinstance(chunk, dict):
+            continue
+
+        for key in ("bid_number", "tender_id"):
+            value = str(chunk.get(key) or "").strip().upper()
+            match = re.search(
+                r"\\bGEM\\s*/\\s*\\d{4}\\s*/\\s*B\\s*/\\s*\\d+\\b",
+                value,
+                re.IGNORECASE,
+            )
+            if match:
+                existing.add(re.sub(r"\\s+", "", match.group(0)).upper())
+
+        # Some chunk formats keep the bid number only in serialized metadata.
+        serialized = json.dumps(chunk, ensure_ascii=False)
+        for match in re.finditer(
+            r"\\bGEM\\s*/\\s*\\d{4}\\s*/\\s*B\\s*/\\s*\\d+\\b",
+            serialized,
+            re.IGNORECASE,
+        ):
+            existing.add(re.sub(r"\\s+", "", match.group(0)).upper())
+
+    return existing
+
+
+def _canonical_bid_number(value: str) -> str:
+    return re.sub(r"\\s+", "", value).upper()
+
+
 @app.post("/api/tenders/upload")
 async def upload_tender(
     file: UploadFile = File(...),
@@ -578,17 +644,6 @@ async def upload_tender(
         exist_ok=True,
     )
 
-    destination = upload_dir / filename
-
-    if destination.exists():
-        raise HTTPException(
-            status_code=409,
-            detail=(
-                f"'{filename}' already exists in the upload "
-                "folder. Please use a different filename."
-            ),
-        )
-
     content = await file.read()
 
     if not content.startswith(b"%PDF"):
@@ -599,6 +654,33 @@ async def upload_tender(
                 "a valid PDF."
             ),
         )
+
+    # Duplicate detection is based on the actual GeM bid number in
+    # production chunks.json, not on whether a filename exists in data/raw.
+    uploaded_bids = _extract_bid_numbers_from_pdf_bytes(content)
+    existing_bids = _existing_bid_numbers_from_chunks(core.PRODUCTION_CHUNKS)
+    duplicates = uploaded_bids & existing_bids
+
+    if duplicates:
+        duplicate_bid = sorted(duplicates)[0]
+        raise HTTPException(
+            status_code=409,
+            detail=(
+                f"Tender {duplicate_bid} is already indexed in chunks.json. "
+                "It has not been uploaded again."
+            ),
+        )
+
+    # A stale raw PDF (for example, left behind after a failed run) must
+    # not block a new upload. Keep both files by selecting a unique filename.
+    destination = upload_dir / filename
+    if destination.exists():
+        stem = Path(filename).stem
+        suffix = Path(filename).suffix
+        counter = 1
+        while destination.exists():
+            destination = upload_dir / f"{stem}_upload_{counter}{suffix}"
+            counter += 1
 
     destination.write_bytes(content)
 
