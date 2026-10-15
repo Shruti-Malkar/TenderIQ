@@ -43,7 +43,7 @@ EMBEDDINGS_FILE = PROJECT_ROOT / "data/processed/embeddings/embeddings.npy"
 FAISS_FILE = PROJECT_ROOT / "data/processed/vector_store/faiss.index"
 BACKUP_ROOT = PROJECT_ROOT / "data/processed/backups"
 
-EXPECTED_DIMENSION = 384
+EXPECTED_DIMENSION = 768
 BID_END_FIELD_NAMES = {
     "bid end date time",
     "bid end date",
@@ -447,7 +447,7 @@ def cleanup_expired_tenders(
     else:
         retained_embeddings = np.empty((0, embeddings.shape[1]), dtype=np.float32)
 
-    # The project indexer uses IndexFlatIP over normalized 384-d BGE embeddings.
+    # The project indexer uses IndexFlatIP over normalized 768-d BGE embeddings.
     # Rebuild rather than relying on remove_ids support or stale internal IDs.
     rebuilt_index = faiss.IndexFlatIP(embeddings.shape[1])
     if len(retained_embeddings):

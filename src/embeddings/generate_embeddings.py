@@ -4,11 +4,15 @@ import argparse
 import json
 import os
 import sys
+import time
 from pathlib import Path
 from typing import Any, Dict, List
 
 import numpy as np
-from sentence_transformers import SentenceTransformer
+import requests
+
+from dotenv import load_dotenv
+load_dotenv()
 
 
 # ============================================================
@@ -85,21 +89,21 @@ MAPPING_FILE = Path(args.mapping_output).resolve()
 EMBEDDINGS_DIR = EMBEDDINGS_FILE.parent
 
 # ============================================================
-# MODEL
+# HOSTED EMBEDDING API
 # ============================================================
 
-# Keep this the same model that your retrieval pipeline expects.
-MODEL_NAME = os.getenv(
-    "EMBEDDING_MODEL",
-    "BAAI/bge-small-en-v1.5",
-)
+# Jina's hosted API. Its vectors are 768-dimensional, unlike BGE-small's
+# 384-dimensional vectors. Query-time embeddings MUST use this same model.
+MODEL_NAME = os.getenv("EMBEDDING_MODEL", "jina-embeddings-v2-base-en")
+API_URL = "https://api.jina.ai/v1/embeddings"
+API_KEY_ENV = "JINA_API_KEY"
 
 
 # ============================================================
 # EMBEDDING CONFIG
 # ============================================================
 
-BATCH_SIZE = 32
+BATCH_SIZE = 16  # conservative API request batch size
 
 NORMALIZE_EMBEDDINGS = True
 
@@ -365,51 +369,99 @@ def get_embedding_texts(
 # CREATE EMBEDDINGS
 # ============================================================
 
-def generate_embeddings(
-    model: SentenceTransformer,
-    texts: List[str],
-) -> np.ndarray:
+def generate_embeddings(texts: List[str]) -> np.ndarray:
+    """Generate document vectors using Jina's hosted embeddings API."""
+    api_key = os.getenv(API_KEY_ENV)
+    if not api_key:
+        raise EnvironmentError(
+            f"Missing {API_KEY_ENV}. Set this environment variable to your Jina API key."
+        )
+    if not texts:
+        raise ValueError("No texts were provided for embedding generation.")
 
-    print()
-    print(
-        "Generating embeddings..."
-    )
+    print("\\nGenerating embeddings through Jina API...")
+    print(f"Model: {MODEL_NAME}")
+    print(f"Texts: {len(texts)}")
+    print(f"Batch size: {BATCH_SIZE}")
+    print(f"Normalize: {NORMALIZE_EMBEDDINGS}")
 
-    print(
-        f"Texts: {len(texts)}"
-    )
+    all_embeddings = []
+    total_batches = (len(texts) + BATCH_SIZE - 1) // BATCH_SIZE
 
-    print(
-        f"Batch size: {BATCH_SIZE}"
-    )
+    with requests.Session() as session:
+        session.headers.update({
+            "Authorization": f"Bearer {api_key}",
+            "Content-Type": "application/json",
+            "Accept": "application/json",
+        })
 
-    print(
-        f"Normalize: "
-        f"{NORMALIZE_EMBEDDINGS}"
-    )
+        for batch_start in range(0, len(texts), BATCH_SIZE):
+            batch = texts[batch_start:batch_start + BATCH_SIZE]
+            batch_number = batch_start // BATCH_SIZE + 1
+            payload = {
+                "model": MODEL_NAME,
+                "task": "retrieval.passage",
+                "input": batch,
+                "embedding_type": "float",
+            }
 
-    embeddings = model.encode(
-        texts,
+            for attempt in range(1, 5):
+                try:
+                    response = session.post(API_URL, json=payload, timeout=120)
+                except requests.RequestException as exc:
+                    if attempt == 4:
+                        raise RuntimeError(
+                            f"Network error on batch {batch_number}/{total_batches}: {exc}"
+                        ) from exc
+                    time.sleep(2 ** attempt)
+                    continue
 
-        batch_size=BATCH_SIZE,
+                if response.status_code == 429 or response.status_code >= 500:
+                    if attempt == 4:
+                        raise RuntimeError(
+                            f"Jina API error on batch {batch_number}: "
+                            f"HTTP {response.status_code}: {response.text[:1000]}"
+                        )
+                    retry_after = response.headers.get("Retry-After")
+                    try:
+                        wait = float(retry_after) if retry_after else 2 ** attempt
+                    except ValueError:
+                        wait = 2 ** attempt
+                    time.sleep(min(wait, 30))
+                    continue
 
-        show_progress_bar=SHOW_PROGRESS,
+                if not response.ok:
+                    raise RuntimeError(
+                        f"Jina API error HTTP {response.status_code}: "
+                        f"{response.text[:1500]}"
+                    )
+                break
 
-        convert_to_numpy=True,
+            try:
+                items = sorted(response.json()["data"], key=lambda item: item["index"])
+                vectors = [item["embedding"] for item in items]
+            except (ValueError, KeyError, TypeError) as exc:
+                raise RuntimeError(
+                    f"Unexpected Jina response: {response.text[:1000]}"
+                ) from exc
 
-        normalize_embeddings=
-            NORMALIZE_EMBEDDINGS,
+            if len(vectors) != len(batch):
+                raise RuntimeError(
+                    f"Batch {batch_number}: sent {len(batch)} texts, "
+                    f"received {len(vectors)} vectors."
+                )
 
-        # This avoids an unnecessary
-        # tensor copy for this pipeline.
-        convert_to_tensor=False,
-    )
+            all_embeddings.extend(vectors)
+            print(
+                f"Processed batch {batch_number}/{total_batches} "
+                f"({min(batch_start + len(batch), len(texts))}/{len(texts)})"
+            )
 
-    embeddings = np.asarray(
-        embeddings,
-        dtype=np.float32,
-    )
-
+    embeddings = np.asarray(all_embeddings, dtype=np.float32)
+    if NORMALIZE_EMBEDDINGS:
+        norms = np.linalg.norm(embeddings, axis=1, keepdims=True)
+        norms[norms == 0] = 1.0
+        embeddings = embeddings / norms
     return embeddings
 
 
@@ -779,32 +831,10 @@ def main():
     )
 
     # --------------------------------------------------------
-    # Load model.
+    # Generate embeddings using the hosted API.
     # --------------------------------------------------------
 
-    print()
-
-    print(
-        f"Loading model: "
-        f"{MODEL_NAME}"
-    )
-
-    model = SentenceTransformer(
-        MODEL_NAME
-    )
-
-    print(
-        "Model loaded."
-    )
-
-    # --------------------------------------------------------
-    # Generate embeddings.
-    # --------------------------------------------------------
-
-    embeddings = generate_embeddings(
-        model,
-        texts,
-    )
+    embeddings = generate_embeddings(texts)
 
     # --------------------------------------------------------
     # Validate embeddings.

@@ -14,7 +14,7 @@ import numpy as np
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 
-EXPECTED_DIMENSION = 384
+EXPECTED_DIMENSION = 768
 NORMALIZATION_TOLERANCE = 1e-3
 
 

@@ -1,0 +1,937 @@
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import sys
+from pathlib import Path
+from typing import Any, Dict, List
+
+import numpy as np
+from sentence_transformers import SentenceTransformer
+
+
+# ============================================================
+# PATH SETUP
+# ============================================================
+
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
+
+if str(PROJECT_ROOT) not in sys.path:
+    sys.path.insert(0, str(PROJECT_ROOT))
+
+
+# ============================================================
+# PATHS
+# ============================================================
+
+CHUNKS_FILE = (
+    PROJECT_ROOT
+    / "data"
+    / "processed"
+    / "chunks"
+    / "chunks.json"
+)
+
+EMBEDDINGS_DIR = (
+    PROJECT_ROOT
+    / "data"
+    / "processed"
+    / "embeddings"
+)
+
+EMBEDDINGS_FILE = (
+    EMBEDDINGS_DIR
+    / "embeddings.npy"
+)
+
+MAPPING_FILE = (
+    EMBEDDINGS_DIR
+    / "chunk_mapping.json"
+)
+
+# ============================================================
+# COMMAND LINE ARGUMENTS
+# ============================================================
+
+parser = argparse.ArgumentParser(
+    description="Generate embeddings for tender chunks."
+)
+
+parser.add_argument(
+    "--chunks",
+    default=str(CHUNKS_FILE),
+    help="Path to chunks.json"
+)
+
+parser.add_argument(
+    "--embeddings-output",
+    default=str(EMBEDDINGS_FILE),
+    help="Path where embeddings.npy will be saved"
+)
+
+parser.add_argument(
+    "--mapping-output",
+    default=str(MAPPING_FILE),
+    help="Path where chunk_mapping.json will be saved"
+)
+
+args = parser.parse_args()
+
+CHUNKS_FILE = Path(args.chunks).resolve()
+EMBEDDINGS_FILE = Path(args.embeddings_output).resolve()
+MAPPING_FILE = Path(args.mapping_output).resolve()
+
+EMBEDDINGS_DIR = EMBEDDINGS_FILE.parent
+
+# ============================================================
+# MODEL
+# ============================================================
+
+# Keep this the same model that your retrieval pipeline expects.
+MODEL_NAME = os.getenv(
+    "EMBEDDING_MODEL",
+    "BAAI/bge-small-en-v1.5",
+)
+
+
+# ============================================================
+# EMBEDDING CONFIG
+# ============================================================
+
+BATCH_SIZE = 32
+
+NORMALIZE_EMBEDDINGS = True
+
+SHOW_PROGRESS = True
+
+
+# ============================================================
+# HINDI CHECK
+# ============================================================
+
+DEVANAGARI_RANGES = (
+    (0x0900, 0x097F),
+    (0xA8E0, 0xA8FF),
+)
+
+
+def contains_hindi(text: str) -> bool:
+    if not text:
+        return False
+
+    for char in text:
+        code = ord(char)
+
+        for start, end in DEVANAGARI_RANGES:
+
+            if start <= code <= end:
+                return True
+
+    return False
+
+
+# ============================================================
+# JSON LOADING
+# ============================================================
+
+def load_chunks() -> List[Dict[str, Any]]:
+
+    if not CHUNKS_FILE.exists():
+
+        raise FileNotFoundError(
+            f"chunks.json not found:\n"
+            f"{CHUNKS_FILE}"
+        )
+
+    with CHUNKS_FILE.open(
+        "r",
+        encoding="utf-8",
+    ) as file:
+
+        data = json.load(file)
+
+    if isinstance(data, dict):
+
+        chunks = data.get(
+            "chunks"
+        )
+
+    elif isinstance(data, list):
+
+        chunks = data
+
+    else:
+
+        raise ValueError(
+            "Invalid chunks.json format."
+        )
+
+    if not isinstance(
+        chunks,
+        list,
+    ):
+
+        raise ValueError(
+            "chunks.json does not contain "
+            "a valid 'chunks' list."
+        )
+
+    return chunks
+
+
+# ============================================================
+# VALIDATE CHUNKS
+# ============================================================
+
+def validate_chunks(
+    chunks: List[Dict[str, Any]]
+) -> None:
+
+    if not chunks:
+
+        raise ValueError(
+            "No chunks found in chunks.json."
+        )
+
+    expected_indices = list(
+        range(len(chunks))
+    )
+
+    actual_indices = []
+
+    chunk_ids = set()
+
+    for position, chunk in enumerate(
+        chunks
+    ):
+
+        if not isinstance(
+            chunk,
+            dict,
+        ):
+
+            raise ValueError(
+                f"Chunk {position} is not "
+                f"a JSON object."
+            )
+
+        # ----------------------------------------------------
+        # Chunk ID
+        # ----------------------------------------------------
+
+        chunk_id = chunk.get(
+            "chunk_id"
+        )
+
+        if not chunk_id:
+
+            raise ValueError(
+                f"Missing chunk_id at "
+                f"position {position}."
+            )
+
+        if chunk_id in chunk_ids:
+
+            raise ValueError(
+                f"Duplicate chunk_id: "
+                f"{chunk_id}"
+            )
+
+        chunk_ids.add(
+            chunk_id
+        )
+
+        # ----------------------------------------------------
+        # Vector index
+        # ----------------------------------------------------
+
+        vector_index = chunk.get(
+            "vector_index"
+        )
+
+        if vector_index is None:
+
+            raise ValueError(
+                f"Missing vector_index "
+                f"for {chunk_id}"
+            )
+
+        try:
+
+            vector_index = int(
+                vector_index
+            )
+
+        except (
+            ValueError,
+            TypeError,
+        ):
+
+            raise ValueError(
+                f"Invalid vector_index "
+                f"for {chunk_id}: "
+                f"{vector_index}"
+            )
+
+        actual_indices.append(
+            vector_index
+        )
+
+        if vector_index != position:
+
+            raise ValueError(
+                f"Vector ordering mismatch "
+                f"for {chunk_id}: "
+                f"expected {position}, "
+                f"got {vector_index}"
+            )
+
+        # ----------------------------------------------------
+        # Embedding text
+        # ----------------------------------------------------
+
+        embedding_text = chunk.get(
+            "embedding_text"
+        )
+
+        if not isinstance(
+            embedding_text,
+            str,
+        ):
+
+            raise ValueError(
+                f"Missing embedding_text "
+                f"for {chunk_id}"
+            )
+
+        embedding_text = (
+            embedding_text.strip()
+        )
+
+        if not embedding_text:
+
+            raise ValueError(
+                f"Empty embedding_text "
+                f"for {chunk_id}"
+            )
+
+        # ----------------------------------------------------
+        # Hindi must already be removed.
+        # ----------------------------------------------------
+
+        if contains_hindi(
+            embedding_text
+        ):
+
+            raise ValueError(
+                f"Hindi/Devanagari text "
+                f"found in embedding_text "
+                f"for {chunk_id}"
+            )
+
+    if actual_indices != expected_indices:
+
+        raise ValueError(
+            "Vector indices are not "
+            "continuous from 0 to N-1."
+        )
+
+
+# ============================================================
+# BUILD EMBEDDING TEXTS
+# ============================================================
+
+def get_embedding_texts(
+    chunks: List[Dict[str, Any]]
+) -> List[str]:
+
+    texts = []
+
+    for chunk in chunks:
+
+        text = chunk[
+            "embedding_text"
+        ].strip()
+
+        texts.append(
+            text
+        )
+
+    return texts
+
+
+# ============================================================
+# CREATE EMBEDDINGS
+# ============================================================
+
+def generate_embeddings(
+    model: SentenceTransformer,
+    texts: List[str],
+) -> np.ndarray:
+
+    print()
+    print(
+        "Generating embeddings..."
+    )
+
+    print(
+        f"Texts: {len(texts)}"
+    )
+
+    print(
+        f"Batch size: {BATCH_SIZE}"
+    )
+
+    print(
+        f"Normalize: "
+        f"{NORMALIZE_EMBEDDINGS}"
+    )
+
+    embeddings = model.encode(
+        texts,
+
+        batch_size=BATCH_SIZE,
+
+        show_progress_bar=SHOW_PROGRESS,
+
+        convert_to_numpy=True,
+
+        normalize_embeddings=
+            NORMALIZE_EMBEDDINGS,
+
+        # This avoids an unnecessary
+        # tensor copy for this pipeline.
+        convert_to_tensor=False,
+    )
+
+    embeddings = np.asarray(
+        embeddings,
+        dtype=np.float32,
+    )
+
+    return embeddings
+
+
+# ============================================================
+# VALIDATE EMBEDDINGS
+# ============================================================
+
+def validate_embeddings(
+    embeddings: np.ndarray,
+    chunks: List[Dict[str, Any]],
+) -> None:
+
+    if not isinstance(
+        embeddings,
+        np.ndarray,
+    ):
+
+        raise ValueError(
+            "Embeddings are not a "
+            "NumPy array."
+        )
+
+    if embeddings.ndim != 2:
+
+        raise ValueError(
+            f"Expected 2D embeddings, "
+            f"got shape {embeddings.shape}"
+        )
+
+    if embeddings.shape[0] != len(
+        chunks
+    ):
+
+        raise ValueError(
+            "Embedding/chunk count "
+            "mismatch: "
+            f"{embeddings.shape[0]} "
+            f"embeddings vs "
+            f"{len(chunks)} chunks"
+        )
+
+    if embeddings.shape[1] <= 0:
+
+        raise ValueError(
+            "Invalid embedding dimension."
+        )
+
+    # --------------------------------------------------------
+    # Check NaN / infinity.
+    # --------------------------------------------------------
+
+    if not np.isfinite(
+        embeddings
+    ).all():
+
+        raise ValueError(
+            "Embeddings contain "
+            "NaN or infinity."
+        )
+
+    # --------------------------------------------------------
+    # Check normalization.
+    # --------------------------------------------------------
+
+    if NORMALIZE_EMBEDDINGS:
+
+        norms = np.linalg.norm(
+            embeddings,
+            axis=1,
+        )
+
+        if not np.allclose(
+            norms,
+            1.0,
+            atol=1e-3,
+        ):
+
+            raise ValueError(
+                "Embeddings were expected "
+                "to be normalized, but "
+                "some vector norms are not "
+                "approximately 1."
+            )
+
+    # --------------------------------------------------------
+    # Check dimension.
+    # --------------------------------------------------------
+
+    print()
+    print(
+        "Embedding validation passed."
+    )
+
+    print(
+        f"Shape: {embeddings.shape}"
+    )
+
+    print(
+        f"Dtype: {embeddings.dtype}"
+    )
+
+    print(
+        f"Dimension: {embeddings.shape[1]}"
+    )
+
+
+# ============================================================
+# BUILD MAPPING
+# ============================================================
+
+def build_mapping(
+    chunks: List[Dict[str, Any]]
+) -> List[Dict[str, Any]]:
+
+    mapping = []
+
+    for position, chunk in enumerate(
+        chunks
+    ):
+
+        mapping.append(
+            {
+                "vector_index":
+                    position,
+
+                "chunk_id":
+                    chunk.get(
+                        "chunk_id"
+                    ),
+
+                "tender_id":
+                    chunk.get(
+                        "tender_id"
+                    ),
+
+                "bid_number":
+                    chunk.get(
+                        "bid_number"
+                    ),
+
+                "section_id":
+                    chunk.get(
+                        "section_id"
+                    ),
+
+                "section_title":
+                    chunk.get(
+                        "section_title"
+                    ),
+
+                "subsection_id":
+                    chunk.get(
+                        "subsection_id"
+                    ),
+
+                "subsection_title":
+                    chunk.get(
+                        "subsection_title"
+                    ),
+
+                "page_start":
+                    chunk.get(
+                        "page_start"
+                    ),
+
+                "page_end":
+                    chunk.get(
+                        "page_end"
+                    ),
+
+                "word_count":
+                    chunk.get(
+                        "word_count"
+                    ),
+            }
+        )
+
+    return mapping
+
+
+# ============================================================
+# VALIDATE MAPPING
+# ============================================================
+
+def validate_mapping(
+    mapping: List[Dict[str, Any]],
+    chunks: List[Dict[str, Any]],
+) -> None:
+
+    if len(mapping) != len(
+        chunks
+    ):
+
+        raise ValueError(
+            "Mapping/chunk count mismatch."
+        )
+
+    for index, (
+        mapping_item,
+        chunk,
+    ) in enumerate(
+        zip(
+            mapping,
+            chunks,
+        )
+    ):
+
+        if mapping_item[
+            "vector_index"
+        ] != index:
+
+            raise ValueError(
+                f"Invalid mapping vector "
+                f"index at {index}"
+            )
+
+        if mapping_item[
+            "chunk_id"
+        ] != chunk[
+            "chunk_id"
+        ]:
+
+            raise ValueError(
+                f"Mapping chunk mismatch "
+                f"at vector {index}"
+            )
+
+
+# ============================================================
+# SAVE EMBEDDINGS
+# ============================================================
+
+def save_embeddings(
+    embeddings: np.ndarray
+) -> None:
+
+    EMBEDDINGS_DIR.mkdir(
+        parents=True,
+        exist_ok=True,
+    )
+
+    # Remove old file first so there is
+    # no stale index data mixed with the
+    # newly generated embeddings.
+    if EMBEDDINGS_FILE.exists():
+
+        EMBEDDINGS_FILE.unlink()
+
+    np.save(
+        EMBEDDINGS_FILE,
+        embeddings,
+    )
+
+
+# ============================================================
+# SAVE MAPPING
+# ============================================================
+
+def save_mapping(
+    mapping: List[Dict[str, Any]]
+) -> None:
+
+    EMBEDDINGS_DIR.mkdir(
+        parents=True,
+        exist_ok=True,
+    )
+
+    if MAPPING_FILE.exists():
+
+        MAPPING_FILE.unlink()
+
+    with MAPPING_FILE.open(
+        "w",
+        encoding="utf-8",
+    ) as file:
+
+        json.dump(
+            mapping,
+            file,
+            ensure_ascii=False,
+            indent=2,
+        )
+
+
+# ============================================================
+# MAIN
+# ============================================================
+
+def main():
+
+    print(
+        "=" * 80
+    )
+
+    print(
+        "TENDER EMBEDDING GENERATION"
+    )
+
+    print(
+        "=" * 80
+    )
+
+    print()
+
+    print(
+        f"Project root: "
+        f"{PROJECT_ROOT}"
+    )
+
+    print(
+        f"Chunks file: "
+        f"{CHUNKS_FILE}"
+    )
+
+    print(
+        f"Embeddings file: "
+        f"{EMBEDDINGS_FILE}"
+    )
+
+    print(
+        f"Mapping file: "
+        f"{MAPPING_FILE}"
+    )
+
+    print()
+
+    # --------------------------------------------------------
+    # Load chunks.
+    # --------------------------------------------------------
+
+    chunks = load_chunks()
+
+    print(
+        f"Loaded chunks: "
+        f"{len(chunks)}"
+    )
+
+    # --------------------------------------------------------
+    # Validate chunks before embedding.
+    # --------------------------------------------------------
+
+    validate_chunks(
+        chunks
+    )
+
+    print(
+        "Chunk validation: PASSED"
+    )
+
+    # --------------------------------------------------------
+    # Get the exact text used for embeddings.
+    #
+    # IMPORTANT:
+    # Do NOT reconstruct text here.
+    #
+    # The chunking stage already created
+    # the final embedding_text.
+    # --------------------------------------------------------
+
+    texts = get_embedding_texts(
+        chunks
+    )
+
+    print(
+        f"Embedding texts: "
+        f"{len(texts)}"
+    )
+
+    # --------------------------------------------------------
+    # Load model.
+    # --------------------------------------------------------
+
+    print()
+
+    print(
+        f"Loading model: "
+        f"{MODEL_NAME}"
+    )
+
+    model = SentenceTransformer(
+        MODEL_NAME
+    )
+
+    print(
+        "Model loaded."
+    )
+
+    # --------------------------------------------------------
+    # Generate embeddings.
+    # --------------------------------------------------------
+
+    embeddings = generate_embeddings(
+        model,
+        texts,
+    )
+
+    # --------------------------------------------------------
+    # Validate embeddings.
+    # --------------------------------------------------------
+
+    validate_embeddings(
+        embeddings,
+        chunks,
+    )
+
+    # --------------------------------------------------------
+    # Build mapping.
+    # --------------------------------------------------------
+
+    mapping = build_mapping(
+        chunks
+    )
+
+    validate_mapping(
+        mapping,
+        chunks,
+    )
+
+    print(
+        "Mapping validation: PASSED"
+    )
+
+    # --------------------------------------------------------
+    # Save.
+    # --------------------------------------------------------
+
+    save_embeddings(
+        embeddings
+    )
+
+    save_mapping(
+        mapping
+    )
+
+    # --------------------------------------------------------
+    # Final summary.
+    # --------------------------------------------------------
+
+    print()
+
+    print(
+        "=" * 80
+    )
+
+    print(
+        "EMBEDDING GENERATION COMPLETE"
+    )
+
+    print(
+        "=" * 80
+    )
+
+    print()
+
+    print(
+        f"Chunks: "
+        f"{len(chunks)}"
+    )
+
+    print(
+        f"Embeddings: "
+        f"{embeddings.shape[0]}"
+    )
+
+    print(
+        f"Dimension: "
+        f"{embeddings.shape[1]}"
+    )
+
+    print(
+        f"Normalized: "
+        f"{NORMALIZE_EMBEDDINGS}"
+    )
+
+    print()
+
+    print(
+        f"Saved embeddings:"
+    )
+
+    print(
+        f"  {EMBEDDINGS_FILE}"
+    )
+
+    print()
+
+    print(
+        f"Saved mapping:"
+    )
+
+    print(
+        f"  {MAPPING_FILE}"
+    )
+
+    print()
+
+    print(
+        "Vector mapping:"
+    )
+
+    print(
+        "  vector_index 0 -> chunks[0]"
+    )
+
+    print(
+        "  vector_index 1 -> chunks[1]"
+    )
+
+    print(
+        "  ..."
+    )
+
+    print(
+        f"  vector_index "
+        f"{len(chunks) - 1} "
+        f"-> chunks[{len(chunks) - 1}]"
+    )
+
+
+# ============================================================
+# ENTRY POINT
+# ============================================================
+
+if __name__ == "__main__":
+    main()

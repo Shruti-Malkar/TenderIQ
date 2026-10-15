@@ -28,12 +28,15 @@ Important:
 from __future__ import annotations
 
 import json
+import os
 import re
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
 import faiss
-from sentence_transformers import SentenceTransformer
+import numpy as np
+import requests
+from dotenv import load_dotenv
 
 
 # ============================================================
@@ -71,13 +74,19 @@ FAISS_FILE = (
 # CONFIG
 # ============================================================
 
-MODEL_NAME = "BAAI/bge-small-en-v1.5"
+# Must match the model used to create data/processed/embeddings/embeddings.npy.
+# Jina v2 base English returns 768-dimensional vectors.
+MODEL_NAME = "jina-embeddings-v2-base-en"
+JINA_EMBEDDINGS_URL = "https://api.jina.ai/v1/embeddings"
+EXPECTED_DIMENSION = 768
 
 TOP_K = 8
 ELIGIBILITY_TOP_K = 12
-
-EXPECTED_DIMENSION = 384
 SEMANTIC_SEARCH_K = 50
+REQUEST_TIMEOUT_SECONDS = 60
+
+# Load the project-root .env without overriding environment variables already set.
+load_dotenv(ROOT_DIR / ".env")
 
 
 # ============================================================
@@ -799,24 +808,62 @@ def load_faiss():
 
 
 # ============================================================
-# LOAD MODEL
+# JINA QUERY EMBEDDING
 # ============================================================
 
-def load_model():
-
-    global _MODEL
-
-    if _MODEL is None:
-
-        print(
-            "Loading embedding model..."
+def generate_query_embedding(query: str) -> np.ndarray:
+    """Create a normalized Jina query vector matching the document embeddings."""
+    api_key = os.getenv("JINA_API_KEY")
+    if not api_key:
+        raise RuntimeError(
+            "JINA_API_KEY is missing. Add it to the project-root .env file "
+            "or set it as an environment variable."
         )
 
-        _MODEL = SentenceTransformer(
-            MODEL_NAME
+    response = requests.post(
+        JINA_EMBEDDINGS_URL,
+        headers={
+            "Authorization": f"Bearer {api_key}",
+            "Content-Type": "application/json",
+        },
+        json={
+            "model": MODEL_NAME,
+            "task": "retrieval.query",
+            "input": [query],
+        },
+        timeout=REQUEST_TIMEOUT_SECONDS,
+    )
+
+    try:
+        response.raise_for_status()
+    except requests.HTTPError as exc:
+        # Avoid printing request headers or the API key.
+        raise RuntimeError(
+            f"Jina embedding API request failed ({response.status_code}): "
+            f"{response.text[:500]}"
+        ) from exc
+
+    try:
+        payload = response.json()
+        vector = np.asarray(payload["data"][0]["embedding"], dtype=np.float32)
+    except (ValueError, KeyError, IndexError, TypeError) as exc:
+        raise RuntimeError("Jina API returned an unexpected embedding response.") from exc
+
+    if vector.ndim != 1 or vector.size != EXPECTED_DIMENSION:
+        raise ValueError(
+            f"Jina query embedding dimension is {vector.size}; "
+            f"expected {EXPECTED_DIMENSION}. Ensure document embeddings and "
+            f"the FAISS index were both generated with {MODEL_NAME}."
         )
 
-    return _MODEL
+    # Document vectors were normalized during embedding generation, so normalize
+    # the query vector as well. This supports cosine/IP or L2 FAISS indexes.
+    norm = float(np.linalg.norm(vector))
+    if norm == 0.0:
+        raise ValueError("Jina returned a zero-length query embedding.")
+
+    vector = vector / norm
+    return np.ascontiguousarray(vector.reshape(1, -1), dtype=np.float32)
 
 
 # ============================================================
@@ -1921,7 +1968,6 @@ def semantic_search(
         return []
 
     index = load_faiss()
-    model = load_model()
     mapping = load_mapping()
 
     chunk_by_id = {
@@ -1934,13 +1980,7 @@ def semantic_search(
         for chunk in bid_chunks
     }
 
-    query_vector = model.encode(
-        [query],
-        convert_to_numpy=True,
-        normalize_embeddings=True,
-    ).astype(
-        "float32"
-    )
+    query_vector = generate_query_embedding(query)
 
     search_k = min(
         max(
@@ -2116,31 +2156,6 @@ def retrieve(
         return []
 
     # --------------------------------------------------------
-    # EMD EXEMPTION / EMD REQUIREMENT
-    # This search belongs in retrieve(), after query_type and
-    # bid_chunks have been defined. It must not run inside
-    # detect_query_type().
-    # --------------------------------------------------------
-
-    if query_type == "emd_exemption":
-        emd_results = []
-        for chunk in bid_chunks:
-            text = get_chunk_text(chunk)
-            if re.search(r"EMD\\s*(?:Detail|Exemption)", text, flags=re.IGNORECASE):
-                emd_results.append(
-                    make_result(
-                        chunk=chunk,
-                        score=115.0,
-                        field="EMD Detail",
-                        value="",
-                        match_type="emd_detail_context",
-                    )
-                )
-        if emd_results:
-            print("Retrieval mode      : EMD EXEMPTION CONTEXT")
-            return emd_results[:TOP_K]
-
-    # --------------------------------------------------------
     # START DATE: this tender template prints "Dated: DD-MM-YYYY"
     # in the page header instead of a field named "Start Date".
     # Search only chunks belonging to the requested bid.
@@ -2167,6 +2182,27 @@ def retrieve(
                 )
         if date_results:
             return date_results[:TOP_K]
+
+    # --------------------------------------------------------
+    # EMD EXEMPTION CONTEXT
+    # --------------------------------------------------------
+
+    if query_type == "emd_exemption":
+        emd_results = []
+        for chunk in bid_chunks:
+            text = get_chunk_text(chunk)
+            if re.search(r"EMD\s*(?:Detail|Exemption)", text, flags=re.IGNORECASE):
+                emd_results.append(
+                    make_result(
+                        chunk=chunk,
+                        score=115.0,
+                        field="EMD Detail",
+                        value="",
+                        match_type="emd_detail_context",
+                    )
+                )
+        if emd_results:
+            return emd_results[:TOP_K]
 
     # --------------------------------------------------------
     # ELIGIBILITY

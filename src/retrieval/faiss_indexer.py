@@ -90,7 +90,7 @@ FAISS_FILE = (
 # CONFIG
 # ============================================================
 
-EXPECTED_DIMENSION = 384
+EXPECTED_DIMENSION = 768
 
 NORMALIZATION_TOLERANCE = 1e-3
 
