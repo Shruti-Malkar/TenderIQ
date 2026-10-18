@@ -21,7 +21,7 @@ try:
             print(f"Attempt {attempt + 1}/3...")
 
             response = client.models.generate_content(
-                model="gemini-3.8-flash",
+                model="gemini-3.5-flash",
                 contents=(
                     "Explain Earnest Money Deposit (EMD) "
                     "in a government tender in simple words."

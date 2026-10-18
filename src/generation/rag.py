@@ -12,7 +12,7 @@ Design:
                  -> complete answer
 
 3. Other descriptive questions:
-       Retriever -> context -> Qwen
+       Retriever -> context -> Gemini
 
 Eligibility is deliberately deterministic so that unrelated text from
 the same chunk does not get mixed into the wrong eligibility category.
@@ -30,8 +30,10 @@ from typing import Any, Dict, List, Optional
 #import ollama
 
 from dotenv import load_dotenv
-from openai import OpenAI
 import os
+import time
+
+from google import genai
 
 load_dotenv()
 
@@ -58,7 +60,7 @@ from retrieval.retriever import (
 
 #MODEL_NAME = "qwen3:4b"
 
-MODEL_NAME = "gpt-5.6-luna"
+MODEL_NAME = "gemini-3.5-flash"
 
 MAX_CONTEXT_CHARS = 18000
 
@@ -66,9 +68,52 @@ NOT_AVAILABLE = (
     "The information is not available in the retrieved tender documents."
 )
 
-client = OpenAI(
-    api_key=os.getenv("OPENAI_API_KEY")
-)
+# Gemini client is initialized lazily so importing this module does not fail
+# when the API key is missing. Set GEMINI_API_KEY in the project .env file.
+_gemini_client = None
+
+def _generate_model_text(prompt: str, system_instruction: str = "") -> str:
+    """Generate text with Gemini, retrying temporary service overloads."""
+    global _gemini_client
+
+    api_key = os.getenv("GEMINI_API_KEY")
+    if not api_key:
+        raise RuntimeError("GEMINI_API_KEY is missing from the environment/.env file.")
+
+    if _gemini_client is None:
+        _gemini_client = genai.Client(api_key=api_key)
+
+    contents = prompt
+    if system_instruction.strip():
+        contents = (
+            "SYSTEM INSTRUCTIONS:\n" + system_instruction.strip()
+            + "\n\nUSER REQUEST:\n" + prompt
+        )
+
+    max_attempts = 3
+    for attempt in range(max_attempts):
+        try:
+            response = _gemini_client.models.generate_content(
+                model=MODEL_NAME,
+                contents=contents,
+            )
+            return str(response.text or "").strip()
+        except Exception as exc:
+            error_text = str(exc).lower()
+            is_temporary = any(
+                marker in error_text
+                for marker in ("503", "unavailable", "overloaded", "temporarily")
+            )
+            if not is_temporary or attempt == max_attempts - 1:
+                raise
+            delay = 2 ** attempt
+            print(
+                f"\nGemini is temporarily unavailable; retrying in {delay}s "
+                f"({attempt + 1}/{max_attempts - 1})..."
+            )
+            time.sleep(delay)
+
+    return ""
 
 
 # ============================================================
@@ -328,16 +373,16 @@ Instructions:
 - Do not force the answer to be about tenders unless the user asks about tenders.
 """
     try:
-        response = client.responses.create(
-            model=MODEL_NAME,
-            instructions=(
-                "You are TenderIQ's conversational assistant. Use relevant conversation "
-                "history to resolve references and personalize continuity. Be accurate, "
-                "concise, and do not claim that temporary conversation history is permanent."
-            ),
-            input=prompt,
+        answer = clean_answer(
+            _generate_model_text(
+                prompt,
+                system_instruction=(
+                    "You are TenderIQ's conversational assistant. Use relevant conversation "
+                    "history to resolve references and personalize continuity. Be accurate, "
+                    "concise, and do not claim that temporary conversation history is permanent."
+                ),
+            )
         )
-        answer = clean_answer(getattr(response, "output_text", ""))
         return answer or "I couldn't find enough context in our conversation to answer that confidently."
     except Exception as exc:
         print(f"\nWarning: general conversation answer generation failed: {exc!r}")
@@ -3538,13 +3583,10 @@ Answer the question using ONLY the tender context.
 
     try:
 
-        response = client.responses.create(
-            model=MODEL_NAME,
-            instructions=SYSTEM_PROMPT.strip(),
-            input=prompt,
+        answer = _generate_model_text(
+            prompt,
+            system_instruction=SYSTEM_PROMPT.strip(),
         )
-
-        answer = response.output_text
 
         answer = clean_answer(answer)
 
@@ -3556,7 +3598,7 @@ Answer the question using ONLY the tender context.
     except Exception as exc:
 
         print(
-            f"\nWarning: OpenAI API generation failed: {exc}"
+            f"\nWarning: Gemini API generation failed: {exc}"
         )
 
         return NOT_AVAILABLE
@@ -4281,7 +4323,7 @@ def main():
 
     print("=" * 80)
     #print("TENDER RAG - QWEN3-4B")
-    print("TENDER RAG - GPT-5.6-LUNA")
+    print("TENDER RAG - GEMINI")
     print("=" * 80)
 
     while True:
