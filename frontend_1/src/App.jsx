@@ -88,12 +88,34 @@ export default function App() {
   async function loadNotifications() { const data = await request("/notifications", { token: session.token }); setNotifications(data.notifications || []); }
   function chooseTender(id) { if (id !== selectedId) { setSelectedId(id); setMessages([]); } setShowTenderList(false); }
   async function ask(raw) {
-    const text = raw.trim(); if (!text || !selectedId || busy) return;
+    const text = raw.trim();
+    if (!text || busy) return;
+
+    // Send only previous turns. The current question is sent separately.
+    // This is temporary, in-memory conversation context, not permanent storage.
+    const conversationHistory = messages
+      .filter((m) => (m.role === "user" || m.role === "assistant") && typeof m.content === "string")
+      .slice(-50)
+      .map((m) => ({ role: m.role, content: m.content.slice(0, 5000) }));
+
     setQuestion(""); setError(""); setSuccess("");
-    setMessages((m) => [...m, { role: "user", content: text }]); setBusy(true);
-    try { const data = await request("/chat", { token: session.token, method: "POST", body: JSON.stringify({ question: text, tender_id: selectedId }) }); setMessages((m) => [...m, { role: "assistant", content: data.answer }]); }
-    catch (err) { console.error("Tender chat request failed:", err); setMessages((m) => [...m, { role: "assistant", content: "The information is not available in the retrieved tender documents." }]); }
-    finally { setBusy(false); }
+    setMessages((m) => [...m, { role: "user", content: text }]);
+    setBusy(true);
+    try {
+      const data = await request("/chat", {
+        token: session.token,
+        method: "POST",
+        body: JSON.stringify({
+          question: text,
+          tender_id: selectedId || null,
+          conversation_history: conversationHistory,
+        }),
+      });
+      setMessages((m) => [...m, { role: "assistant", content: data.answer }]);
+    } catch (err) {
+      console.error("Tender chat request failed:", err);
+      setMessages((m) => [...m, { role: "assistant", content: "The information is not available in the retrieved tender documents." }]);
+    } finally { setBusy(false); }
   }
   async function upload() {
     if (!file) return;
@@ -195,7 +217,7 @@ export default function App() {
         {busy && <div className="message-row assistant"><div className="message-avatar">🤖</div><div className="message-content"><div className="message-label">TenderIQ Assistant</div><div className="typing"><span/><span/><span/> Analyzing tender document…</div></div></div>}
         <div ref={endRef} />
       </section>
-      <form className="composer" onSubmit={(e) => { e.preventDefault(); ask(question); }}><textarea value={question} onChange={(e) => setQuestion(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); ask(question); } }} placeholder="Ask something about the selected tender..." rows={1} disabled={!selectedId || busy} /><button className="send-button" disabled={!question.trim() || !selectedId || busy} aria-label="Send message">↑</button><div className="composer-hint">Enter to send · Shift + Enter for a new line</div></form>
+      <form className="composer" onSubmit={(e) => { e.preventDefault(); ask(question); }}><textarea value={question} onChange={(e) => setQuestion(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); ask(question); } }} placeholder={selectedId ? "Ask about this tender or ask a general question..." : "Ask a general question, or select a tender for tender-specific questions..."} rows={1} disabled={busy} /><button className="send-button" disabled={!question.trim() || busy} aria-label="Send message">↑</button><div className="composer-hint">Enter to send · Shift + Enter for a new line</div></form>
     </main>
   </div>;
 }

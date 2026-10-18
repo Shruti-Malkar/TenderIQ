@@ -284,9 +284,15 @@ class LoginBody(BaseModel):
     password: str
 
 
+class ConversationMessage(BaseModel):
+    role: str = Field(pattern="^(user|assistant)$")
+    content: str = Field(min_length=1, max_length=5000)
+
+
 class ChatBody(BaseModel):
     question: str = Field(min_length=1, max_length=5000)
-    tender_id: str
+    tender_id: Optional[str] = Field(default=None, max_length=200)
+    conversation_history: list[ConversationMessage] = Field(default_factory=list, max_length=50)
 
 
 # ============================================================
@@ -465,44 +471,40 @@ async def chat(
     user=Depends(current_user),
 ):
     tenders = refresh_tenders()
-
-    if body.tender_id not in tenders:
-        raise HTTPException(
-            status_code=404,
-            detail="Selected tender was not found.",
-        )
-
     question = body.question.strip()
 
     if not question:
-        raise HTTPException(
-            status_code=400,
-            detail="Please enter a question.",
-        )
+        raise HTTPException(status_code=400, detail="Please enter a question.")
 
-    # Keep the raw question separate from the selected tender. Appending the
-    # bid number to the question made off-topic checks misclassify every query
-    # as tender-related and also obscured where the selected bid came from.
+    # A tender is optional for general questions. If one is supplied, verify it.
+    tender_id = body.tender_id.strip() if body.tender_id else None
+    if tender_id and tender_id not in tenders:
+        raise HTTPException(status_code=404, detail="Selected tender was not found.")
+
+    # Do not trust arbitrary roles or unlimited history from the client.
+    history = [
+        {"role": item.role, "content": item.content.strip()[:5000]}
+        for item in body.conversation_history[-50:]
+        if item.content.strip()
+    ]
+
     try:
         result = await run_in_threadpool(
             core.answer_question,
             question,
-            selected_bid_number=body.tender_id,
+            selected_bid_number=tender_id,
+            conversation_history=history,
         )
 
         answer = result.get("answer") if isinstance(result, dict) else None
         if not isinstance(answer, str) or not answer.strip():
             answer = "The information is not available in the retrieved tender documents."
-
         return {"answer": answer.strip()}
 
     except Exception as exc:
-        # Keep diagnostic detail in backend logs, never show a generic apology
-        # or internal exception to the user.
+        # Log details server-side without exposing internal exceptions.
         print(f"Chat processing error: {exc!r}")
-        return {
-            "answer": "The information is not available in the retrieved tender documents."
-        }
+        return {"answer": "The information is not available in the retrieved tender documents."}
 
 
 # ============================================================

@@ -110,6 +110,243 @@ def clean_answer(text: Any) -> str:
 
 
 # ============================================================
+# TEMPORARY CONVERSATION MEMORY
+# ============================================================
+
+_HISTORY_STOPWORDS = {
+    "a", "an", "and", "are", "as", "at", "be", "but", "by", "can",
+    "could", "did", "do", "does", "for", "from", "had", "has", "have",
+    "how", "i", "in", "is", "it", "its", "me", "my", "of", "on", "or",
+    "our", "please", "tell", "that", "the", "their", "them", "there",
+    "this", "to", "was", "we", "what", "when", "where", "which", "who",
+    "why", "will", "with", "you", "your", "about", "explain", "give",
+}
+
+
+def _history_tokens(text: str) -> set[str]:
+    tokens = re.findall(r"[a-zA-Z0-9][a-zA-Z0-9_./-]{1,}", text.lower())
+    return {token for token in tokens if token not in _HISTORY_STOPWORDS}
+
+
+def select_relevant_history(
+    question: str,
+    conversation_history: Optional[List[Dict[str, Any]]] = None,
+    max_messages: int = 8,
+) -> List[Dict[str, str]]:
+    """Select previous user/assistant turns relevant to the current question.
+
+    Keyword overlap is intentionally lightweight; recent turns receive a small
+    tie-break boost so short follow-up questions can use nearby context.
+    """
+    if not isinstance(conversation_history, list):
+        return []
+
+    query_tokens = _history_tokens(question)
+    candidates = []
+    valid = conversation_history[-50:]
+    total = len(valid)
+
+    for index, message in enumerate(valid):
+        if not isinstance(message, dict):
+            continue
+        role = message.get("role")
+        content = str(message.get("content") or "").strip()
+        if role not in {"user", "assistant"} or not content:
+            continue
+
+        tokens = _history_tokens(content)
+        overlap = len(query_tokens & tokens) / max(1, len(query_tokens))
+        recency = (index + 1) / max(1, total)
+        # Preserve nearby context for pronouns/follow-ups even with few shared words.
+        followup = bool(re.search(r"\b(it|that|those|they|them|he|she|his|her|there|what about|and|also|same)\b", question.lower()))
+        score = overlap + (0.12 * recency) + (0.12 if followup and index >= total - 4 else 0)
+        if score >= 0.12:
+            candidates.append((score, index, {"role": role, "content": content[:2500]}))
+
+    candidates.sort(key=lambda item: (item[0], item[1]), reverse=True)
+    selected = [item[2] for item in candidates[:max_messages]]
+    # Restore chronological order before placing the turns in the prompt.
+    selected_ids = {id(item) for item in selected}
+    selected.sort(key=lambda item: next((i for i, m in enumerate(valid) if isinstance(m, dict) and m.get("role") == item["role"] and str(m.get("content") or "").strip()[:2500] == item["content"]), 0))
+    return selected
+
+
+def answer_from_local_memory(question: str, conversation_history: Optional[List[Dict[str, Any]]]) -> Optional[str]:
+    """Answer simple fact-recall questions from prior user statements without an LLM."""
+    if not isinstance(conversation_history, list):
+        return None
+    q = normalize(question).strip(" ?.!\t")
+    user_messages = [
+        str(m.get("content", "")).strip()
+        for m in conversation_history[-50:]
+        if isinstance(m, dict) and m.get("role") == "user" and str(m.get("content", "")).strip()
+    ]
+    # Never treat a question or an assistant's own response as a user-provided fact.
+    facts = [m for m in user_messages if "?" not in m and not re.match(r"^(who|what|when|where|why|how|which|is|are|do|does|did|can|could|tell me|explain)\b", m, re.I)]
+
+    # Recall residence statements such as "I live in Pune" / "I currently live in Pune".
+    if re.search(
+        r"\b(?:where do i live|where am i living|what is my (?:city|place of residence)|"
+        r"what city do i live in|where do i currently live)\b",
+        q,
+        re.I,
+    ):
+        for fact in reversed(facts):
+            location_match = re.search(
+                r"^\s*i\s+(?:currently\s+)?live\s+in\s+(.+?)\s*[.!?]*\s*$",
+                fact,
+                re.I,
+            )
+            if location_match:
+                location = location_match.group(1).strip().rstrip(".!? ")
+                if location:
+                    return f"You previously told me that you live in {location}."
+
+    # Match age statements such as "I am 35 years old" and common recall phrasings.
+    if re.search(r"\b(?:how old (?:am i|is me)|what is my age|what's my age|my age)\b", q):
+        for fact in reversed(facts):
+            age_match = re.search(r"\b(?:i am|i'm|my age is)\s+(\d{1,3})\s*(?:years?\s*old|years?|yrs?\s*old)?\b", fact, re.I)
+            if age_match:
+                return f"You previously told me that you are {age_match.group(1)} years old."
+
+    # Match dates the user explicitly supplied, e.g. "today's date is 16/10/2026".
+    if re.search(r"\b(?:what is|what's|tell me)\s+today'?s date\b|\btoday'?s date\b", q):
+        for fact in reversed(facts):
+            date_match = re.search(
+                r"\btoday'?s date\s+(?:is|=)\s*(\d{1,2}[/-]\d{1,2}[/-]\d{2,4}|\d{4}-\d{2}-\d{2})",
+                fact, re.I,
+            )
+            if date_match:
+                return f"You previously told me that today's date is {date_match.group(1)}."
+
+    # Support common natural-language ways of asking to recall the user's name.
+    # This is local/history-based and does not call the language-model API.
+    name_recall_question = re.search(
+        r"\b(?:can you remind me what i told you my name was|"
+        r"can you remind me of my name|what name did i tell you|"
+        r"what did i tell you my name was|what did i say my name was|"
+        r"do you remember my name|remember my name)\b",
+        q,
+        re.I,
+    )
+    if name_recall_question:
+        for fact in reversed(facts):
+            name_match = re.search(
+                r"^\s*my\s+name\s+(?:is|=)\s+(.+?)\s*[.!?]*\s*$",
+                fact,
+                re.I,
+            )
+            if name_match:
+                name = name_match.group(1).strip().rstrip(".!? ")
+                if name:
+                    return f"You previously told me that your name is {name}."
+
+    # Generic personal fact recall: "My X is Y" -> "What is my X?".
+    # Match the longest question key first so values are not confused with keys.
+    personal_question = re.match(r"(?:what is|what's|tell me)\s+my\s+(.+)$", q, re.I)
+    if personal_question:
+        requested_key = normalize(personal_question.group(1).strip(" ?.!")).removeprefix("current ")
+        for fact in reversed(facts):
+            personal_fact = re.match(r"my\s+(.{2,100}?)\s+(?:is|are|=)\s+(.{1,200})$", fact.strip().rstrip(".! "), re.I)
+            if personal_fact:
+                key, value = normalize(personal_fact.group(1)), personal_fact.group(2).strip().rstrip(".! ")
+                # Exact key matching avoids confusing "my name" with "my college name".
+                if requested_key == key:
+                    return f"You previously told me that your {key} is {value}."
+
+    # Match explicit personal-preference statements.
+    for fact in reversed(facts):
+        m = re.search(r"\bmy\s+favourite\s+programming\s+language\s+is\s+(.+?)[.!]*$", fact, re.I)
+        if m and q in {"what is my favourite programming language", "what's my favourite programming language", "which is my favourite programming language", "what programming language do i like"}:
+            value = m.group(1).strip().rstrip(".! ")
+            return f"You previously told me that your favourite programming language is {value}."
+
+    # Match simple statements of the form "X is Y" for questions like "Who is the Prime Minister of India?"
+    for fact in reversed(facts):
+        clean = fact.strip().rstrip(".! ")
+        match = re.match(r"^(.{2,100}?)\s+is\s+(?:the\s+)?(.{2,200})$", clean, re.I)
+        if not match:
+            continue
+        subject, predicate = match.group(1).strip(), match.group(2).strip()
+        # Compare the role/description requested with the predicate supplied earlier.
+        who_match = re.match(r"who\s+is\s+(?:the\s+)?(.+)$", q, re.I)
+        if who_match:
+            requested = who_match.group(1).strip(" ?.! ")
+            predicate_norm = normalize(predicate)
+            requested_norm = normalize(requested)
+            if requested_norm and (requested_norm in predicate_norm or predicate_norm in requested_norm):
+                return f"Earlier in this conversation, you stated that {subject} is {predicate}."
+        # "Who did I say was the Prime Minister of India?"
+        recall_match = re.match(r"who\s+did\s+i\s+say\s+(?:was|is)\s+(?:the\s+)?(.+)$", q, re.I)
+        if recall_match:
+            requested_norm = normalize(recall_match.group(1).strip(" ?.! "))
+            if requested_norm and requested_norm in normalize(predicate):
+                return f"You previously stated that {subject} is {predicate}."
+    return None
+
+
+def is_plain_statement(question: str) -> bool:
+    """Identify simple user statements to acknowledge without an LLM call."""
+    text = str(question).strip()
+    if not text or "?" in text:
+        return False
+    if re.match(r"^(who|what|when|where|why|how|which|tell me|explain|show|find|give me)\b", text, re.I):
+        return False
+    # Keep acknowledgements for conversational facts, not commands or tender queries.
+    # Residence statements like "I live in Pune" should be acknowledged locally,
+    # rather than sent to the general-answer LLM/API.
+    return bool(re.search(
+        r"\b(is|are|am|was|were|uses|use|prefer|favourite|favorite|my|i am|i'm|"
+        r"live|lives|living)\b",
+        text,
+        re.I,
+    ))
+
+
+def generate_general_answer(
+    question: str,
+    relevant_history: List[Dict[str, str]],
+) -> str:
+    """Answer a non-tender question using relevant conversation context."""
+    history_text = "\n".join(
+        f"{message['role'].upper()}: {message['content']}"
+        for message in relevant_history
+    ) or "No relevant prior conversation was found."
+
+    prompt = f"""CURRENT QUESTION:
+{question}
+
+RELEVANT PREVIOUS CONVERSATION:
+{history_text}
+
+Instructions:
+- Answer the current question helpfully and naturally.
+- Use the previous conversation when it is relevant, including facts the user previously stated.
+- Treat statements in conversation history as user-provided context, not automatically verified facts.
+- If the user asks about a fact they previously supplied, answer based on that context and make clear when appropriate that it came from the earlier conversation.
+- Do not invent facts that are absent from the history. If general knowledge is needed, answer from your knowledge and acknowledge uncertainty where appropriate.
+- Do not force the answer to be about tenders unless the user asks about tenders.
+"""
+    try:
+        response = client.responses.create(
+            model=MODEL_NAME,
+            instructions=(
+                "You are TenderIQ's conversational assistant. Use relevant conversation "
+                "history to resolve references and personalize continuity. Be accurate, "
+                "concise, and do not claim that temporary conversation history is permanent."
+            ),
+            input=prompt,
+        )
+        answer = clean_answer(getattr(response, "output_text", ""))
+        return answer or "I couldn't find enough context in our conversation to answer that confidently."
+    except Exception as exc:
+        print(f"\nWarning: general conversation answer generation failed: {exc!r}")
+        return (
+            "I can't answer that right now."
+        )
+
+
+# ============================================================
 # RESULT HELPERS
 # ============================================================
 
@@ -3421,6 +3658,7 @@ def is_tender_related_question(question: str) -> bool:
 def answer_question(
     question: str,
     selected_bid_number: Optional[str] = None,
+    conversation_history: Optional[List[Dict[str, Any]]] = None,
 ) -> Dict[str, Any]:
 
     question = str(question).strip()
@@ -3430,13 +3668,23 @@ def answer_question(
     question_type = detect_query_type(question)
 
     if question_type is None and not is_tender_related_question(question):
+        # First try deterministic local recall. This path must work even when
+        # the configured OpenAI account has no remaining API credits.
+        local_answer = answer_from_local_memory(question, conversation_history)
+        if local_answer:
+            answer = local_answer
+        elif is_plain_statement(question):
+            answer = "Got it! I'll use that information as context during this conversation."
+        else:
+            relevant_history = select_relevant_history(question, conversation_history)
+            answer = generate_general_answer(question, relevant_history)
         return {
-            "success": False,
+            "success": bool(answer),
             "requires_bid_number": False,
             "query": question,
-            "query_type": "unrelated",
+            "query_type": "general",
             "bid_number": detect_bid_number(question),
-            "answer": NOT_AVAILABLE,
+            "answer": answer,
             "results": [],
             "sources": [],
         }

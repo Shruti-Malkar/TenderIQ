@@ -849,6 +849,7 @@ def save_tender_records(records):
     conn.commit()
     conn.close()
 
+
 def refresh_retriever_cache():
     """Force the retriever to reload the newly committed artifacts."""
     try:
@@ -857,7 +858,11 @@ def refresh_retriever_cache():
         retriever_module._CHUNKS = None
         retriever_module._MAPPING = None
         retriever_module._FAISS_INDEX = None
-        # Keep the embedding model in memory; it is unchanged.
+
+        print(
+            "[DEBUG] Retriever cache cleared after tender indexing."
+        )
+
     except Exception as exc:
         raise RuntimeError(
             f"Tender was indexed, but retriever refresh failed: {exc}"

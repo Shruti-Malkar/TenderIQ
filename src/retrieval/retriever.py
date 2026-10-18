@@ -2143,9 +2143,25 @@ def retrieve(
 
     chunks = load_chunks()
 
+    print(
+        f"[DEBUG] Loaded chunks: {len(chunks)}"
+    )
+
+    print(
+        f"[DEBUG] Selected bid: {bid_number}"
+    )
+
+    print(
+        f"[DEBUG] Cached chunks object: {id(chunks)}"
+    )
+
     bid_chunks = filter_by_bid(
         chunks,
         bid_number,
+    )
+
+    print(
+        f"[DEBUG] Matched chunks: {len(bid_chunks)}"
     )
 
     print(
