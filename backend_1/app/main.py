@@ -3,6 +3,7 @@ from __future__ import annotations
 import json
 import re
 import secrets
+import sqlite3
 import subprocess
 import sys
 
@@ -225,6 +226,9 @@ async def lifespan(app: FastAPI):
     print("TENDERIQ BACKEND STARTING")
     print("=" * 70 + "\n")
 
+    # Create permanent chat-history tables in the existing users.db.
+    init_chat_history_db()
+
     # FastAPI starts accepting requests after this point.
     yield
 
@@ -292,6 +296,7 @@ class ConversationMessage(BaseModel):
 class ChatBody(BaseModel):
     question: str = Field(min_length=1, max_length=5000)
     tender_id: Optional[str] = Field(default=None, max_length=200)
+    chat_id: Optional[int] = None
     conversation_history: list[ConversationMessage] = Field(default_factory=list, max_length=50)
 
 
@@ -462,49 +467,184 @@ def get_tenders(user=Depends(current_user)):
 
 
 # ============================================================
-# ASK A QUESTION ABOUT A TENDER
+# PERMANENT CHAT HISTORY
+# ============================================================
+
+def _chat_db_path():
+    if core is None:
+        raise RuntimeError("TenderIQ core module has not been initialized.")
+    return core.AUTH_DB
+
+
+def init_chat_history_db():
+    """Create chat-history tables in the existing authentication database."""
+    conn = sqlite3.connect(_chat_db_path())
+    try:
+        conn.execute("""
+            CREATE TABLE IF NOT EXISTS chat_sessions (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                user_id INTEGER NOT NULL,
+                title TEXT NOT NULL DEFAULT 'New Chat',
+                tender_id TEXT,
+                created_at TEXT NOT NULL,
+                updated_at TEXT NOT NULL
+            )
+        """)
+        conn.execute("""
+            CREATE TABLE IF NOT EXISTS chat_messages (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                chat_id INTEGER NOT NULL,
+                role TEXT NOT NULL CHECK(role IN ('user', 'assistant')),
+                content TEXT NOT NULL,
+                created_at TEXT NOT NULL,
+                FOREIGN KEY(chat_id) REFERENCES chat_sessions(id) ON DELETE CASCADE
+            )
+        """)
+        conn.execute("CREATE INDEX IF NOT EXISTS idx_chat_sessions_user_updated ON chat_sessions(user_id, updated_at)")
+        conn.execute("CREATE INDEX IF NOT EXISTS idx_chat_messages_chat_id ON chat_messages(chat_id, id)")
+        conn.commit()
+    finally:
+        conn.close()
+
+
+def _owned_chat(conn, chat_id, user_id):
+    row = conn.execute(
+        "SELECT id, user_id, title, tender_id, created_at, updated_at FROM chat_sessions WHERE id = ? AND user_id = ?",
+        (chat_id, user_id),
+    ).fetchone()
+    return row
+
+
+@app.get("/api/chat-history")
+def list_chat_history(user=Depends(current_user)):
+    conn = sqlite3.connect(_chat_db_path())
+    conn.row_factory = sqlite3.Row
+    try:
+        rows = conn.execute(
+            "SELECT id, title, tender_id, created_at, updated_at FROM chat_sessions WHERE user_id = ? ORDER BY updated_at DESC, id DESC",
+            (user["id"],),
+        ).fetchall()
+        return {"chats": [dict(row) for row in rows]}
+    finally:
+        conn.close()
+
+
+@app.get("/api/chat-history/{chat_id}")
+def get_chat_history(chat_id: int, user=Depends(current_user)):
+    conn = sqlite3.connect(_chat_db_path())
+    conn.row_factory = sqlite3.Row
+    try:
+        chat_row = conn.execute(
+            "SELECT id, title, tender_id, created_at, updated_at FROM chat_sessions WHERE id = ? AND user_id = ?",
+            (chat_id, user["id"]),
+        ).fetchone()
+        if chat_row is None:
+            raise HTTPException(status_code=404, detail="Chat not found.")
+        messages = conn.execute(
+            "SELECT id, role, content, created_at FROM chat_messages WHERE chat_id = ? ORDER BY id ASC",
+            (chat_id,),
+        ).fetchall()
+        return {"chat": dict(chat_row), "messages": [dict(row) for row in messages]}
+    finally:
+        conn.close()
+
+
+@app.delete("/api/chat-history/{chat_id}")
+def delete_chat_history(chat_id: int, user=Depends(current_user)):
+    conn = sqlite3.connect(_chat_db_path())
+    try:
+        conn.execute("PRAGMA foreign_keys = ON")
+        row = _owned_chat(conn, chat_id, user["id"])
+        if row is None:
+            raise HTTPException(status_code=404, detail="Chat not found.")
+        conn.execute("DELETE FROM chat_messages WHERE chat_id = ?", (chat_id,))
+        conn.execute("DELETE FROM chat_sessions WHERE id = ? AND user_id = ?", (chat_id, user["id"]))
+        conn.commit()
+        return {"message": "Chat deleted."}
+    finally:
+        conn.close()
+
+
+# ============================================================
+# ASK A QUESTION ABOUT A TENDER (AND SAVE THE EXCHANGE)
 # ============================================================
 
 @app.post("/api/chat")
-async def chat(
-    body: ChatBody,
-    user=Depends(current_user),
-):
+async def chat(body: ChatBody, user=Depends(current_user)):
     tenders = refresh_tenders()
     question = body.question.strip()
-
     if not question:
         raise HTTPException(status_code=400, detail="Please enter a question.")
 
-    # A tender is optional for general questions. If one is supplied, verify it.
     tender_id = body.tender_id.strip() if body.tender_id else None
     if tender_id and tender_id not in tenders:
         raise HTTPException(status_code=404, detail="Selected tender was not found.")
 
-    # Do not trust arbitrary roles or unlimited history from the client.
+    conn = sqlite3.connect(_chat_db_path())
+    conn.row_factory = sqlite3.Row
+    now = __import__("datetime").datetime.now().isoformat(timespec="seconds")
+    try:
+        if body.chat_id is not None:
+            existing = conn.execute(
+                "SELECT id, title, tender_id FROM chat_sessions WHERE id = ? AND user_id = ?",
+                (body.chat_id, user["id"]),
+            ).fetchone()
+            if existing is None:
+                raise HTTPException(status_code=404, detail="Chat not found.")
+            chat_id = existing["id"]
+        else:
+            cursor = conn.execute(
+                "INSERT INTO chat_sessions(user_id, title, tender_id, created_at, updated_at) VALUES (?, ?, ?, ?, ?)",
+                (user["id"], question[:80], tender_id, now, now),
+            )
+            chat_id = cursor.lastrowid
+
+        # Persist the user's message before answer generation so it is not lost on an error.
+        conn.execute(
+            "INSERT INTO chat_messages(chat_id, role, content, created_at) VALUES (?, 'user', ?, ?)",
+            (chat_id, question, now),
+        )
+        conn.execute(
+            "UPDATE chat_sessions SET updated_at = ?, tender_id = COALESCE(?, tender_id) WHERE id = ? AND user_id = ?",
+            (now, tender_id, chat_id, user["id"]),
+        )
+        conn.commit()
+    finally:
+        conn.close()
+
     history = [
         {"role": item.role, "content": item.content.strip()[:5000]}
-        for item in body.conversation_history[-50:]
-        if item.content.strip()
+        for item in body.conversation_history[-50:] if item.content.strip()
     ]
-
     try:
         result = await run_in_threadpool(
-            core.answer_question,
-            question,
+            core.answer_question, question,
             selected_bid_number=tender_id,
             conversation_history=history,
         )
-
         answer = result.get("answer") if isinstance(result, dict) else None
         if not isinstance(answer, str) or not answer.strip():
             answer = "The information is not available in the retrieved tender documents."
-        return {"answer": answer.strip()}
-
+        answer = answer.strip()
     except Exception as exc:
-        # Log details server-side without exposing internal exceptions.
         print(f"Chat processing error: {exc!r}")
-        return {"answer": "The information is not available in the retrieved tender documents."}
+        answer = "The information is not available in the retrieved tender documents."
+
+    conn = sqlite3.connect(_chat_db_path())
+    try:
+        now = __import__("datetime").datetime.now().isoformat(timespec="seconds")
+        conn.execute(
+            "INSERT INTO chat_messages(chat_id, role, content, created_at) VALUES (?, 'assistant', ?, ?)",
+            (chat_id, answer, now),
+        )
+        conn.execute(
+            "UPDATE chat_sessions SET updated_at = ? WHERE id = ? AND user_id = ?",
+            (now, chat_id, user["id"]),
+        )
+        conn.commit()
+    finally:
+        conn.close()
+    return {"answer": answer, "chat_id": chat_id}
 
 
 # ============================================================

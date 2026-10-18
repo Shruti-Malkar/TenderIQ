@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import "./styles.css";
+import "./chat-history.css";
 
 const API = import.meta.env.VITE_API_URL || "http://localhost:8000/api";
 const QUICK_QUESTIONS = [
@@ -62,6 +63,9 @@ export default function App() {
   const [tenders, setTenders] = useState([]);
   const [selectedId, setSelectedId] = useState("");
   const [messages, setMessages] = useState([]);
+  const [chatHistory, setChatHistory] = useState([]);
+  const [activeChatId, setActiveChatId] = useState(null);
+  const [historyBusy, setHistoryBusy] = useState(false);
   const [question, setQuestion] = useState("");
   const [notifications, setNotifications] = useState([]);
   const [file, setFile] = useState(null);
@@ -79,14 +83,40 @@ export default function App() {
   const unread = notifications.filter((n) => !n.is_read).length;
 
   useEffect(() => { if (session?.token) localStorage.setItem("tenderiq-session", JSON.stringify(session)); else localStorage.removeItem("tenderiq-session"); }, [session]);
-  useEffect(() => { if (!session?.token) return; (async () => { try { await request("/me", { token: session.token }); await Promise.all([loadTenders(), loadNotifications()]); } catch { setSession(null); } })(); }, [session?.token]);
+  useEffect(() => { if (!session?.token) return; (async () => { try { await request("/me", { token: session.token }); await Promise.all([loadTenders(), loadNotifications(), loadChatHistory()]); } catch { setSession(null); } })(); }, [session?.token]);
   useEffect(() => { endRef.current?.scrollIntoView({ behavior: "smooth" }); }, [messages, busy]);
   async function loadTenders() {
     const data = await request("/tenders", { token: session.token }); setTenders(data.tenders || []);
     setSelectedId((current) => current && data.tenders.some((t) => t.tender_id === current) ? current : data.tenders[0]?.tender_id || "");
   }
   async function loadNotifications() { const data = await request("/notifications", { token: session.token }); setNotifications(data.notifications || []); }
-  function chooseTender(id) { if (id !== selectedId) { setSelectedId(id); setMessages([]); } setShowTenderList(false); }
+  async function loadChatHistory() {
+    const data = await request("/chat-history", { token: session.token });
+    setChatHistory(data.chats || []);
+  }
+  function newChat() {
+    setActiveChatId(null); setMessages([]); setError(""); setSuccess("");
+  }
+  async function openChat(chatId) {
+    if (busy || historyBusy) return;
+    setHistoryBusy(true); setError(""); setSuccess("");
+    try {
+      const data = await request(`/chat-history/${chatId}`, { token: session.token });
+      setActiveChatId(data.chat.id);
+      setMessages((data.messages || []).map(({ role, content }) => ({ role, content })));
+      setSelectedId(data.chat.tender_id && tenders.some((t) => t.tender_id === data.chat.tender_id) ? data.chat.tender_id : "");
+    } catch (err) { setError(err.message); }
+    finally { setHistoryBusy(false); }
+  }
+  async function deleteChat(chatId) {
+    if (busy) return;
+    try {
+      await request(`/chat-history/${chatId}`, { token: session.token, method: "DELETE" });
+      setChatHistory((items) => items.filter((item) => item.id !== chatId));
+      if (activeChatId === chatId) newChat();
+    } catch (err) { setError(err.message); }
+  }
+  function chooseTender(id) { if (id !== selectedId) { setSelectedId(id); newChat(); } setShowTenderList(false); }
   async function ask(raw) {
     const text = raw.trim();
     if (!text || busy) return;
@@ -108,10 +138,13 @@ export default function App() {
         body: JSON.stringify({
           question: text,
           tender_id: selectedId || null,
+          chat_id: activeChatId,
           conversation_history: conversationHistory,
         }),
       });
+      setActiveChatId(data.chat_id);
       setMessages((m) => [...m, { role: "assistant", content: data.answer }]);
+      await loadChatHistory();
     } catch (err) {
       console.error("Tender chat request failed:", err);
       setMessages((m) => [...m, { role: "assistant", content: "The information is not available in the retrieved tender documents." }]);
@@ -121,12 +154,12 @@ export default function App() {
     if (!file) return;
     setError(""); setSuccess(""); setUploading(true);
     const body = new FormData(); body.append("file", file);
-    try { const data = await request("/tenders/upload", { token: session.token, method: "POST", body }); setTenders(data.tenders || []); if (data.records?.[0]?.tender_id) { setSelectedId(data.records[0].tender_id); setMessages([]); } setSuccess(data.message); setFile(null); const input = document.getElementById("pdf-upload"); if (input) input.value = ""; await loadNotifications(); }
+    try { const data = await request("/tenders/upload", { token: session.token, method: "POST", body }); setTenders(data.tenders || []); if (data.records?.[0]?.tender_id) { setSelectedId(data.records[0].tender_id); newChat(); } setSuccess(data.message); setFile(null); const input = document.getElementById("pdf-upload"); if (input) input.value = ""; await loadNotifications(); }
     catch (err) { setError(err.message); }
     finally { setUploading(false); }
   }
   async function markRead() { try { await request("/notifications/read-all", { token: session.token, method: "POST" }); await loadNotifications(); } catch (err) { setError(err.message); } }
-  async function logout() { try { await request("/auth/logout", { token: session.token, method: "POST" }); } catch {} setSession(null); setMessages([]); setTenders([]); setNotifications([]); }
+  async function logout() { try { await request("/auth/logout", { token: session.token, method: "POST" }); } catch {} setSession(null); setMessages([]); setChatHistory([]); setActiveChatId(null); setTenders([]); setNotifications([]); }
   if (!session?.token) return <AuthPage onLogin={setSession} />;
 
   return <div className="app-shell">
@@ -139,7 +172,11 @@ export default function App() {
         <div className="divider" />
         <Brand />
         <div className="divider" />
-        <button className="outline full new-chat" onClick={() => { setMessages([]); setError(""); setSuccess(""); }}>＋ New Chat</button>
+        <button className="outline full new-chat" onClick={newChat}>＋ New Chat</button>
+        <section className="side-section chat-history-section">
+          <div className="section-heading">🕘 Chat History</div>
+          {chatHistory.length === 0 ? <p className="muted small">Your saved chats will appear here.</p> : <div className="chat-history-list">{chatHistory.map((chat) => <div className={`history-item ${activeChatId === chat.id ? "active" : ""}`} key={chat.id}><button className="history-open" title={chat.title} onClick={() => openChat(chat.id)} disabled={historyBusy}>{chat.title || "New Chat"}</button><button className="history-delete" title="Delete chat" aria-label={`Delete ${chat.title}`} onClick={() => deleteChat(chat.id)}>×</button></div>)}</div>}
+        </section>
         <section className="side-section">
           <div className="section-heading">📄 Add New Tender</div>
           <label className="file-drop" htmlFor="pdf-upload"><span className="file-symbol">↑</span><span>{file ? file.name : "Choose a tender PDF"}</span><small>PDF files only</small></label>
@@ -199,7 +236,7 @@ export default function App() {
 
 
         <div className="divider" />
-        <button className="outline full clear-button" onClick={() => setMessages([])}>🗑 Clear Conversation</button>
+        <button className="outline full clear-button" onClick={newChat}>＋ Start a New Conversation</button>
       </div>
       <div className="account">
         <div className="account-card"><div className="avatar">{(session.user?.name || "U").charAt(0).toUpperCase()}</div><div className="account-text"><strong>{session.user?.name}</strong><span>{session.user?.email}</span></div></div>
