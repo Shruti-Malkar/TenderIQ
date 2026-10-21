@@ -38,6 +38,8 @@ import numpy as np
 import requests
 from dotenv import load_dotenv
 
+from backend_1.app.logging_config import logger
+
 
 # ============================================================
 # PATHS
@@ -94,6 +96,7 @@ load_dotenv(ROOT_DIR / ".env")
 # ============================================================
 
 _CHUNKS = None
+_CHUNKS_MTIME = None
 _MAPPING = None
 _FAISS_INDEX = None
 _MODEL = None
@@ -684,58 +687,42 @@ def detect_query_type(
 # ============================================================
 
 def load_chunks() -> List[Dict[str, Any]]:
+    """Load chunks and refresh the in-memory cache when chunks.json changes.
 
-    global _CHUNKS
-
-    if _CHUNKS is not None:
-        return _CHUNKS
+    This is important when a new tender is uploaded while the API is running:
+    the previous implementation cached chunks forever, so the newly uploaded
+    tender could exist on disk but remain invisible to retrieval.
+    """
+    global _CHUNKS, _CHUNKS_MTIME
 
     if not CHUNKS_FILE.exists():
-        raise FileNotFoundError(
-            f"chunks.json not found:\n{CHUNKS_FILE}"
-        )
+        raise FileNotFoundError(f"chunks.json not found: {CHUNKS_FILE}")
 
-    with open(
-        CHUNKS_FILE,
-        "r",
-        encoding="utf-8",
-    ) as file:
+    current_mtime = CHUNKS_FILE.stat().st_mtime_ns
+    if _CHUNKS is not None and _CHUNKS_MTIME == current_mtime:
+        return _CHUNKS
 
+    logger.info("Loading tender chunks from %s", CHUNKS_FILE)
+    with open(CHUNKS_FILE, "r", encoding="utf-8") as file:
         data = json.load(file)
 
     if isinstance(data, list):
-
         chunks = data
-
     elif isinstance(data, dict):
-
-        chunks = (
-            data.get("chunks")
-            or data.get("data")
-            or []
-        )
-
+        chunks = data.get("chunks") or data.get("data") or []
     else:
-
         chunks = []
 
-    valid_chunks = []
-
-    for chunk in chunks:
-
-        if not isinstance(chunk, dict):
-            continue
-
-        if chunk.get("chunk_id"):
-            valid_chunks.append(chunk)
-
+    valid_chunks = [
+        chunk for chunk in chunks
+        if isinstance(chunk, dict) and chunk.get("chunk_id")
+    ]
     if not valid_chunks:
-        raise ValueError(
-            "No valid chunks found in chunks.json."
-        )
+        raise ValueError(f"No valid chunks found in {CHUNKS_FILE}")
 
     _CHUNKS = valid_chunks
-
+    _CHUNKS_MTIME = current_mtime
+    logger.info("Loaded %d valid chunks from %s", len(_CHUNKS), CHUNKS_FILE)
     return _CHUNKS
 
 
@@ -1396,22 +1383,30 @@ def filter_by_bid(
     chunks: List[Dict[str, Any]],
     bid_number: Optional[str],
 ) -> List[Dict[str, Any]]:
-
+    """Return chunks belonging to one bid, normalizing whitespace/case."""
     if not bid_number:
+        logger.warning("filter_by_bid received an empty bid number")
         return []
 
-    target = bid_number.upper()
-
-    return [
-        chunk
+    target = str(bid_number).strip().upper()
+    available_bids = {
+        str(chunk.get("bid_number", "")).strip().upper()
         for chunk in chunks
-        if str(
-            chunk.get(
-                "bid_number",
-                "",
-            )
-        ).upper() == target
+        if isinstance(chunk, dict) and chunk.get("bid_number")
+    }
+    logger.info(
+        "Filtering chunks | requested_bid=%s | input_chunks=%d | "
+        "requested_bid_present=%s | unique_bids=%d",
+        target, len(chunks), target in available_bids, len(available_bids),
+    )
+
+    filtered = [
+        chunk for chunk in chunks
+        if isinstance(chunk, dict)
+        and str(chunk.get("bid_number", "")).strip().upper() == target
     ]
+    logger.info("Bid filtering complete | bid=%s | matched_chunks=%d", target, len(filtered))
+    return filtered
 
 
 
@@ -2136,6 +2131,7 @@ def retrieve(
     print(
         f"Detected Query Type: {query_type}"
     )
+    logger.info("Detected bid=%s query_type=%s", bid_number, query_type)
 
     # --------------------------------------------------------
     # CHUNKS
@@ -2167,8 +2163,10 @@ def retrieve(
     print(
         f"Bid chunks          : {len(bid_chunks)}"
     )
+    logger.info("Found %d chunks for bid %s", len(bid_chunks), bid_number)
 
     if not bid_chunks:
+        logger.warning("No chunks found for selected bid %s", bid_number)
         return []
 
     # --------------------------------------------------------
@@ -2322,6 +2320,7 @@ def retrieve(
             "Retrieval mode      : "
             "ELIGIBILITY STRUCTURED"
         )
+        logger.info("Eligibility retrieval returned %d results for bid %s", len(results), bid_number)
 
         for result in results:
 
@@ -2405,6 +2404,10 @@ def retrieve(
             "Retrieval mode      : "
             "EXACT STRUCTURED"
         )
+        logger.info(
+            "Exact structured retrieval returned %d results (query_type=%s, bid=%s)",
+            len(exact_results[:TOP_K]), query_type, bid_number
+        )
 
         return exact_results[:TOP_K]
 
@@ -2415,12 +2418,19 @@ def retrieve(
     print(
         "Retrieval mode      : SEMANTIC"
     )
+    logger.info("Using semantic retrieval for bid=%s query_type=%s", bid_number, query_type)
 
-    return semantic_search(
-        query=query,
-        all_chunks=chunks,
-        bid_chunks=bid_chunks,
-    )
+    try:
+        results = semantic_search(
+            query=query,
+            all_chunks=chunks,
+            bid_chunks=bid_chunks,
+        )
+        logger.info("Semantic retrieval completed with %d results for bid %s", len(results), bid_number)
+        return results
+    except Exception:
+        logger.exception("Semantic retrieval failed for bid=%s query_type=%s", bid_number, query_type)
+        raise
 
 
 # ============================================================

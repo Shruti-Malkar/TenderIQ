@@ -21325,6 +21325,3539 @@
         "page_start": 9,
         "page_end": 9
       }
+    },
+    {
+      "chunk_id": "tender_GEM_2026_B_8101623_tender_GEM_2026_B_8101623_section_001_chunk_00000",
+      "vector_index": 0,
+      "tender_id": "tender_GEM_2026_B_8101623",
+      "bid_number": "GEM/2026/B/8101623",
+      "section_id": "tender_GEM_2026_B_8101623_section_001",
+      "section_title": "Bid Document",
+      "subsection_id": null,
+      "subsection_title": null,
+      "page_start": 1,
+      "page_end": 1,
+      "text": "Bid End Date/Time | 12-10-2026 09:00:00\nBid Opening Date/Time | 13-10-2026 09:00:00\nBid Offer Validity (From End Date) | 180 (Days)\nMinistry/State Name | Ministry Of Defence\nDepartment Name | Department Of Military Affairs\nOrganisation Name | Indian Air Force\nOffice Name | ***********\n% � / Contact details of Grievance redressal | HOD Email id :hunter.coolboy@gov.in Buyer Email id: balaji.123@gov.in\nTotal Quantity | 9\nItem Category | PSP SHEET 10FT* 2FT* 6M\nGeMARPTS * / / Searched Strings used in GeMARPTS | PSP SHEET 10FT*2FT*6M\nGeMARPTS * 0 / Searched Result generated in GeMARPTS | Category not available on GeM for the text string uploaded by the buyer\n5 ( - / Relevant Categories selected for notification | Mild Steel Sheet\n8 % 5 �MSE Relaxation for Years of Experience and Turnover | No\n% 8 % 5 �Startup Relaxation for Years of Experience and Turnover | No\nDocument required from seller | Certificate (Requested in ATC),Additional Doc 1 (Requested in ATC) *In case any bidder is seeking exemption from Experience / Turnover Criteria, the supporting documents to prove his eligibility for exemption must be uploaded for evaluation by the buyer",
+      "embedding_text": "Section: Bid Document\nBid End Date/Time | 12-10-2026 09:00:00 Bid Opening Date/Time | 13-10-2026 09:00:00 Bid Offer Validity (From End Date) | 180 (Days)Ministry/State Name | Ministry Of Defence Department Name | Department Of Military Affairs Organisation Name | Indian Air Force Office Name | % � / Contact details of Grievance redressal | HOD Email id :hunter.coolboy@gov.in Buyer Email id: balaji.123@gov.in Total Quantity | 9 Item Category | PSP SHEET 10FT* 2FT* 6M GeMARPTS * / / Searched Strings used in GeMARPTS | PSP SHEET 10FT*2FT*6M GeMARPTS * 0 / Searched Result generated in GeMARPTS | Category not available on GeM for the text string uploaded by the buyer 5 ( - / Relevant Categories selected for notification | Mild Steel Sheet 8 % 5 �MSE Relaxation for Years of Experience and Turnover | No % 8 % 5 �Startup Relaxation for Years of Experience and Turnover | No Document required from seller | Certificate (Requested in ATC),Additional Doc 1 (Requested in ATC) *In case any bidder is seeking exemption from Experience / Turnover Criteria, the supporting documents to prove his eligibility for exemption must be uploaded for evaluation by the buyer",
+      "word_count": 192,
+      "structured_fields": [
+        {
+          "field": "Bid End Date/Time",
+          "normalized_field": "bid end date time",
+          "value": "12-10-2026 09:00:00"
+        },
+        {
+          "field": "Bid Opening Date/Time",
+          "normalized_field": "bid opening date time",
+          "value": "13-10-2026 09:00:00"
+        },
+        {
+          "field": "Bid Offer Validity (From End Date)",
+          "normalized_field": "bid offer validity from end date",
+          "value": "180 (Days)"
+        },
+        {
+          "field": "Ministry/State Name",
+          "normalized_field": "ministry state name",
+          "value": "Ministry Of Defence"
+        },
+        {
+          "field": "Department Name",
+          "normalized_field": "department name",
+          "value": "Department Of Military Affairs"
+        },
+        {
+          "field": "Organisation Name",
+          "normalized_field": "organisation name",
+          "value": "Indian Air Force"
+        },
+        {
+          "field": "% � / Contact details of Grievance redressal",
+          "normalized_field": "contact details of grievance redressal",
+          "value": "HOD Email id :hunter.coolboy@gov.in Buyer Email id: balaji.123@gov.in"
+        },
+        {
+          "field": "Total Quantity",
+          "normalized_field": "total quantity",
+          "value": "9"
+        },
+        {
+          "field": "Item Category",
+          "normalized_field": "item category",
+          "value": "PSP SHEET 10FT* 2FT* 6M"
+        },
+        {
+          "field": "GeMARPTS * / / Searched Strings used in GeMARPTS",
+          "normalized_field": "gemarpts searched strings used in gemarpts",
+          "value": "PSP SHEET 10FT*2FT*6M"
+        },
+        {
+          "field": "GeMARPTS * 0 / Searched Result generated in GeMARPTS",
+          "normalized_field": "gemarpts 0 searched result generated in gemarpts",
+          "value": "Category not available on GeM for the text string uploaded by the buyer"
+        },
+        {
+          "field": "5 ( - / Relevant Categories selected for notification",
+          "normalized_field": "5 relevant categories selected for notification",
+          "value": "Mild Steel Sheet"
+        },
+        {
+          "field": "8 % 5 � /MSE Relaxation for Years of Experience and Turnover",
+          "normalized_field": "8 5 mse relaxation for years of experience and turnover",
+          "value": "No"
+        },
+        {
+          "field": "% 8 % 5 � /Startup Relaxation for Years of Experience and Turnover",
+          "normalized_field": "8 5 startup relaxation for years of experience and turnover",
+          "value": "No"
+        },
+        {
+          "field": "Document required from seller",
+          "normalized_field": "document required from seller",
+          "value": "Certificate (Requested in ATC),Additional Doc 1 (Requested in ATC) *In case any bidder is seeking exemption from Experience / Turnover Criteria, the supporting documents to prove his eligibility for exemption must be uploaded for evaluation by the buyer"
+        }
+      ],
+      "source_items": [
+        {
+          "type": "table_row",
+          "text": "Bid End Date/Time | 12-10-2026 09:00:00",
+          "page_no": 1,
+          "table_index": 0,
+          "row_index": 0
+        },
+        {
+          "type": "table_row",
+          "text": "Bid Opening Date/Time | 13-10-2026 09:00:00",
+          "page_no": 1,
+          "table_index": 0,
+          "row_index": 1
+        },
+        {
+          "type": "table_row",
+          "text": "Bid Offer Validity (From End Date) | 180 (Days)",
+          "page_no": 1,
+          "table_index": 0,
+          "row_index": 2
+        },
+        {
+          "type": "table_row",
+          "text": "Ministry/State Name | Ministry Of Defence",
+          "page_no": 1,
+          "table_index": 0,
+          "row_index": 3
+        },
+        {
+          "type": "table_row",
+          "text": "Department Name | Department Of Military Affairs",
+          "page_no": 1,
+          "table_index": 0,
+          "row_index": 4
+        },
+        {
+          "type": "table_row",
+          "text": "Organisation Name | Indian Air Force",
+          "page_no": 1,
+          "table_index": 0,
+          "row_index": 5
+        },
+        {
+          "type": "table_row",
+          "text": "Office Name | ***********",
+          "page_no": 1,
+          "table_index": 0,
+          "row_index": 6
+        },
+        {
+          "type": "table_row",
+          "text": "% � / Contact details of Grievance redressal | HOD Email id :hunter.coolboy@gov.in Buyer Email id: balaji.123@gov.in",
+          "page_no": 1,
+          "table_index": 0,
+          "row_index": 7
+        },
+        {
+          "type": "table_row",
+          "text": "Total Quantity | 9",
+          "page_no": 1,
+          "table_index": 0,
+          "row_index": 8
+        },
+        {
+          "type": "table_row",
+          "text": "Item Category | PSP SHEET 10FT* 2FT* 6M",
+          "page_no": 1,
+          "table_index": 0,
+          "row_index": 9
+        },
+        {
+          "type": "table_row",
+          "text": "GeMARPTS * / / Searched Strings used in GeMARPTS | PSP SHEET 10FT*2FT*6M",
+          "page_no": 1,
+          "table_index": 0,
+          "row_index": 10
+        },
+        {
+          "type": "table_row",
+          "text": "GeMARPTS * 0 / Searched Result generated in GeMARPTS | Category not available on GeM for the text string uploaded by the buyer",
+          "page_no": 1,
+          "table_index": 0,
+          "row_index": 11
+        },
+        {
+          "type": "table_row",
+          "text": "5 ( - / Relevant Categories selected for notification | Mild Steel Sheet",
+          "page_no": 1,
+          "table_index": 0,
+          "row_index": 12
+        },
+        {
+          "type": "table_row",
+          "text": "8 % 5 �MSE Relaxation for Years of Experience and Turnover | No",
+          "page_no": 1,
+          "table_index": 0,
+          "row_index": 13
+        },
+        {
+          "type": "table_row",
+          "text": "% 8 % 5 �Startup Relaxation for Years of Experience and Turnover | No",
+          "page_no": 1,
+          "table_index": 0,
+          "row_index": 14
+        },
+        {
+          "type": "table_row",
+          "text": "Document required from seller | Certificate (Requested in ATC),Additional Doc 1 (Requested in ATC) *In case any bidder is seeking exemption from Experience / Turnover Criteria, the supporting documents to prove his eligibility for exemption must be uploaded for evaluation by the buyer",
+          "page_no": 1,
+          "table_index": 0,
+          "row_index": 15
+        }
+      ],
+      "metadata": {
+        "page_range": {
+          "start": 1,
+          "end": 6
+        },
+        "metadata": {
+          "tender_date": null,
+          "tender_reference_number": null,
+          "uin_number": null,
+          "buyer_details": {
+            "organizations": [],
+            "departments": [],
+            "ministries": [
+              "Ministry Of Defence",
+              "Department Of Military Affairs",
+              "Indian Air Force"
+            ],
+            "locations": [],
+            "addresses": []
+          },
+          "item_details": {
+            "products": [
+              "GeMARPTS"
+            ],
+            "equipment": []
+          },
+          "eligibility": {
+            "experience_requirements": [],
+            "technical_requirements": []
+          },
+          "financial_details": {
+            "tender_values": [],
+            "tender_fee": []
+          },
+          "documents_required": [
+            "Additional Doc 1"
+          ],
+          "certificates": [
+            "Certificate"
+          ]
+        },
+        "sections": [
+          {
+            "section_id": "tender_GEM_2026_B_8101623_section_001",
+            "section_title": "Bid Document",
+            "page_range": {
+              "start": 1,
+              "end": 1
+            },
+            "content": [
+              {
+                "type": "table_row",
+                "text": "Bid End Date/Time | 12-10-2026 09:00:00",
+                "page_no": 1
+              },
+              {
+                "type": "table_row",
+                "text": "Bid Opening Date/Time | 13-10-2026 09:00:00",
+                "page_no": 1
+              },
+              {
+                "type": "table_row",
+                "text": "Bid Offer Validity (From End Date) | 180 (Days)",
+                "page_no": 1
+              },
+              {
+                "type": "table_row",
+                "text": "Ministry/State Name | Ministry Of Defence",
+                "page_no": 1
+              },
+              {
+                "type": "table_row",
+                "text": "Department Name | Department Of Military Affairs",
+                "page_no": 1
+              },
+              {
+                "type": "table_row",
+                "text": "Organisation Name | Indian Air Force",
+                "page_no": 1
+              },
+              {
+                "type": "table_row",
+                "text": "Office Name | ***********",
+                "page_no": 1
+              },
+              {
+                "type": "table_row",
+                "text": "% � / Contact details of Grievance redressal | HOD Email id :hunter.coolboy@gov.in Buyer Email id: balaji.123@gov.in",
+                "page_no": 1
+              },
+              {
+                "type": "table_row",
+                "text": "Total Quantity | 9",
+                "page_no": 1
+              },
+              {
+                "type": "table_row",
+                "text": "Item Category | PSP SHEET 10FT* 2FT* 6M",
+                "page_no": 1
+              },
+              {
+                "type": "table_row",
+                "text": "GeMARPTS * / / Searched Strings used in GeMARPTS | PSP SHEET 10FT*2FT*6M",
+                "page_no": 1
+              },
+              {
+                "type": "table_row",
+                "text": "GeMARPTS * 0 / Searched Result generated in GeMARPTS | Category not available on GeM for the text string uploaded by the buyer",
+                "page_no": 1
+              },
+              {
+                "type": "table_row",
+                "text": "5 ( - / Relevant Categories selected for notification | Mild Steel Sheet",
+                "page_no": 1
+              },
+              {
+                "type": "table_row",
+                "text": "8 % 5 �MSE Relaxation for Years of Experience and Turnover | No",
+                "page_no": 1
+              },
+              {
+                "type": "table_row",
+                "text": "% 8 % 5 �Startup Relaxation for Years of Experience and Turnover | No",
+                "page_no": 1
+              },
+              {
+                "type": "table_row",
+                "text": "Document required from seller | Certificate (Requested in ATC),Additional Doc 1 (Requested in ATC) *In case any bidder is seeking exemption from Experience / Turnover Criteria, the supporting documents to prove his eligibility for exemption must be uploaded for evaluation by the buyer",
+                "page_no": 1
+              },
+              {
+                "type": "sectionheaderitem",
+                "text": "� ' / Bid Document",
+                "page_no": 1
+              }
+            ]
+          }
+        ],
+        "structured_fields": [
+          {
+            "field": "Bid End Date/Time",
+            "normalized_field": "bid end date time",
+            "value": "12-10-2026 09:00:00"
+          },
+          {
+            "field": "Bid Opening Date/Time",
+            "normalized_field": "bid opening date time",
+            "value": "13-10-2026 09:00:00"
+          },
+          {
+            "field": "Bid Offer Validity (From End Date)",
+            "normalized_field": "bid offer validity from end date",
+            "value": "180 (Days)"
+          },
+          {
+            "field": "Ministry/State Name",
+            "normalized_field": "ministry state name",
+            "value": "Ministry Of Defence"
+          },
+          {
+            "field": "Department Name",
+            "normalized_field": "department name",
+            "value": "Department Of Military Affairs"
+          },
+          {
+            "field": "Organisation Name",
+            "normalized_field": "organisation name",
+            "value": "Indian Air Force"
+          },
+          {
+            "field": "% � / Contact details of Grievance redressal",
+            "normalized_field": "contact details of grievance redressal",
+            "value": "HOD Email id :hunter.coolboy@gov.in Buyer Email id: balaji.123@gov.in"
+          },
+          {
+            "field": "Total Quantity",
+            "normalized_field": "total quantity",
+            "value": "9"
+          },
+          {
+            "field": "Item Category",
+            "normalized_field": "item category",
+            "value": "PSP SHEET 10FT* 2FT* 6M"
+          },
+          {
+            "field": "GeMARPTS * / / Searched Strings used in GeMARPTS",
+            "normalized_field": "gemarpts searched strings used in gemarpts",
+            "value": "PSP SHEET 10FT*2FT*6M"
+          },
+          {
+            "field": "GeMARPTS * 0 / Searched Result generated in GeMARPTS",
+            "normalized_field": "gemarpts 0 searched result generated in gemarpts",
+            "value": "Category not available on GeM for the text string uploaded by the buyer"
+          },
+          {
+            "field": "5 ( - / Relevant Categories selected for notification",
+            "normalized_field": "5 relevant categories selected for notification",
+            "value": "Mild Steel Sheet"
+          },
+          {
+            "field": "8 % 5 � /MSE Relaxation for Years of Experience and Turnover",
+            "normalized_field": "8 5 mse relaxation for years of experience and turnover",
+            "value": "No"
+          },
+          {
+            "field": "% 8 % 5 � /Startup Relaxation for Years of Experience and Turnover",
+            "normalized_field": "8 5 startup relaxation for years of experience and turnover",
+            "value": "No"
+          },
+          {
+            "field": "Document required from seller",
+            "normalized_field": "document required from seller",
+            "value": "Certificate (Requested in ATC),Additional Doc 1 (Requested in ATC) *In case any bidder is seeking exemption from Experience / Turnover Criteria, the supporting documents to prove his eligibility for exemption must be uploaded for evaluation by the buyer"
+          }
+        ]
+      },
+      "source": {
+        "document": "GEM/2026/B/8101623",
+        "section": "Bid Document",
+        "subsection": null,
+        "page_start": 1,
+        "page_end": 1
+      }
+    },
+    {
+      "chunk_id": "tender_GEM_2026_B_8101623_tender_GEM_2026_B_8101623_section_001_chunk_00001",
+      "vector_index": 1,
+      "tender_id": "tender_GEM_2026_B_8101623",
+      "bid_number": "GEM/2026/B/8101623",
+      "section_id": "tender_GEM_2026_B_8101623_section_001",
+      "section_title": "Bid Document",
+      "subsection_id": null,
+      "subsection_title": null,
+      "page_start": 1,
+      "page_end": 1,
+      "text": "Document required from seller | Certificate (Requested in ATC),Additional Doc 1 (Requested in ATC) *In case any bidder is seeking exemption from Experience / Turnover Criteria, the supporting documents to prove his eligibility for exemption must be uploaded for evaluation by the buyer\n� ' / Bid Document",
+      "embedding_text": "Section: Bid Document\nDocument required from seller | Certificate (Requested in ATC),Additional Doc 1 (Requested in ATC) *In case any bidder is seeking exemption from Experience / Turnover Criteria, the supporting documents to prove his eligibility for exemption must be uploaded for evaluation by the buyer � ' / Bid Document",
+      "word_count": 48,
+      "structured_fields": [
+        {
+          "field": "Document required from seller",
+          "normalized_field": "document required from seller",
+          "value": "Certificate (Requested in ATC),Additional Doc 1 (Requested in ATC) *In case any bidder is seeking exemption from Experience / Turnover Criteria, the supporting documents to prove his eligibility for exemption must be uploaded for evaluation by the buyer"
+        }
+      ],
+      "source_items": [
+        {
+          "type": "table_row",
+          "text": "Document required from seller | Certificate (Requested in ATC),Additional Doc 1 (Requested in ATC) *In case any bidder is seeking exemption from Experience / Turnover Criteria, the supporting documents to prove his eligibility for exemption must be uploaded for evaluation by the buyer",
+          "page_no": 1,
+          "table_index": 0,
+          "row_index": 15
+        },
+        {
+          "type": "sectionheaderitem",
+          "text": "� ' / Bid Document",
+          "page_no": 1,
+          "table_index": null,
+          "row_index": null
+        }
+      ],
+      "metadata": {
+        "page_range": {
+          "start": 1,
+          "end": 6
+        },
+        "metadata": {
+          "tender_date": null,
+          "tender_reference_number": null,
+          "uin_number": null,
+          "buyer_details": {
+            "organizations": [],
+            "departments": [],
+            "ministries": [
+              "Ministry Of Defence",
+              "Department Of Military Affairs",
+              "Indian Air Force"
+            ],
+            "locations": [],
+            "addresses": []
+          },
+          "item_details": {
+            "products": [
+              "GeMARPTS"
+            ],
+            "equipment": []
+          },
+          "eligibility": {
+            "experience_requirements": [],
+            "technical_requirements": []
+          },
+          "financial_details": {
+            "tender_values": [],
+            "tender_fee": []
+          },
+          "documents_required": [
+            "Additional Doc 1"
+          ],
+          "certificates": [
+            "Certificate"
+          ]
+        },
+        "sections": [
+          {
+            "section_id": "tender_GEM_2026_B_8101623_section_001",
+            "section_title": "Bid Document",
+            "page_range": {
+              "start": 1,
+              "end": 1
+            },
+            "content": [
+              {
+                "type": "table_row",
+                "text": "Bid End Date/Time | 12-10-2026 09:00:00",
+                "page_no": 1
+              },
+              {
+                "type": "table_row",
+                "text": "Bid Opening Date/Time | 13-10-2026 09:00:00",
+                "page_no": 1
+              },
+              {
+                "type": "table_row",
+                "text": "Bid Offer Validity (From End Date) | 180 (Days)",
+                "page_no": 1
+              },
+              {
+                "type": "table_row",
+                "text": "Ministry/State Name | Ministry Of Defence",
+                "page_no": 1
+              },
+              {
+                "type": "table_row",
+                "text": "Department Name | Department Of Military Affairs",
+                "page_no": 1
+              },
+              {
+                "type": "table_row",
+                "text": "Organisation Name | Indian Air Force",
+                "page_no": 1
+              },
+              {
+                "type": "table_row",
+                "text": "Office Name | ***********",
+                "page_no": 1
+              },
+              {
+                "type": "table_row",
+                "text": "% � / Contact details of Grievance redressal | HOD Email id :hunter.coolboy@gov.in Buyer Email id: balaji.123@gov.in",
+                "page_no": 1
+              },
+              {
+                "type": "table_row",
+                "text": "Total Quantity | 9",
+                "page_no": 1
+              },
+              {
+                "type": "table_row",
+                "text": "Item Category | PSP SHEET 10FT* 2FT* 6M",
+                "page_no": 1
+              },
+              {
+                "type": "table_row",
+                "text": "GeMARPTS * / / Searched Strings used in GeMARPTS | PSP SHEET 10FT*2FT*6M",
+                "page_no": 1
+              },
+              {
+                "type": "table_row",
+                "text": "GeMARPTS * 0 / Searched Result generated in GeMARPTS | Category not available on GeM for the text string uploaded by the buyer",
+                "page_no": 1
+              },
+              {
+                "type": "table_row",
+                "text": "5 ( - / Relevant Categories selected for notification | Mild Steel Sheet",
+                "page_no": 1
+              },
+              {
+                "type": "table_row",
+                "text": "8 % 5 �MSE Relaxation for Years of Experience and Turnover | No",
+                "page_no": 1
+              },
+              {
+                "type": "table_row",
+                "text": "% 8 % 5 �Startup Relaxation for Years of Experience and Turnover | No",
+                "page_no": 1
+              },
+              {
+                "type": "table_row",
+                "text": "Document required from seller | Certificate (Requested in ATC),Additional Doc 1 (Requested in ATC) *In case any bidder is seeking exemption from Experience / Turnover Criteria, the supporting documents to prove his eligibility for exemption must be uploaded for evaluation by the buyer",
+                "page_no": 1
+              },
+              {
+                "type": "sectionheaderitem",
+                "text": "� ' / Bid Document",
+                "page_no": 1
+              }
+            ]
+          }
+        ],
+        "structured_fields": [
+          {
+            "field": "Document required from seller",
+            "normalized_field": "document required from seller",
+            "value": "Certificate (Requested in ATC),Additional Doc 1 (Requested in ATC) *In case any bidder is seeking exemption from Experience / Turnover Criteria, the supporting documents to prove his eligibility for exemption must be uploaded for evaluation by the buyer"
+          }
+        ]
+      },
+      "source": {
+        "document": "GEM/2026/B/8101623",
+        "section": "Bid Document",
+        "subsection": null,
+        "page_start": 1,
+        "page_end": 1
+      }
+    },
+    {
+      "chunk_id": "tender_GEM_2026_B_8101623_tender_GEM_2026_B_8101623_section_001_chunk_00002",
+      "vector_index": 2,
+      "tender_id": "tender_GEM_2026_B_8101623",
+      "bid_number": "GEM/2026/B/8101623",
+      "section_id": "tender_GEM_2026_B_8101623_section_001",
+      "section_title": "Bid Document",
+      "subsection_id": "tender_GEM_2026_B_8101623_section_001_subsection_001",
+      "subsection_title": "Amrit Mahotsav",
+      "page_start": 1,
+      "page_end": 2,
+      "text": "Dated: 30-09-2026\n�\nBid Number: GEM/2026/B/8101623\n� � /MII Purchase Preference No\n� � /MII Purchase Preference\n� � @ / Bid splitting not applied.\nP /Required | No\n� /ePBG Detail\n� � /EMD Detail\nH � J K @ ' J � * � J @ L ? % /Do you want to show documents uploaded by bidders to all bidders participated in bid? | Yes (Documents submitted as part of a clarification or representation during the tender/bid process will also be displayed to other participated bidders after log in)\n� � ' � P � � ? / Minimum number of bids required to disable automatic bid extension | 1\nJ Number of days for which Bid would be auto-extended | 3\nH Number of Auto Extension count | 2\n� 0 Bid to RA enabled | No\n� 5 Type of Bid | Two Packet Bid\n� T � ' V /Time allowed for Technical Clarifications during technical evaluation | 2 Days\n�W P ( X �W 5 / % * J K )/Inspection Required (By Empanelled Inspection Authority / Agencies pre-registered with GeM) | No",
+      "embedding_text": "Section: Bid Document\nSubsection: Amrit Mahotsav\nDated: 30-09-2026 Bid Number: GEM/2026/B/8101623 � � /MII Purchase Preference No � � /MII Purchase Preference � � @ / Bid splitting not applied. P /Required | No � /ePBG Detail � � /EMD Detail H � J K @ ' J � * � J @ L ? % /Do you want to show documents uploaded by bidders to all bidders participated in bid? | Yes (Documents submitted as part of a clarification or representation during the tender/bid process will also be displayed to other participated bidders after log in) � � ' � P � � ? / Minimum number of bids required to disable automatic bid extension | 1 J Number of days for which Bid would be auto-extended | 3 H Number of Auto Extension count | 2 � 0 Bid to RA enabled | No � 5 Type of Bid | Two Packet Bid � T � ' V /Time allowed for Technical Clarifications during technical evaluation | 2 Days �W P ( X �W 5 / % * J K )/Inspection Required (By Empanelled Inspection Authority / Agencies pre-registered with GeM) | No",
+      "word_count": 190,
+      "structured_fields": [
+        {
+          "field": "Dated",
+          "normalized_field": "dated",
+          "value": "30-09-2026"
+        },
+        {
+          "field": "Bid Number",
+          "normalized_field": "bid number",
+          "value": "GEM/2026/B/8101623"
+        },
+        {
+          "field": "P /Required",
+          "normalized_field": "p required",
+          "value": "No"
+        },
+        {
+          "field": "H � J K @ ' J � * � J @ L ? % /Do you want to show documents uploaded by bidders to all bidders participated in bid?",
+          "normalized_field": "h j k j j l do you want to show documents uploaded by bidders to all bidders participated in bid",
+          "value": "Yes (Documents submitted as part of a clarification or representation during the tender/bid process will also be displayed to other participated bidders after log in)"
+        },
+        {
+          "field": "� � ' � P � � ? / Minimum number of bids required to disable automatic bid extension",
+          "normalized_field": "p minimum number of bids required to disable automatic bid extension",
+          "value": "1"
+        },
+        {
+          "field": "J Number of days for which Bid would be auto-extended",
+          "normalized_field": "j number of days for which bid would be auto extended",
+          "value": "3"
+        },
+        {
+          "field": "H Number of Auto Extension count",
+          "normalized_field": "h number of auto extension count",
+          "value": "2"
+        },
+        {
+          "field": "� 0 Bid to RA enabled",
+          "normalized_field": "0 bid to ra enabled",
+          "value": "No"
+        },
+        {
+          "field": "� 5 Type of Bid",
+          "normalized_field": "5 type of bid",
+          "value": "Two Packet Bid"
+        },
+        {
+          "field": "� T � ' V /Time allowed for Technical Clarifications during technical evaluation",
+          "normalized_field": "t v time allowed for technical clarifications during technical evaluation",
+          "value": "2 Days"
+        },
+        {
+          "field": "�W P ( X �W 5 / % * J K )/Inspection Required (By Empanelled Inspection Authority / Agencies pre-registered with GeM)",
+          "normalized_field": "w p x w 5 j k inspection required by empanelled inspection authority agencies pre registered with gem",
+          "value": "No"
+        }
+      ],
+      "source_items": [
+        {
+          "type": "textitem",
+          "text": "Dated: 30-09-2026",
+          "page_no": 1,
+          "table_index": null,
+          "row_index": null
+        },
+        {
+          "type": "textitem",
+          "text": "�",
+          "page_no": 1,
+          "table_index": null,
+          "row_index": null
+        },
+        {
+          "type": "textitem",
+          "text": "Bid Number: GEM/2026/B/8101623",
+          "page_no": 1,
+          "table_index": null,
+          "row_index": null
+        },
+        {
+          "type": "textitem",
+          "text": "� � /MII Purchase Preference No",
+          "page_no": 2,
+          "table_index": null,
+          "row_index": null
+        },
+        {
+          "type": "sectionheaderitem",
+          "text": "� � /MII Purchase Preference",
+          "page_no": 2,
+          "table_index": null,
+          "row_index": null
+        },
+        {
+          "type": "textitem",
+          "text": "� � @ / Bid splitting not applied.",
+          "page_no": 2,
+          "table_index": null,
+          "row_index": null
+        },
+        {
+          "type": "table_row",
+          "text": "P /Required | No",
+          "page_no": 2,
+          "table_index": 3,
+          "row_index": 0
+        },
+        {
+          "type": "sectionheaderitem",
+          "text": "� /ePBG Detail",
+          "page_no": 2,
+          "table_index": null,
+          "row_index": null
+        },
+        {
+          "type": "sectionheaderitem",
+          "text": "� � /EMD Detail",
+          "page_no": 2,
+          "table_index": null,
+          "row_index": null
+        },
+        {
+          "type": "table_row",
+          "text": "H � J K @ ' J � * � J @ L ? % /Do you want to show documents uploaded by bidders to all bidders participated in bid? | Yes (Documents submitted as part of a clarification or representation during the tender/bid process will also be displayed to other participated bidders after log in)",
+          "page_no": 2,
+          "table_index": 1,
+          "row_index": 0
+        },
+        {
+          "type": "table_row",
+          "text": "� � ' � P � � ? / Minimum number of bids required to disable automatic bid extension | 1",
+          "page_no": 2,
+          "table_index": 1,
+          "row_index": 1
+        },
+        {
+          "type": "table_row",
+          "text": "J Number of days for which Bid would be auto-extended | 3",
+          "page_no": 2,
+          "table_index": 1,
+          "row_index": 2
+        },
+        {
+          "type": "table_row",
+          "text": "H Number of Auto Extension count | 2",
+          "page_no": 2,
+          "table_index": 1,
+          "row_index": 3
+        },
+        {
+          "type": "table_row",
+          "text": "� 0 Bid to RA enabled | No",
+          "page_no": 2,
+          "table_index": 1,
+          "row_index": 4
+        },
+        {
+          "type": "table_row",
+          "text": "� 5 Type of Bid | Two Packet Bid",
+          "page_no": 2,
+          "table_index": 1,
+          "row_index": 5
+        },
+        {
+          "type": "table_row",
+          "text": "� T � ' V /Time allowed for Technical Clarifications during technical evaluation | 2 Days",
+          "page_no": 2,
+          "table_index": 1,
+          "row_index": 6
+        },
+        {
+          "type": "table_row",
+          "text": "�W P ( X �W 5 / % * J K )/Inspection Required (By Empanelled Inspection Authority / Agencies pre-registered with GeM) | No",
+          "page_no": 2,
+          "table_index": 1,
+          "row_index": 7
+        }
+      ],
+      "metadata": {
+        "page_range": {
+          "start": 1,
+          "end": 6
+        },
+        "metadata": {
+          "tender_date": null,
+          "tender_reference_number": null,
+          "uin_number": null,
+          "buyer_details": {
+            "organizations": [],
+            "departments": [],
+            "ministries": [
+              "Ministry Of Defence",
+              "Department Of Military Affairs",
+              "Indian Air Force"
+            ],
+            "locations": [],
+            "addresses": []
+          },
+          "item_details": {
+            "products": [
+              "GeMARPTS"
+            ],
+            "equipment": []
+          },
+          "eligibility": {
+            "experience_requirements": [],
+            "technical_requirements": []
+          },
+          "financial_details": {
+            "tender_values": [],
+            "tender_fee": []
+          },
+          "documents_required": [
+            "Additional Doc 1"
+          ],
+          "certificates": [
+            "Certificate"
+          ]
+        },
+        "sections": [
+          {
+            "section_id": "tender_GEM_2026_B_8101623_section_001",
+            "section_title": "Bid Document",
+            "page_range": {
+              "start": 1,
+              "end": 1
+            },
+            "content": [
+              {
+                "type": "table_row",
+                "text": "Bid End Date/Time | 12-10-2026 09:00:00",
+                "page_no": 1
+              },
+              {
+                "type": "table_row",
+                "text": "Bid Opening Date/Time | 13-10-2026 09:00:00",
+                "page_no": 1
+              },
+              {
+                "type": "table_row",
+                "text": "Bid Offer Validity (From End Date) | 180 (Days)",
+                "page_no": 1
+              },
+              {
+                "type": "table_row",
+                "text": "Ministry/State Name | Ministry Of Defence",
+                "page_no": 1
+              },
+              {
+                "type": "table_row",
+                "text": "Department Name | Department Of Military Affairs",
+                "page_no": 1
+              },
+              {
+                "type": "table_row",
+                "text": "Organisation Name | Indian Air Force",
+                "page_no": 1
+              },
+              {
+                "type": "table_row",
+                "text": "Office Name | ***********",
+                "page_no": 1
+              },
+              {
+                "type": "table_row",
+                "text": "% � / Contact details of Grievance redressal | HOD Email id :hunter.coolboy@gov.in Buyer Email id: balaji.123@gov.in",
+                "page_no": 1
+              },
+              {
+                "type": "table_row",
+                "text": "Total Quantity | 9",
+                "page_no": 1
+              },
+              {
+                "type": "table_row",
+                "text": "Item Category | PSP SHEET 10FT* 2FT* 6M",
+                "page_no": 1
+              },
+              {
+                "type": "table_row",
+                "text": "GeMARPTS * / / Searched Strings used in GeMARPTS | PSP SHEET 10FT*2FT*6M",
+                "page_no": 1
+              },
+              {
+                "type": "table_row",
+                "text": "GeMARPTS * 0 / Searched Result generated in GeMARPTS | Category not available on GeM for the text string uploaded by the buyer",
+                "page_no": 1
+              },
+              {
+                "type": "table_row",
+                "text": "5 ( - / Relevant Categories selected for notification | Mild Steel Sheet",
+                "page_no": 1
+              },
+              {
+                "type": "table_row",
+                "text": "8 % 5 �MSE Relaxation for Years of Experience and Turnover | No",
+                "page_no": 1
+              },
+              {
+                "type": "table_row",
+                "text": "% 8 % 5 �Startup Relaxation for Years of Experience and Turnover | No",
+                "page_no": 1
+              },
+              {
+                "type": "table_row",
+                "text": "Document required from seller | Certificate (Requested in ATC),Additional Doc 1 (Requested in ATC) *In case any bidder is seeking exemption from Experience / Turnover Criteria, the supporting documents to prove his eligibility for exemption must be uploaded for evaluation by the buyer",
+                "page_no": 1
+              },
+              {
+                "type": "sectionheaderitem",
+                "text": "� ' / Bid Document",
+                "page_no": 1
+              }
+            ]
+          }
+        ],
+        "structured_fields": [
+          {
+            "field": "Dated",
+            "normalized_field": "dated",
+            "value": "30-09-2026"
+          },
+          {
+            "field": "Bid Number",
+            "normalized_field": "bid number",
+            "value": "GEM/2026/B/8101623"
+          },
+          {
+            "field": "P /Required",
+            "normalized_field": "p required",
+            "value": "No"
+          },
+          {
+            "field": "H � J K @ ' J � * � J @ L ? % /Do you want to show documents uploaded by bidders to all bidders participated in bid?",
+            "normalized_field": "h j k j j l do you want to show documents uploaded by bidders to all bidders participated in bid",
+            "value": "Yes (Documents submitted as part of a clarification or representation during the tender/bid process will also be displayed to other participated bidders after log in)"
+          },
+          {
+            "field": "� � ' � P � � ? / Minimum number of bids required to disable automatic bid extension",
+            "normalized_field": "p minimum number of bids required to disable automatic bid extension",
+            "value": "1"
+          },
+          {
+            "field": "J Number of days for which Bid would be auto-extended",
+            "normalized_field": "j number of days for which bid would be auto extended",
+            "value": "3"
+          },
+          {
+            "field": "H Number of Auto Extension count",
+            "normalized_field": "h number of auto extension count",
+            "value": "2"
+          },
+          {
+            "field": "� 0 Bid to RA enabled",
+            "normalized_field": "0 bid to ra enabled",
+            "value": "No"
+          },
+          {
+            "field": "� 5 Type of Bid",
+            "normalized_field": "5 type of bid",
+            "value": "Two Packet Bid"
+          },
+          {
+            "field": "� T � ' V /Time allowed for Technical Clarifications during technical evaluation",
+            "normalized_field": "t v time allowed for technical clarifications during technical evaluation",
+            "value": "2 Days"
+          },
+          {
+            "field": "�W P ( X �W 5 / % * J K )/Inspection Required (By Empanelled Inspection Authority / Agencies pre-registered with GeM)",
+            "normalized_field": "w p x w 5 j k inspection required by empanelled inspection authority agencies pre registered with gem",
+            "value": "No"
+          }
+        ]
+      },
+      "source": {
+        "document": "GEM/2026/B/8101623",
+        "section": "Bid Document",
+        "subsection": "Amrit Mahotsav",
+        "page_start": 1,
+        "page_end": 2
+      }
+    },
+    {
+      "chunk_id": "tender_GEM_2026_B_8101623_tender_GEM_2026_B_8101623_section_001_chunk_00003",
+      "vector_index": 3,
+      "tender_id": "tender_GEM_2026_B_8101623",
+      "bid_number": "GEM/2026/B/8101623",
+      "section_id": "tender_GEM_2026_B_8101623_section_001",
+      "section_title": "Bid Document",
+      "subsection_id": "tender_GEM_2026_B_8101623_section_001_subsection_001",
+      "subsection_title": "Amrit Mahotsav",
+      "page_start": 2,
+      "page_end": 3,
+      "text": "�W P ( X �W 5 / % * J K )/Inspection Required (By Empanelled Inspection Authority / Agencies pre-registered with GeM) | No\nT X /Evaluation Method | Total value wise evaluation\nArbitration Clause | No\nMediation Clause | No\n� /0 @ c � /Consignees/Reporting Officer and Quantity\n= � �V Buyer Specification Document | Download\n� � �V /Technical Specifications\nPSP SHEET 10FT* 2FT* 6M ( 9 pieces )",
+      "embedding_text": "Section: Bid Document\nSubsection: Amrit Mahotsav\n�W P ( X �W 5 / % * J K )/Inspection Required (By Empanelled Inspection Authority / Agencies pre-registered with GeM) | No T X /Evaluation Method | Total value wise evaluation Arbitration Clause | No Mediation Clause | No � /0 @ c � /Consignees/Reporting Officer and Quantity = � �V Buyer Specification Document | Download � � �V /Technical Specifications PSP SHEET 10FT* 2FT* 6M ( 9 pieces )",
+      "word_count": 72,
+      "structured_fields": [
+        {
+          "field": "�W P ( X �W 5 / % * J K )/Inspection Required (By Empanelled Inspection Authority / Agencies pre-registered with GeM)",
+          "normalized_field": "w p x w 5 j k inspection required by empanelled inspection authority agencies pre registered with gem",
+          "value": "No"
+        },
+        {
+          "field": "T X /Evaluation Method",
+          "normalized_field": "t x evaluation method",
+          "value": "Total value wise evaluation"
+        },
+        {
+          "field": "Arbitration Clause",
+          "normalized_field": "arbitration clause",
+          "value": "No"
+        },
+        {
+          "field": "Mediation Clause",
+          "normalized_field": "mediation clause",
+          "value": "No"
+        },
+        {
+          "field": "= � �V ' /Buyer Specification Document",
+          "normalized_field": "v buyer specification document",
+          "value": "Download"
+        }
+      ],
+      "source_items": [
+        {
+          "type": "table_row",
+          "text": "�W P ( X �W 5 / % * J K )/Inspection Required (By Empanelled Inspection Authority / Agencies pre-registered with GeM) | No",
+          "page_no": 2,
+          "table_index": 1,
+          "row_index": 7
+        },
+        {
+          "type": "table_row",
+          "text": "T X /Evaluation Method | Total value wise evaluation",
+          "page_no": 2,
+          "table_index": 1,
+          "row_index": 8
+        },
+        {
+          "type": "table_row",
+          "text": "Arbitration Clause | No",
+          "page_no": 2,
+          "table_index": 1,
+          "row_index": 9
+        },
+        {
+          "type": "table_row",
+          "text": "Mediation Clause | No",
+          "page_no": 2,
+          "table_index": 1,
+          "row_index": 10
+        },
+        {
+          "type": "sectionheaderitem",
+          "text": "� /0 @ c � /Consignees/Reporting Officer and Quantity",
+          "page_no": 3,
+          "table_index": null,
+          "row_index": null
+        },
+        {
+          "type": "table_row",
+          "text": "= � �V Buyer Specification Document | Download",
+          "page_no": 3,
+          "table_index": 5,
+          "row_index": 0
+        },
+        {
+          "type": "sectionheaderitem",
+          "text": "� � �V /Technical Specifications",
+          "page_no": 3,
+          "table_index": null,
+          "row_index": null
+        },
+        {
+          "type": "sectionheaderitem",
+          "text": "PSP SHEET 10FT* 2FT* 6M ( 9 pieces )",
+          "page_no": 3,
+          "table_index": null,
+          "row_index": null
+        }
+      ],
+      "metadata": {
+        "page_range": {
+          "start": 1,
+          "end": 6
+        },
+        "metadata": {
+          "tender_date": null,
+          "tender_reference_number": null,
+          "uin_number": null,
+          "buyer_details": {
+            "organizations": [],
+            "departments": [],
+            "ministries": [
+              "Ministry Of Defence",
+              "Department Of Military Affairs",
+              "Indian Air Force"
+            ],
+            "locations": [],
+            "addresses": []
+          },
+          "item_details": {
+            "products": [
+              "GeMARPTS"
+            ],
+            "equipment": []
+          },
+          "eligibility": {
+            "experience_requirements": [],
+            "technical_requirements": []
+          },
+          "financial_details": {
+            "tender_values": [],
+            "tender_fee": []
+          },
+          "documents_required": [
+            "Additional Doc 1"
+          ],
+          "certificates": [
+            "Certificate"
+          ]
+        },
+        "sections": [
+          {
+            "section_id": "tender_GEM_2026_B_8101623_section_001",
+            "section_title": "Bid Document",
+            "page_range": {
+              "start": 1,
+              "end": 1
+            },
+            "content": [
+              {
+                "type": "table_row",
+                "text": "Bid End Date/Time | 12-10-2026 09:00:00",
+                "page_no": 1
+              },
+              {
+                "type": "table_row",
+                "text": "Bid Opening Date/Time | 13-10-2026 09:00:00",
+                "page_no": 1
+              },
+              {
+                "type": "table_row",
+                "text": "Bid Offer Validity (From End Date) | 180 (Days)",
+                "page_no": 1
+              },
+              {
+                "type": "table_row",
+                "text": "Ministry/State Name | Ministry Of Defence",
+                "page_no": 1
+              },
+              {
+                "type": "table_row",
+                "text": "Department Name | Department Of Military Affairs",
+                "page_no": 1
+              },
+              {
+                "type": "table_row",
+                "text": "Organisation Name | Indian Air Force",
+                "page_no": 1
+              },
+              {
+                "type": "table_row",
+                "text": "Office Name | ***********",
+                "page_no": 1
+              },
+              {
+                "type": "table_row",
+                "text": "% � / Contact details of Grievance redressal | HOD Email id :hunter.coolboy@gov.in Buyer Email id: balaji.123@gov.in",
+                "page_no": 1
+              },
+              {
+                "type": "table_row",
+                "text": "Total Quantity | 9",
+                "page_no": 1
+              },
+              {
+                "type": "table_row",
+                "text": "Item Category | PSP SHEET 10FT* 2FT* 6M",
+                "page_no": 1
+              },
+              {
+                "type": "table_row",
+                "text": "GeMARPTS * / / Searched Strings used in GeMARPTS | PSP SHEET 10FT*2FT*6M",
+                "page_no": 1
+              },
+              {
+                "type": "table_row",
+                "text": "GeMARPTS * 0 / Searched Result generated in GeMARPTS | Category not available on GeM for the text string uploaded by the buyer",
+                "page_no": 1
+              },
+              {
+                "type": "table_row",
+                "text": "5 ( - / Relevant Categories selected for notification | Mild Steel Sheet",
+                "page_no": 1
+              },
+              {
+                "type": "table_row",
+                "text": "8 % 5 �MSE Relaxation for Years of Experience and Turnover | No",
+                "page_no": 1
+              },
+              {
+                "type": "table_row",
+                "text": "% 8 % 5 �Startup Relaxation for Years of Experience and Turnover | No",
+                "page_no": 1
+              },
+              {
+                "type": "table_row",
+                "text": "Document required from seller | Certificate (Requested in ATC),Additional Doc 1 (Requested in ATC) *In case any bidder is seeking exemption from Experience / Turnover Criteria, the supporting documents to prove his eligibility for exemption must be uploaded for evaluation by the buyer",
+                "page_no": 1
+              },
+              {
+                "type": "sectionheaderitem",
+                "text": "� ' / Bid Document",
+                "page_no": 1
+              }
+            ]
+          }
+        ],
+        "structured_fields": [
+          {
+            "field": "�W P ( X �W 5 / % * J K )/Inspection Required (By Empanelled Inspection Authority / Agencies pre-registered with GeM)",
+            "normalized_field": "w p x w 5 j k inspection required by empanelled inspection authority agencies pre registered with gem",
+            "value": "No"
+          },
+          {
+            "field": "T X /Evaluation Method",
+            "normalized_field": "t x evaluation method",
+            "value": "Total value wise evaluation"
+          },
+          {
+            "field": "Arbitration Clause",
+            "normalized_field": "arbitration clause",
+            "value": "No"
+          },
+          {
+            "field": "Mediation Clause",
+            "normalized_field": "mediation clause",
+            "value": "No"
+          },
+          {
+            "field": "= � �V ' /Buyer Specification Document",
+            "normalized_field": "v buyer specification document",
+            "value": "Download"
+          }
+        ]
+      },
+      "source": {
+        "document": "GEM/2026/B/8101623",
+        "section": "Bid Document",
+        "subsection": "Amrit Mahotsav",
+        "page_start": 2,
+        "page_end": 3
+      }
+    },
+    {
+      "chunk_id": "tender_GEM_2026_B_8101623_tender_GEM_2026_B_8101623_section_001_chunk_00004",
+      "vector_index": 4,
+      "tender_id": "tender_GEM_2026_B_8101623",
+      "bid_number": "GEM/2026/B/8101623",
+      "section_id": "tender_GEM_2026_B_8101623_section_001",
+      "section_title": "Bid Document",
+      "subsection_id": "tender_GEM_2026_B_8101623_section_001_subsection_001",
+      "subsection_title": "Amrit Mahotsav",
+      "page_start": 3,
+      "page_end": 3,
+      "text": "PSP SHEET 10FT* 2FT* 6M ( 9 pieces )\nPurchase preference to Micro and Small Enterprises (MSEs): Purchase preference will be given to MSEs having valid Udyam Certificate and whose credentials are validated online through Udyam Registration portal as defined in Public Procurement Policy for Micro and Small Enterprises (MSEs) Order, 2012 dated 23.03.2012 issued by Ministry of Micro, Small and Medium Enterprises and its subsequent Orders/Notifications issued by concerned Ministry. If the bidder wants to avail themselves of the Purchase preference, the bidder must be the manufacturer / OEM of the offered product on GeM. In respect of bid for Services, the bidder must be the Service provider of the offered Service. Traders are excluded from the purview of Public Procurement Policy for Micro and Small Enterprises and hence resellers offering products manufactured by some other OEM are not eligible for any purchase preference. Relevant documentary evidence in this regard shall be uploaded along with the bid in respect of the offered product or service, and Buyer will decide eligibility for purchase preference based on documentary evidence submitted in case of product bids, whereas in case of services the eligibility is automatically validated.",
+      "embedding_text": "Section: Bid Document\nSubsection: Amrit Mahotsav\nPSP SHEET 10FT* 2FT* 6M ( 9 pieces ) Purchase preference to Micro and Small Enterprises (MSEs): Purchase preference will be given to MSEs having valid Udyam Certificate and whose credentials are validated online through Udyam Registration portal as defined in Public Procurement Policy for Micro and Small Enterprises (MSEs) Order, 2012 dated 23.03.2012 issued by Ministry of Micro, Small and Medium Enterprises and its subsequent Orders/Notifications issued by concerned Ministry. If the bidder wants to avail themselves of the Purchase preference, the bidder must be the manufacturer / OEM of the offered product on GeM. In respect of bid for Services, the bidder must be the Service provider of the offered Service. Traders are excluded from the purview of Public Procurement Policy for Micro and Small Enterprises and hence resellers offering products manufactured by some other OEM are not eligible for any purchase preference. Relevant documentary evidence in this regard shall be uploaded along with the bid in respect of the offered product or service, and Buyer will decide eligibility for purchase preference based on documentary evidence submitted in case of product bids, whereas in case of services the eligibility is automatically validated.",
+      "word_count": 194,
+      "structured_fields": [
+        {
+          "field": "Purchase preference to Micro and Small Enterprises (MSEs)",
+          "normalized_field": "purchase preference to micro and small enterprises mses",
+          "value": "Purchase preference will be given to MSEs having valid Udyam Certificate and whose credentials are validated online through Udyam Registration portal as defined in Public Procurement Policy for Micro and Small Enterprises (MSEs) Order, 2012 dated 23.03.2012 issued by Ministry of Micro, Small and Medium Enterprises and its subsequent Orders/Notifications issued by concerned Ministry. If the bidder wants to avail themselves of the Purchase preference, the bidder must be the manufacturer / OEM of the offered product on GeM. In respect of bid for Services, the bidder must be the Service provider of the offered Service. Traders are excluded from the purview of Public Procurement Policy for Micro and Small Enterprises and hence resellers offering products manufactured by some other OEM are not eligible for any purchase preference. Relevant documentary evidence in this regard shall be uploaded along with the bid in respect of the offered product or service, and Buyer will decide eligibility for purchase preference based on documentary evidence submitted in case of product bids, whereas in case of services the eligibility is automatically validated."
+        }
+      ],
+      "source_items": [
+        {
+          "type": "sectionheaderitem",
+          "text": "PSP SHEET 10FT* 2FT* 6M ( 9 pieces )",
+          "page_no": 3,
+          "table_index": null,
+          "row_index": null
+        },
+        {
+          "type": "listitem",
+          "text": "Purchase preference to Micro and Small Enterprises (MSEs): Purchase preference will be given to MSEs having valid Udyam Certificate and whose credentials are validated online through Udyam Registration portal as defined in Public Procurement Policy for Micro and Small Enterprises (MSEs) Order, 2012 dated 23.03.2012 issued by Ministry of Micro, Small and Medium Enterprises and its subsequent Orders/Notifications issued by concerned Ministry. If the bidder wants to avail themselves of the Purchase preference, the bidder must be the manufacturer / OEM of the offered product on GeM. In respect of bid for Services, the bidder must be the Service provider of the offered Service. Traders are excluded from the purview of Public Procurement Policy for Micro and Small Enterprises and hence resellers offering products manufactured by some other OEM are not eligible for any purchase preference. Relevant documentary evidence in this regard shall be uploaded along with the bid in respect of the offered product or service, and Buyer will decide eligibility for purchase preference based on documentary evidence submitted in case of product bids, whereas in case of services the eligibility is automatically validated.",
+          "page_no": 3,
+          "table_index": null,
+          "row_index": null
+        }
+      ],
+      "metadata": {
+        "page_range": {
+          "start": 1,
+          "end": 6
+        },
+        "metadata": {
+          "tender_date": null,
+          "tender_reference_number": null,
+          "uin_number": null,
+          "buyer_details": {
+            "organizations": [],
+            "departments": [],
+            "ministries": [
+              "Ministry Of Defence",
+              "Department Of Military Affairs",
+              "Indian Air Force"
+            ],
+            "locations": [],
+            "addresses": []
+          },
+          "item_details": {
+            "products": [
+              "GeMARPTS"
+            ],
+            "equipment": []
+          },
+          "eligibility": {
+            "experience_requirements": [],
+            "technical_requirements": []
+          },
+          "financial_details": {
+            "tender_values": [],
+            "tender_fee": []
+          },
+          "documents_required": [
+            "Additional Doc 1"
+          ],
+          "certificates": [
+            "Certificate"
+          ]
+        },
+        "sections": [
+          {
+            "section_id": "tender_GEM_2026_B_8101623_section_001",
+            "section_title": "Bid Document",
+            "page_range": {
+              "start": 1,
+              "end": 1
+            },
+            "content": [
+              {
+                "type": "table_row",
+                "text": "Bid End Date/Time | 12-10-2026 09:00:00",
+                "page_no": 1
+              },
+              {
+                "type": "table_row",
+                "text": "Bid Opening Date/Time | 13-10-2026 09:00:00",
+                "page_no": 1
+              },
+              {
+                "type": "table_row",
+                "text": "Bid Offer Validity (From End Date) | 180 (Days)",
+                "page_no": 1
+              },
+              {
+                "type": "table_row",
+                "text": "Ministry/State Name | Ministry Of Defence",
+                "page_no": 1
+              },
+              {
+                "type": "table_row",
+                "text": "Department Name | Department Of Military Affairs",
+                "page_no": 1
+              },
+              {
+                "type": "table_row",
+                "text": "Organisation Name | Indian Air Force",
+                "page_no": 1
+              },
+              {
+                "type": "table_row",
+                "text": "Office Name | ***********",
+                "page_no": 1
+              },
+              {
+                "type": "table_row",
+                "text": "% � / Contact details of Grievance redressal | HOD Email id :hunter.coolboy@gov.in Buyer Email id: balaji.123@gov.in",
+                "page_no": 1
+              },
+              {
+                "type": "table_row",
+                "text": "Total Quantity | 9",
+                "page_no": 1
+              },
+              {
+                "type": "table_row",
+                "text": "Item Category | PSP SHEET 10FT* 2FT* 6M",
+                "page_no": 1
+              },
+              {
+                "type": "table_row",
+                "text": "GeMARPTS * / / Searched Strings used in GeMARPTS | PSP SHEET 10FT*2FT*6M",
+                "page_no": 1
+              },
+              {
+                "type": "table_row",
+                "text": "GeMARPTS * 0 / Searched Result generated in GeMARPTS | Category not available on GeM for the text string uploaded by the buyer",
+                "page_no": 1
+              },
+              {
+                "type": "table_row",
+                "text": "5 ( - / Relevant Categories selected for notification | Mild Steel Sheet",
+                "page_no": 1
+              },
+              {
+                "type": "table_row",
+                "text": "8 % 5 �MSE Relaxation for Years of Experience and Turnover | No",
+                "page_no": 1
+              },
+              {
+                "type": "table_row",
+                "text": "% 8 % 5 �Startup Relaxation for Years of Experience and Turnover | No",
+                "page_no": 1
+              },
+              {
+                "type": "table_row",
+                "text": "Document required from seller | Certificate (Requested in ATC),Additional Doc 1 (Requested in ATC) *In case any bidder is seeking exemption from Experience / Turnover Criteria, the supporting documents to prove his eligibility for exemption must be uploaded for evaluation by the buyer",
+                "page_no": 1
+              },
+              {
+                "type": "sectionheaderitem",
+                "text": "� ' / Bid Document",
+                "page_no": 1
+              }
+            ]
+          }
+        ],
+        "structured_fields": [
+          {
+            "field": "Purchase preference to Micro and Small Enterprises (MSEs)",
+            "normalized_field": "purchase preference to micro and small enterprises mses",
+            "value": "Purchase preference will be given to MSEs having valid Udyam Certificate and whose credentials are validated online through Udyam Registration portal as defined in Public Procurement Policy for Micro and Small Enterprises (MSEs) Order, 2012 dated 23.03.2012 issued by Ministry of Micro, Small and Medium Enterprises and its subsequent Orders/Notifications issued by concerned Ministry. If the bidder wants to avail themselves of the Purchase preference, the bidder must be the manufacturer / OEM of the offered product on GeM. In respect of bid for Services, the bidder must be the Service provider of the offered Service. Traders are excluded from the purview of Public Procurement Policy for Micro and Small Enterprises and hence resellers offering products manufactured by some other OEM are not eligible for any purchase preference. Relevant documentary evidence in this regard shall be uploaded along with the bid in respect of the offered product or service, and Buyer will decide eligibility for purchase preference based on documentary evidence submitted in case of product bids, whereas in case of services the eligibility is automatically validated."
+          }
+        ]
+      },
+      "source": {
+        "document": "GEM/2026/B/8101623",
+        "section": "Bid Document",
+        "subsection": "Amrit Mahotsav",
+        "page_start": 3,
+        "page_end": 3
+      }
+    },
+    {
+      "chunk_id": "tender_GEM_2026_B_8101623_tender_GEM_2026_B_8101623_section_001_chunk_00005",
+      "vector_index": 5,
+      "tender_id": "tender_GEM_2026_B_8101623",
+      "bid_number": "GEM/2026/B/8101623",
+      "section_id": "tender_GEM_2026_B_8101623_section_001",
+      "section_title": "Bid Document",
+      "subsection_id": "tender_GEM_2026_B_8101623_section_001_subsection_001",
+      "subsection_title": "Amrit Mahotsav",
+      "page_start": 3,
+      "page_end": 3,
+      "text": "Purchase preference to Micro and Small Enterprises (MSEs): Purchase preference will be given to MSEs having valid Udyam Certificate and whose credentials are validated online through Udyam Registration portal as defined in Public Procurement Policy for Micro and Small Enterprises (MSEs) Order, 2012 dated 23.03.2012 issued by Ministry of Micro, Small and Medium Enterprises and its subsequent Orders/Notifications issued by concerned Ministry. If the bidder wants to avail themselves of the Purchase preference, the bidder must be the manufacturer / OEM of the offered product on GeM. In respect of bid for Services, the bidder must be the Service provider of the offered Service. Traders are excluded from the purview of Public Procurement Policy for Micro and Small Enterprises and hence resellers offering products manufactured by some other OEM are not eligible for any purchase preference. Relevant documentary evidence in this regard shall be uploaded along with the bid in respect of the offered product or service, and Buyer will decide eligibility for purchase preference based on documentary evidence submitted in case of product bids, whereas in case of services the eligibility is automatically validated.",
+      "embedding_text": "Section: Bid Document\nSubsection: Amrit Mahotsav\nPurchase preference to Micro and Small Enterprises (MSEs): Purchase preference will be given to MSEs having valid Udyam Certificate and whose credentials are validated online through Udyam Registration portal as defined in Public Procurement Policy for Micro and Small Enterprises (MSEs) Order, 2012 dated 23.03.2012 issued by Ministry of Micro, Small and Medium Enterprises and its subsequent Orders/Notifications issued by concerned Ministry. If the bidder wants to avail themselves of the Purchase preference, the bidder must be the manufacturer / OEM of the offered product on GeM. In respect of bid for Services, the bidder must be the Service provider of the offered Service. Traders are excluded from the purview of Public Procurement Policy for Micro and Small Enterprises and hence resellers offering products manufactured by some other OEM are not eligible for any purchase preference. Relevant documentary evidence in this regard shall be uploaded along with the bid in respect of the offered product or service, and Buyer will decide eligibility for purchase preference based on documentary evidence submitted in case of product bids, whereas in case of services the eligibility is automatically validated.",
+      "word_count": 185,
+      "structured_fields": [
+        {
+          "field": "Purchase preference to Micro and Small Enterprises (MSEs)",
+          "normalized_field": "purchase preference to micro and small enterprises mses",
+          "value": "Purchase preference will be given to MSEs having valid Udyam Certificate and whose credentials are validated online through Udyam Registration portal as defined in Public Procurement Policy for Micro and Small Enterprises (MSEs) Order, 2012 dated 23.03.2012 issued by Ministry of Micro, Small and Medium Enterprises and its subsequent Orders/Notifications issued by concerned Ministry. If the bidder wants to avail themselves of the Purchase preference, the bidder must be the manufacturer / OEM of the offered product on GeM. In respect of bid for Services, the bidder must be the Service provider of the offered Service. Traders are excluded from the purview of Public Procurement Policy for Micro and Small Enterprises and hence resellers offering products manufactured by some other OEM are not eligible for any purchase preference. Relevant documentary evidence in this regard shall be uploaded along with the bid in respect of the offered product or service, and Buyer will decide eligibility for purchase preference based on documentary evidence submitted in case of product bids, whereas in case of services the eligibility is automatically validated."
+        }
+      ],
+      "source_items": [
+        {
+          "type": "listitem",
+          "text": "Purchase preference to Micro and Small Enterprises (MSEs): Purchase preference will be given to MSEs having valid Udyam Certificate and whose credentials are validated online through Udyam Registration portal as defined in Public Procurement Policy for Micro and Small Enterprises (MSEs) Order, 2012 dated 23.03.2012 issued by Ministry of Micro, Small and Medium Enterprises and its subsequent Orders/Notifications issued by concerned Ministry. If the bidder wants to avail themselves of the Purchase preference, the bidder must be the manufacturer / OEM of the offered product on GeM. In respect of bid for Services, the bidder must be the Service provider of the offered Service. Traders are excluded from the purview of Public Procurement Policy for Micro and Small Enterprises and hence resellers offering products manufactured by some other OEM are not eligible for any purchase preference. Relevant documentary evidence in this regard shall be uploaded along with the bid in respect of the offered product or service, and Buyer will decide eligibility for purchase preference based on documentary evidence submitted in case of product bids, whereas in case of services the eligibility is automatically validated.",
+          "page_no": 3,
+          "table_index": null,
+          "row_index": null
+        }
+      ],
+      "metadata": {
+        "page_range": {
+          "start": 1,
+          "end": 6
+        },
+        "metadata": {
+          "tender_date": null,
+          "tender_reference_number": null,
+          "uin_number": null,
+          "buyer_details": {
+            "organizations": [],
+            "departments": [],
+            "ministries": [
+              "Ministry Of Defence",
+              "Department Of Military Affairs",
+              "Indian Air Force"
+            ],
+            "locations": [],
+            "addresses": []
+          },
+          "item_details": {
+            "products": [
+              "GeMARPTS"
+            ],
+            "equipment": []
+          },
+          "eligibility": {
+            "experience_requirements": [],
+            "technical_requirements": []
+          },
+          "financial_details": {
+            "tender_values": [],
+            "tender_fee": []
+          },
+          "documents_required": [
+            "Additional Doc 1"
+          ],
+          "certificates": [
+            "Certificate"
+          ]
+        },
+        "sections": [
+          {
+            "section_id": "tender_GEM_2026_B_8101623_section_001",
+            "section_title": "Bid Document",
+            "page_range": {
+              "start": 1,
+              "end": 1
+            },
+            "content": [
+              {
+                "type": "table_row",
+                "text": "Bid End Date/Time | 12-10-2026 09:00:00",
+                "page_no": 1
+              },
+              {
+                "type": "table_row",
+                "text": "Bid Opening Date/Time | 13-10-2026 09:00:00",
+                "page_no": 1
+              },
+              {
+                "type": "table_row",
+                "text": "Bid Offer Validity (From End Date) | 180 (Days)",
+                "page_no": 1
+              },
+              {
+                "type": "table_row",
+                "text": "Ministry/State Name | Ministry Of Defence",
+                "page_no": 1
+              },
+              {
+                "type": "table_row",
+                "text": "Department Name | Department Of Military Affairs",
+                "page_no": 1
+              },
+              {
+                "type": "table_row",
+                "text": "Organisation Name | Indian Air Force",
+                "page_no": 1
+              },
+              {
+                "type": "table_row",
+                "text": "Office Name | ***********",
+                "page_no": 1
+              },
+              {
+                "type": "table_row",
+                "text": "% � / Contact details of Grievance redressal | HOD Email id :hunter.coolboy@gov.in Buyer Email id: balaji.123@gov.in",
+                "page_no": 1
+              },
+              {
+                "type": "table_row",
+                "text": "Total Quantity | 9",
+                "page_no": 1
+              },
+              {
+                "type": "table_row",
+                "text": "Item Category | PSP SHEET 10FT* 2FT* 6M",
+                "page_no": 1
+              },
+              {
+                "type": "table_row",
+                "text": "GeMARPTS * / / Searched Strings used in GeMARPTS | PSP SHEET 10FT*2FT*6M",
+                "page_no": 1
+              },
+              {
+                "type": "table_row",
+                "text": "GeMARPTS * 0 / Searched Result generated in GeMARPTS | Category not available on GeM for the text string uploaded by the buyer",
+                "page_no": 1
+              },
+              {
+                "type": "table_row",
+                "text": "5 ( - / Relevant Categories selected for notification | Mild Steel Sheet",
+                "page_no": 1
+              },
+              {
+                "type": "table_row",
+                "text": "8 % 5 �MSE Relaxation for Years of Experience and Turnover | No",
+                "page_no": 1
+              },
+              {
+                "type": "table_row",
+                "text": "% 8 % 5 �Startup Relaxation for Years of Experience and Turnover | No",
+                "page_no": 1
+              },
+              {
+                "type": "table_row",
+                "text": "Document required from seller | Certificate (Requested in ATC),Additional Doc 1 (Requested in ATC) *In case any bidder is seeking exemption from Experience / Turnover Criteria, the supporting documents to prove his eligibility for exemption must be uploaded for evaluation by the buyer",
+                "page_no": 1
+              },
+              {
+                "type": "sectionheaderitem",
+                "text": "� ' / Bid Document",
+                "page_no": 1
+              }
+            ]
+          }
+        ],
+        "structured_fields": [
+          {
+            "field": "Purchase preference to Micro and Small Enterprises (MSEs)",
+            "normalized_field": "purchase preference to micro and small enterprises mses",
+            "value": "Purchase preference will be given to MSEs having valid Udyam Certificate and whose credentials are validated online through Udyam Registration portal as defined in Public Procurement Policy for Micro and Small Enterprises (MSEs) Order, 2012 dated 23.03.2012 issued by Ministry of Micro, Small and Medium Enterprises and its subsequent Orders/Notifications issued by concerned Ministry. If the bidder wants to avail themselves of the Purchase preference, the bidder must be the manufacturer / OEM of the offered product on GeM. In respect of bid for Services, the bidder must be the Service provider of the offered Service. Traders are excluded from the purview of Public Procurement Policy for Micro and Small Enterprises and hence resellers offering products manufactured by some other OEM are not eligible for any purchase preference. Relevant documentary evidence in this regard shall be uploaded along with the bid in respect of the offered product or service, and Buyer will decide eligibility for purchase preference based on documentary evidence submitted in case of product bids, whereas in case of services the eligibility is automatically validated."
+          }
+        ]
+      },
+      "source": {
+        "document": "GEM/2026/B/8101623",
+        "section": "Bid Document",
+        "subsection": "Amrit Mahotsav",
+        "page_start": 3,
+        "page_end": 3
+      }
+    },
+    {
+      "chunk_id": "tender_GEM_2026_B_8101623_tender_GEM_2026_B_8101623_section_001_chunk_00006",
+      "vector_index": 6,
+      "tender_id": "tender_GEM_2026_B_8101623",
+      "bid_number": "GEM/2026/B/8101623",
+      "section_id": "tender_GEM_2026_B_8101623_section_001",
+      "section_title": "Bid Document",
+      "subsection_id": "tender_GEM_2026_B_8101623_section_001_subsection_001",
+      "subsection_title": "Amrit Mahotsav",
+      "page_start": 3,
+      "page_end": 3,
+      "text": "If L-1 is not an MSE and MSE Seller (s) has / have quoted price within L-1+ 15% (Selected by Buyer) of margin of purchase preference /price band defined in relevant policy, such MSE Seller shall be given opportunity to match L-1 price and contract will be awarded for 25% (selected by Buyer) percentage of total quantity. The buyers are advised to refer the OM_No.1_4_2021_PPD_dated_18.05.2023 for compliance of Concurrent application of Public Procurement Policy for Micro and Small Enterprises Order, 2012 and Public Procurement (Preference to Make in India) Order, 2017. Benefits of MSE will be allowed only if seller is validated on-line in GeM profile as well as validated and approved by Buyer after evaluation of documents submitted. 2. Estimated Bid Value indicated above is being declared solely for the purpose of guidance on EMD amount and for determining the Eligibility Criteria related to Turn Over, Past Performance and Project / Past Experience etc. This has no relevance or bearing on the price to be quoted by the bidders and is also not going to have any impact on bid participation. Also this is not going to be used as a criteria in determining reasonableness of quoted prices which would be determined by the buyer based on its own assessment of reasonableness and based on competitive prices received in Bid / RA process.",
+      "embedding_text": "Section: Bid Document\nSubsection: Amrit Mahotsav\nIf L-1 is not an MSE and MSE Seller (s) has / have quoted price within L-1+ 15% (Selected by Buyer) of margin of purchase preference /price band defined in relevant policy, such MSE Seller shall be given opportunity to match L-1 price and contract will be awarded for 25% (selected by Buyer) percentage of total quantity. The buyers are advised to refer the OM_No.1_4_2021_PPD_dated_18.05.2023 for compliance of Concurrent application of Public Procurement Policy for Micro and Small Enterprises Order, 2012 and Public Procurement (Preference to Make in India) Order, 2017. Benefits of MSE will be allowed only if seller is validated on-line in GeM profile as well as validated and approved by Buyer after evaluation of documents submitted. 2. Estimated Bid Value indicated above is being declared solely for the purpose of guidance on EMD amount and for determining the Eligibility Criteria related to Turn Over, Past Performance and Project / Past Experience etc. This has no relevance or bearing on the price to be quoted by the bidders and is also not going to have any impact on bid participation. Also this is not going to be used as a criteria in determining reasonableness of quoted prices which would be determined by the buyer based on its own assessment of reasonableness and based on competitive prices received in Bid / RA process.",
+      "word_count": 224,
+      "structured_fields": [],
+      "source_items": [
+        {
+          "type": "listitem",
+          "text": "If L-1 is not an MSE and MSE Seller (s) has / have quoted price within L-1+ 15% (Selected by Buyer) of margin of purchase preference /price band defined in relevant policy, such MSE Seller shall be given opportunity to match L-1 price and contract will be awarded for 25% (selected by Buyer) percentage of total quantity. The buyers are advised to refer the OM_No.1_4_2021_PPD_dated_18.05.2023 for compliance of Concurrent application of Public Procurement Policy for Micro and Small Enterprises Order, 2012 and Public Procurement (Preference to Make in India) Order, 2017. Benefits of MSE will be allowed only if seller is validated on-line in GeM profile as well as validated and approved by Buyer after evaluation of documents submitted. 2. Estimated Bid Value indicated above is being declared solely for the purpose of guidance on EMD amount and for determining the Eligibility Criteria related to Turn Over, Past Performance and Project / Past Experience etc. This has no relevance or bearing on the price to be quoted by the bidders and is also not going to have any impact on bid participation. Also this is not going to be used as a criteria in determining reasonableness of quoted prices which would be determined by the buyer based on its own assessment of reasonableness and based on competitive prices received in Bid / RA process.",
+          "page_no": 3,
+          "table_index": null,
+          "row_index": null
+        }
+      ],
+      "metadata": {
+        "page_range": {
+          "start": 1,
+          "end": 6
+        },
+        "metadata": {
+          "tender_date": null,
+          "tender_reference_number": null,
+          "uin_number": null,
+          "buyer_details": {
+            "organizations": [],
+            "departments": [],
+            "ministries": [
+              "Ministry Of Defence",
+              "Department Of Military Affairs",
+              "Indian Air Force"
+            ],
+            "locations": [],
+            "addresses": []
+          },
+          "item_details": {
+            "products": [
+              "GeMARPTS"
+            ],
+            "equipment": []
+          },
+          "eligibility": {
+            "experience_requirements": [],
+            "technical_requirements": []
+          },
+          "financial_details": {
+            "tender_values": [],
+            "tender_fee": []
+          },
+          "documents_required": [
+            "Additional Doc 1"
+          ],
+          "certificates": [
+            "Certificate"
+          ]
+        },
+        "sections": [
+          {
+            "section_id": "tender_GEM_2026_B_8101623_section_001",
+            "section_title": "Bid Document",
+            "page_range": {
+              "start": 1,
+              "end": 1
+            },
+            "content": [
+              {
+                "type": "table_row",
+                "text": "Bid End Date/Time | 12-10-2026 09:00:00",
+                "page_no": 1
+              },
+              {
+                "type": "table_row",
+                "text": "Bid Opening Date/Time | 13-10-2026 09:00:00",
+                "page_no": 1
+              },
+              {
+                "type": "table_row",
+                "text": "Bid Offer Validity (From End Date) | 180 (Days)",
+                "page_no": 1
+              },
+              {
+                "type": "table_row",
+                "text": "Ministry/State Name | Ministry Of Defence",
+                "page_no": 1
+              },
+              {
+                "type": "table_row",
+                "text": "Department Name | Department Of Military Affairs",
+                "page_no": 1
+              },
+              {
+                "type": "table_row",
+                "text": "Organisation Name | Indian Air Force",
+                "page_no": 1
+              },
+              {
+                "type": "table_row",
+                "text": "Office Name | ***********",
+                "page_no": 1
+              },
+              {
+                "type": "table_row",
+                "text": "% � / Contact details of Grievance redressal | HOD Email id :hunter.coolboy@gov.in Buyer Email id: balaji.123@gov.in",
+                "page_no": 1
+              },
+              {
+                "type": "table_row",
+                "text": "Total Quantity | 9",
+                "page_no": 1
+              },
+              {
+                "type": "table_row",
+                "text": "Item Category | PSP SHEET 10FT* 2FT* 6M",
+                "page_no": 1
+              },
+              {
+                "type": "table_row",
+                "text": "GeMARPTS * / / Searched Strings used in GeMARPTS | PSP SHEET 10FT*2FT*6M",
+                "page_no": 1
+              },
+              {
+                "type": "table_row",
+                "text": "GeMARPTS * 0 / Searched Result generated in GeMARPTS | Category not available on GeM for the text string uploaded by the buyer",
+                "page_no": 1
+              },
+              {
+                "type": "table_row",
+                "text": "5 ( - / Relevant Categories selected for notification | Mild Steel Sheet",
+                "page_no": 1
+              },
+              {
+                "type": "table_row",
+                "text": "8 % 5 �MSE Relaxation for Years of Experience and Turnover | No",
+                "page_no": 1
+              },
+              {
+                "type": "table_row",
+                "text": "% 8 % 5 �Startup Relaxation for Years of Experience and Turnover | No",
+                "page_no": 1
+              },
+              {
+                "type": "table_row",
+                "text": "Document required from seller | Certificate (Requested in ATC),Additional Doc 1 (Requested in ATC) *In case any bidder is seeking exemption from Experience / Turnover Criteria, the supporting documents to prove his eligibility for exemption must be uploaded for evaluation by the buyer",
+                "page_no": 1
+              },
+              {
+                "type": "sectionheaderitem",
+                "text": "� ' / Bid Document",
+                "page_no": 1
+              }
+            ]
+          }
+        ],
+        "structured_fields": []
+      },
+      "source": {
+        "document": "GEM/2026/B/8101623",
+        "section": "Bid Document",
+        "subsection": "Amrit Mahotsav",
+        "page_start": 3,
+        "page_end": 3
+      }
+    },
+    {
+      "chunk_id": "tender_GEM_2026_B_8101623_tender_GEM_2026_B_8101623_section_001_chunk_00007",
+      "vector_index": 7,
+      "tender_id": "tender_GEM_2026_B_8101623",
+      "bid_number": "GEM/2026/B/8101623",
+      "section_id": "tender_GEM_2026_B_8101623_section_001",
+      "section_title": "Bid Document",
+      "subsection_id": "tender_GEM_2026_B_8101623_section_001_subsection_001",
+      "subsection_title": "Amrit Mahotsav",
+      "page_start": 3,
+      "page_end": 4,
+      "text": "\\ _ % / 5 � * 5 , @ T L1+X% / Purchase Preference to MSE OEMs/ Service Provider available upto price within L1+X% | 15\n\\ _ % / 5 � * 5 � � 5 / Percentage of Bid quantity/amount for MSE OEMs/ Service Provider Purchase preference | 25\n� � /MSE Purchase Preference\nSeeking experience from specific organization / department / institute only or from foreign / export experience.\nSeeking sample with bid or approval of samples during bid evaluation process. However, trial / sample, as the case may be, shall be permitted in cases where trial / sample are allowed as per approved and published procurement policy of the Buyers' controlling Ministry / Department / State / Public Sector Enterprises Headquarters. If there is any violation of trial / sample clause with regard to approved policy of the Buyers' Ministry / Department / State / Public Sector Enterprises Headquarters, then this is to be determined and redressed by the concerned Buyer Organisation only.\nProcurement of Goods by creating a Service bid on GeM & vice-versa.",
+      "embedding_text": "Section: Bid Document\nSubsection: Amrit Mahotsav\n\\ _ % / 5 � * 5 , @ T L1+X% / Purchase Preference to MSE OEMs/ Service Provider available upto price within L1+X% | 15 \\ _ % / 5 � * 5 � � 5 / Percentage of Bid quantity/amount for MSE OEMs/ Service Provider Purchase preference | 25 � � /MSE Purchase Preference Seeking experience from specific organization / department / institute only or from foreign / export experience. Seeking sample with bid or approval of samples during bid evaluation process. However, trial / sample, as the case may be, shall be permitted in cases where trial / sample are allowed as per approved and published procurement policy of the Buyers' controlling Ministry / Department / State / Public Sector Enterprises Headquarters. If there is any violation of trial / sample clause with regard to approved policy of the Buyers' Ministry / Department / State / Public Sector Enterprises Headquarters, then this is to be determined and redressed by the concerned Buyer Organisation only. Procurement of Goods by creating a Service bid on GeM & vice-versa.",
+      "word_count": 180,
+      "structured_fields": [
+        {
+          "field": "\\ _ % / 5 � * 5 , @ T L1+X% / Purchase Preference to MSE OEMs/ Service Provider available upto price within L1+X%",
+          "normalized_field": "5 5 t l1 x purchase preference to mse oems service provider available upto price within l1 x",
+          "value": "15"
+        },
+        {
+          "field": "\\ _ % / 5 � * 5 � � 5 / Percentage of Bid quantity/amount for MSE OEMs/ Service Provider Purchase preference",
+          "normalized_field": "5 5 5 percentage of bid quantity amount for mse oems service provider purchase preference",
+          "value": "25"
+        }
+      ],
+      "source_items": [
+        {
+          "type": "table_row",
+          "text": "\\ _ % / 5 � * 5 , @ T L1+X% / Purchase Preference to MSE OEMs/ Service Provider available upto price within L1+X% | 15",
+          "page_no": 3,
+          "table_index": 4,
+          "row_index": 0
+        },
+        {
+          "type": "table_row",
+          "text": "\\ _ % / 5 � * 5 � � 5 / Percentage of Bid quantity/amount for MSE OEMs/ Service Provider Purchase preference | 25",
+          "page_no": 3,
+          "table_index": 4,
+          "row_index": 1
+        },
+        {
+          "type": "sectionheaderitem",
+          "text": "� � /MSE Purchase Preference",
+          "page_no": 3,
+          "table_index": null,
+          "row_index": null
+        },
+        {
+          "type": "listitem",
+          "text": "Seeking experience from specific organization / department / institute only or from foreign / export experience.",
+          "page_no": 4,
+          "table_index": null,
+          "row_index": null
+        },
+        {
+          "type": "listitem",
+          "text": "Seeking sample with bid or approval of samples during bid evaluation process. However, trial / sample, as the case may be, shall be permitted in cases where trial / sample are allowed as per approved and published procurement policy of the Buyers' controlling Ministry / Department / State / Public Sector Enterprises Headquarters. If there is any violation of trial / sample clause with regard to approved policy of the Buyers' Ministry / Department / State / Public Sector Enterprises Headquarters, then this is to be determined and redressed by the concerned Buyer Organisation only.",
+          "page_no": 4,
+          "table_index": null,
+          "row_index": null
+        },
+        {
+          "type": "listitem",
+          "text": "Procurement of Goods by creating a Service bid on GeM & vice-versa.",
+          "page_no": 4,
+          "table_index": null,
+          "row_index": null
+        }
+      ],
+      "metadata": {
+        "page_range": {
+          "start": 1,
+          "end": 6
+        },
+        "metadata": {
+          "tender_date": null,
+          "tender_reference_number": null,
+          "uin_number": null,
+          "buyer_details": {
+            "organizations": [],
+            "departments": [],
+            "ministries": [
+              "Ministry Of Defence",
+              "Department Of Military Affairs",
+              "Indian Air Force"
+            ],
+            "locations": [],
+            "addresses": []
+          },
+          "item_details": {
+            "products": [
+              "GeMARPTS"
+            ],
+            "equipment": []
+          },
+          "eligibility": {
+            "experience_requirements": [],
+            "technical_requirements": []
+          },
+          "financial_details": {
+            "tender_values": [],
+            "tender_fee": []
+          },
+          "documents_required": [
+            "Additional Doc 1"
+          ],
+          "certificates": [
+            "Certificate"
+          ]
+        },
+        "sections": [
+          {
+            "section_id": "tender_GEM_2026_B_8101623_section_001",
+            "section_title": "Bid Document",
+            "page_range": {
+              "start": 1,
+              "end": 1
+            },
+            "content": [
+              {
+                "type": "table_row",
+                "text": "Bid End Date/Time | 12-10-2026 09:00:00",
+                "page_no": 1
+              },
+              {
+                "type": "table_row",
+                "text": "Bid Opening Date/Time | 13-10-2026 09:00:00",
+                "page_no": 1
+              },
+              {
+                "type": "table_row",
+                "text": "Bid Offer Validity (From End Date) | 180 (Days)",
+                "page_no": 1
+              },
+              {
+                "type": "table_row",
+                "text": "Ministry/State Name | Ministry Of Defence",
+                "page_no": 1
+              },
+              {
+                "type": "table_row",
+                "text": "Department Name | Department Of Military Affairs",
+                "page_no": 1
+              },
+              {
+                "type": "table_row",
+                "text": "Organisation Name | Indian Air Force",
+                "page_no": 1
+              },
+              {
+                "type": "table_row",
+                "text": "Office Name | ***********",
+                "page_no": 1
+              },
+              {
+                "type": "table_row",
+                "text": "% � / Contact details of Grievance redressal | HOD Email id :hunter.coolboy@gov.in Buyer Email id: balaji.123@gov.in",
+                "page_no": 1
+              },
+              {
+                "type": "table_row",
+                "text": "Total Quantity | 9",
+                "page_no": 1
+              },
+              {
+                "type": "table_row",
+                "text": "Item Category | PSP SHEET 10FT* 2FT* 6M",
+                "page_no": 1
+              },
+              {
+                "type": "table_row",
+                "text": "GeMARPTS * / / Searched Strings used in GeMARPTS | PSP SHEET 10FT*2FT*6M",
+                "page_no": 1
+              },
+              {
+                "type": "table_row",
+                "text": "GeMARPTS * 0 / Searched Result generated in GeMARPTS | Category not available on GeM for the text string uploaded by the buyer",
+                "page_no": 1
+              },
+              {
+                "type": "table_row",
+                "text": "5 ( - / Relevant Categories selected for notification | Mild Steel Sheet",
+                "page_no": 1
+              },
+              {
+                "type": "table_row",
+                "text": "8 % 5 �MSE Relaxation for Years of Experience and Turnover | No",
+                "page_no": 1
+              },
+              {
+                "type": "table_row",
+                "text": "% 8 % 5 �Startup Relaxation for Years of Experience and Turnover | No",
+                "page_no": 1
+              },
+              {
+                "type": "table_row",
+                "text": "Document required from seller | Certificate (Requested in ATC),Additional Doc 1 (Requested in ATC) *In case any bidder is seeking exemption from Experience / Turnover Criteria, the supporting documents to prove his eligibility for exemption must be uploaded for evaluation by the buyer",
+                "page_no": 1
+              },
+              {
+                "type": "sectionheaderitem",
+                "text": "� ' / Bid Document",
+                "page_no": 1
+              }
+            ]
+          }
+        ],
+        "structured_fields": [
+          {
+            "field": "\\ _ % / 5 � * 5 , @ T L1+X% / Purchase Preference to MSE OEMs/ Service Provider available upto price within L1+X%",
+            "normalized_field": "5 5 t l1 x purchase preference to mse oems service provider available upto price within l1 x",
+            "value": "15"
+          },
+          {
+            "field": "\\ _ % / 5 � * 5 � � 5 / Percentage of Bid quantity/amount for MSE OEMs/ Service Provider Purchase preference",
+            "normalized_field": "5 5 5 percentage of bid quantity amount for mse oems service provider purchase preference",
+            "value": "25"
+          }
+        ]
+      },
+      "source": {
+        "document": "GEM/2026/B/8101623",
+        "section": "Bid Document",
+        "subsection": "Amrit Mahotsav",
+        "page_start": 3,
+        "page_end": 4
+      }
+    },
+    {
+      "chunk_id": "tender_GEM_2026_B_8101623_tender_GEM_2026_B_8101623_section_001_chunk_00008",
+      "vector_index": 8,
+      "tender_id": "tender_GEM_2026_B_8101623",
+      "bid_number": "GEM/2026/B/8101623",
+      "section_id": "tender_GEM_2026_B_8101623_section_001",
+      "section_title": "Bid Document",
+      "subsection_id": "tender_GEM_2026_B_8101623_section_001_subsection_001",
+      "subsection_title": "Amrit Mahotsav",
+      "page_start": 4,
+      "page_end": 4,
+      "text": "Procurement of Goods by creating a Service bid on GeM & vice-versa.\nPublishing bids on GeM for procurement of works.\nMandating submission of documents (other than EMD and signed Integrity Pact - which can be submitted within 5 days of bid opening) in physical form as a pre-requisite to qualify bidders.\nInclusion of disqualification criteria related to suspension of seller / service provider, where such suspension period has already expired.\nMandating procurement of / from specific Brand / Make / Model / Manufacturer / Dealer except in case of Single Bid / Proprietary Article Certificate (PAC) Buying.\nPublishing Custom / BOQ bids for items for which regular GeM categories are available (unless such Custom / BOQ item is bunched with the major regular product Category Item).",
+      "embedding_text": "Section: Bid Document\nSubsection: Amrit Mahotsav\nProcurement of Goods by creating a Service bid on GeM & vice-versa. Publishing bids on GeM for procurement of works. Mandating submission of documents (other than EMD and signed Integrity Pact - which can be submitted within 5 days of bid opening) in physical form as a pre-requisite to qualify bidders. Inclusion of disqualification criteria related to suspension of seller / service provider, where such suspension period has already expired. Mandating procurement of / from specific Brand / Make / Model / Manufacturer / Dealer except in case of Single Bid / Proprietary Article Certificate (PAC) Buying. Publishing Custom / BOQ bids for items for which regular GeM categories are available (unless such Custom / BOQ item is bunched with the major regular product Category Item).",
+      "word_count": 126,
+      "structured_fields": [],
+      "source_items": [
+        {
+          "type": "listitem",
+          "text": "Procurement of Goods by creating a Service bid on GeM & vice-versa.",
+          "page_no": 4,
+          "table_index": null,
+          "row_index": null
+        },
+        {
+          "type": "listitem",
+          "text": "Publishing bids on GeM for procurement of works.",
+          "page_no": 4,
+          "table_index": null,
+          "row_index": null
+        },
+        {
+          "type": "listitem",
+          "text": "Mandating submission of documents (other than EMD and signed Integrity Pact - which can be submitted within 5 days of bid opening) in physical form as a pre-requisite to qualify bidders.",
+          "page_no": 4,
+          "table_index": null,
+          "row_index": null
+        },
+        {
+          "type": "listitem",
+          "text": "Inclusion of disqualification criteria related to suspension of seller / service provider, where such suspension period has already expired.",
+          "page_no": 4,
+          "table_index": null,
+          "row_index": null
+        },
+        {
+          "type": "listitem",
+          "text": "Mandating procurement of / from specific Brand / Make / Model / Manufacturer / Dealer except in case of Single Bid / Proprietary Article Certificate (PAC) Buying.",
+          "page_no": 4,
+          "table_index": null,
+          "row_index": null
+        },
+        {
+          "type": "listitem",
+          "text": "Publishing Custom / BOQ bids for items for which regular GeM categories are available (unless such Custom / BOQ item is bunched with the major regular product Category Item).",
+          "page_no": 4,
+          "table_index": null,
+          "row_index": null
+        }
+      ],
+      "metadata": {
+        "page_range": {
+          "start": 1,
+          "end": 6
+        },
+        "metadata": {
+          "tender_date": null,
+          "tender_reference_number": null,
+          "uin_number": null,
+          "buyer_details": {
+            "organizations": [],
+            "departments": [],
+            "ministries": [
+              "Ministry Of Defence",
+              "Department Of Military Affairs",
+              "Indian Air Force"
+            ],
+            "locations": [],
+            "addresses": []
+          },
+          "item_details": {
+            "products": [
+              "GeMARPTS"
+            ],
+            "equipment": []
+          },
+          "eligibility": {
+            "experience_requirements": [],
+            "technical_requirements": []
+          },
+          "financial_details": {
+            "tender_values": [],
+            "tender_fee": []
+          },
+          "documents_required": [
+            "Additional Doc 1"
+          ],
+          "certificates": [
+            "Certificate"
+          ]
+        },
+        "sections": [
+          {
+            "section_id": "tender_GEM_2026_B_8101623_section_001",
+            "section_title": "Bid Document",
+            "page_range": {
+              "start": 1,
+              "end": 1
+            },
+            "content": [
+              {
+                "type": "table_row",
+                "text": "Bid End Date/Time | 12-10-2026 09:00:00",
+                "page_no": 1
+              },
+              {
+                "type": "table_row",
+                "text": "Bid Opening Date/Time | 13-10-2026 09:00:00",
+                "page_no": 1
+              },
+              {
+                "type": "table_row",
+                "text": "Bid Offer Validity (From End Date) | 180 (Days)",
+                "page_no": 1
+              },
+              {
+                "type": "table_row",
+                "text": "Ministry/State Name | Ministry Of Defence",
+                "page_no": 1
+              },
+              {
+                "type": "table_row",
+                "text": "Department Name | Department Of Military Affairs",
+                "page_no": 1
+              },
+              {
+                "type": "table_row",
+                "text": "Organisation Name | Indian Air Force",
+                "page_no": 1
+              },
+              {
+                "type": "table_row",
+                "text": "Office Name | ***********",
+                "page_no": 1
+              },
+              {
+                "type": "table_row",
+                "text": "% � / Contact details of Grievance redressal | HOD Email id :hunter.coolboy@gov.in Buyer Email id: balaji.123@gov.in",
+                "page_no": 1
+              },
+              {
+                "type": "table_row",
+                "text": "Total Quantity | 9",
+                "page_no": 1
+              },
+              {
+                "type": "table_row",
+                "text": "Item Category | PSP SHEET 10FT* 2FT* 6M",
+                "page_no": 1
+              },
+              {
+                "type": "table_row",
+                "text": "GeMARPTS * / / Searched Strings used in GeMARPTS | PSP SHEET 10FT*2FT*6M",
+                "page_no": 1
+              },
+              {
+                "type": "table_row",
+                "text": "GeMARPTS * 0 / Searched Result generated in GeMARPTS | Category not available on GeM for the text string uploaded by the buyer",
+                "page_no": 1
+              },
+              {
+                "type": "table_row",
+                "text": "5 ( - / Relevant Categories selected for notification | Mild Steel Sheet",
+                "page_no": 1
+              },
+              {
+                "type": "table_row",
+                "text": "8 % 5 �MSE Relaxation for Years of Experience and Turnover | No",
+                "page_no": 1
+              },
+              {
+                "type": "table_row",
+                "text": "% 8 % 5 �Startup Relaxation for Years of Experience and Turnover | No",
+                "page_no": 1
+              },
+              {
+                "type": "table_row",
+                "text": "Document required from seller | Certificate (Requested in ATC),Additional Doc 1 (Requested in ATC) *In case any bidder is seeking exemption from Experience / Turnover Criteria, the supporting documents to prove his eligibility for exemption must be uploaded for evaluation by the buyer",
+                "page_no": 1
+              },
+              {
+                "type": "sectionheaderitem",
+                "text": "� ' / Bid Document",
+                "page_no": 1
+              }
+            ]
+          }
+        ],
+        "structured_fields": []
+      },
+      "source": {
+        "document": "GEM/2026/B/8101623",
+        "section": "Bid Document",
+        "subsection": "Amrit Mahotsav",
+        "page_start": 4,
+        "page_end": 4
+      }
+    },
+    {
+      "chunk_id": "tender_GEM_2026_B_8101623_tender_GEM_2026_B_8101623_section_001_chunk_00009",
+      "vector_index": 9,
+      "tender_id": "tender_GEM_2026_B_8101623",
+      "bid_number": "GEM/2026/B/8101623",
+      "section_id": "tender_GEM_2026_B_8101623_section_001",
+      "section_title": "Bid Document",
+      "subsection_id": "tender_GEM_2026_B_8101623_section_001_subsection_001",
+      "subsection_title": "Amrit Mahotsav",
+      "page_start": 4,
+      "page_end": 4,
+      "text": "Publishing Custom / BOQ bids for items for which regular GeM categories are available (unless such Custom / BOQ item is bunched with the major regular product Category Item).\nThe Additional Terms and Conditions (ATC) have been incorporated by the Buyer after approval of their Competent Authority. The Buyer ,is solely responsible for the impact of these clauses on the bidding process, its outcome, and consequences thereof including any restriction arising in the bidding process due to these ATCs and including the modification of technical specifications and / or terms and conditions governing the bid.All representations / grievances pertaining to the ATC clauses shall be raised with the buyer organization directly and not with GeM.If any of the clause(s) is/are incorporated by the Buyer regarding the following, the bid & resultant contract shall be treated as null & void. Further, GeM reserves the right, at its sole discretion, to cancel the bid forthwith, without issuance of any prior notice or intimation :-\nDisclaimer\nBuyer uploaded ATC document Click here to view the file.\n2. Buyer Added Bid Specific ATC\n.",
+      "embedding_text": "Section: Bid Document\nSubsection: Amrit Mahotsav\nPublishing Custom / BOQ bids for items for which regular GeM categories are available (unless such Custom / BOQ item is bunched with the major regular product Category Item). The Additional Terms and Conditions (ATC) have been incorporated by the Buyer after approval of their Competent Authority. The Buyer ,is solely responsible for the impact of these clauses on the bidding process, its outcome, and consequences thereof including any restriction arising in the bidding process due to these ATCs and including the modification of technical specifications and / or terms and conditions governing the bid.All representations / grievances pertaining to the ATC clauses shall be raised with the buyer organization directly and not with GeM.If any of the clause(s) is/are incorporated by the Buyer regarding the following, the bid & resultant contract shall be treated as null & void. Further, GeM reserves the right, at its sole discretion, to cancel the bid forthwith, without issuance of any prior notice or intimation :- Disclaimer Buyer uploaded ATC document Click here to view the file. 2. Buyer Added Bid Specific ATC .",
+      "word_count": 180,
+      "structured_fields": [],
+      "source_items": [
+        {
+          "type": "listitem",
+          "text": "Publishing Custom / BOQ bids for items for which regular GeM categories are available (unless such Custom / BOQ item is bunched with the major regular product Category Item).",
+          "page_no": 4,
+          "table_index": null,
+          "row_index": null
+        },
+        {
+          "type": "textitem",
+          "text": "The Additional Terms and Conditions (ATC) have been incorporated by the Buyer after approval of their Competent Authority. The Buyer ,is solely responsible for the impact of these clauses on the bidding process, its outcome, and consequences thereof including any restriction arising in the bidding process due to these ATCs and including the modification of technical specifications and / or terms and conditions governing the bid.All representations / grievances pertaining to the ATC clauses shall be raised with the buyer organization directly and not with GeM.If any of the clause(s) is/are incorporated by the Buyer regarding the following, the bid & resultant contract shall be treated as null & void. Further, GeM reserves the right, at its sole discretion, to cancel the bid forthwith, without issuance of any prior notice or intimation :-",
+          "page_no": 4,
+          "table_index": null,
+          "row_index": null
+        },
+        {
+          "type": "sectionheaderitem",
+          "text": "Disclaimer",
+          "page_no": 4,
+          "table_index": null,
+          "row_index": null
+        },
+        {
+          "type": "textitem",
+          "text": "Buyer uploaded ATC document Click here to view the file.",
+          "page_no": 4,
+          "table_index": null,
+          "row_index": null
+        },
+        {
+          "type": "sectionheaderitem",
+          "text": "2. Buyer Added Bid Specific ATC",
+          "page_no": 4,
+          "table_index": null,
+          "row_index": null
+        },
+        {
+          "type": "textitem",
+          "text": ".",
+          "page_no": 4,
+          "table_index": null,
+          "row_index": null
+        }
+      ],
+      "metadata": {
+        "page_range": {
+          "start": 1,
+          "end": 6
+        },
+        "metadata": {
+          "tender_date": null,
+          "tender_reference_number": null,
+          "uin_number": null,
+          "buyer_details": {
+            "organizations": [],
+            "departments": [],
+            "ministries": [
+              "Ministry Of Defence",
+              "Department Of Military Affairs",
+              "Indian Air Force"
+            ],
+            "locations": [],
+            "addresses": []
+          },
+          "item_details": {
+            "products": [
+              "GeMARPTS"
+            ],
+            "equipment": []
+          },
+          "eligibility": {
+            "experience_requirements": [],
+            "technical_requirements": []
+          },
+          "financial_details": {
+            "tender_values": [],
+            "tender_fee": []
+          },
+          "documents_required": [
+            "Additional Doc 1"
+          ],
+          "certificates": [
+            "Certificate"
+          ]
+        },
+        "sections": [
+          {
+            "section_id": "tender_GEM_2026_B_8101623_section_001",
+            "section_title": "Bid Document",
+            "page_range": {
+              "start": 1,
+              "end": 1
+            },
+            "content": [
+              {
+                "type": "table_row",
+                "text": "Bid End Date/Time | 12-10-2026 09:00:00",
+                "page_no": 1
+              },
+              {
+                "type": "table_row",
+                "text": "Bid Opening Date/Time | 13-10-2026 09:00:00",
+                "page_no": 1
+              },
+              {
+                "type": "table_row",
+                "text": "Bid Offer Validity (From End Date) | 180 (Days)",
+                "page_no": 1
+              },
+              {
+                "type": "table_row",
+                "text": "Ministry/State Name | Ministry Of Defence",
+                "page_no": 1
+              },
+              {
+                "type": "table_row",
+                "text": "Department Name | Department Of Military Affairs",
+                "page_no": 1
+              },
+              {
+                "type": "table_row",
+                "text": "Organisation Name | Indian Air Force",
+                "page_no": 1
+              },
+              {
+                "type": "table_row",
+                "text": "Office Name | ***********",
+                "page_no": 1
+              },
+              {
+                "type": "table_row",
+                "text": "% � / Contact details of Grievance redressal | HOD Email id :hunter.coolboy@gov.in Buyer Email id: balaji.123@gov.in",
+                "page_no": 1
+              },
+              {
+                "type": "table_row",
+                "text": "Total Quantity | 9",
+                "page_no": 1
+              },
+              {
+                "type": "table_row",
+                "text": "Item Category | PSP SHEET 10FT* 2FT* 6M",
+                "page_no": 1
+              },
+              {
+                "type": "table_row",
+                "text": "GeMARPTS * / / Searched Strings used in GeMARPTS | PSP SHEET 10FT*2FT*6M",
+                "page_no": 1
+              },
+              {
+                "type": "table_row",
+                "text": "GeMARPTS * 0 / Searched Result generated in GeMARPTS | Category not available on GeM for the text string uploaded by the buyer",
+                "page_no": 1
+              },
+              {
+                "type": "table_row",
+                "text": "5 ( - / Relevant Categories selected for notification | Mild Steel Sheet",
+                "page_no": 1
+              },
+              {
+                "type": "table_row",
+                "text": "8 % 5 �MSE Relaxation for Years of Experience and Turnover | No",
+                "page_no": 1
+              },
+              {
+                "type": "table_row",
+                "text": "% 8 % 5 �Startup Relaxation for Years of Experience and Turnover | No",
+                "page_no": 1
+              },
+              {
+                "type": "table_row",
+                "text": "Document required from seller | Certificate (Requested in ATC),Additional Doc 1 (Requested in ATC) *In case any bidder is seeking exemption from Experience / Turnover Criteria, the supporting documents to prove his eligibility for exemption must be uploaded for evaluation by the buyer",
+                "page_no": 1
+              },
+              {
+                "type": "sectionheaderitem",
+                "text": "� ' / Bid Document",
+                "page_no": 1
+              }
+            ]
+          }
+        ],
+        "structured_fields": []
+      },
+      "source": {
+        "document": "GEM/2026/B/8101623",
+        "section": "Bid Document",
+        "subsection": "Amrit Mahotsav",
+        "page_start": 4,
+        "page_end": 4
+      }
+    },
+    {
+      "chunk_id": "tender_GEM_2026_B_8101623_tender_GEM_2026_B_8101623_section_001_chunk_00010",
+      "vector_index": 10,
+      "tender_id": "tender_GEM_2026_B_8101623",
+      "bid_number": "GEM/2026/B/8101623",
+      "section_id": "tender_GEM_2026_B_8101623_section_001",
+      "section_title": "Bid Document",
+      "subsection_id": "tender_GEM_2026_B_8101623_section_001_subsection_001",
+      "subsection_title": "Amrit Mahotsav",
+      "page_start": 4,
+      "page_end": 5,
+      "text": ".\nPAINTING OF PSP SHEET10FT*2FT*6M QYT-09 EACH.\nSERVICES SHOULD BE AS PER BUYER COPE OF WORK.\nBIDDER SHOULD ACCEPT THE ATC OF THE BUYER ALSO UPLOAD INK S IGNED AND STAMPED ON BUYER DOCUMENTS.\nBuyer Added text based ATC clauses\n1. Buyer Added Bid Specific ATC\nK � � � � f /Buyer Added Bid Specific Terms and Conditions\n1 | | ***********BHATINDA | 9 | 30\nof GeM GTC clause 26 regarding Restrictions on procurement from a bidder of a country which shares a land border with India, any bidder from a country which shares a land border with India will be eligible to bid in this tender only if the bidder is registered with the Competent Authority. While participating in bid, Bidder has to undertake compliance of this and any false declaration and non-compliance of this would be a ground for immediate termination of the contract and further legal action in accordance with the laws.\n� g 8 26 % * � � 5 * � � * � � W 5 � � * � @ j k � % /In terms",
+      "embedding_text": "Section: Bid Document\nSubsection: Amrit Mahotsav\nPAINTING OF PSP SHEET10FT*2FT*6M QYT-09 EACH. SERVICES SHOULD BE AS PER BUYER COPE OF WORK. BIDDER SHOULD ACCEPT THE ATC OF THE BUYER ALSO UPLOAD INK S IGNED AND STAMPED ON BUYER DOCUMENTS. Buyer Added text based ATC clauses 1. Buyer Added Bid Specific ATC K � � � � f /Buyer Added Bid Specific Terms and Conditions 1 | | ***********BHATINDA | 9 | 30 of GeM GTC clause 26 regarding Restrictions on procurement from a bidder of a country which shares a land border with India, any bidder from a country which shares a land border with India will be eligible to bid in this tender only if the bidder is registered with the Competent Authority. While participating in bid, Bidder has to undertake compliance of this and any false declaration and non-compliance of this would be a ground for immediate termination of the contract and further legal action in accordance with the laws. � g 8 26 % * � � 5 * � � * � � W 5 � � * � @ j k � % /In terms",
+      "word_count": 185,
+      "structured_fields": [
+        {
+          "field": "1",
+          "normalized_field": "1",
+          "value": "BHATINDA | 9 | 30"
+        }
+      ],
+      "source_items": [
+        {
+          "type": "textitem",
+          "text": ".",
+          "page_no": 4,
+          "table_index": null,
+          "row_index": null
+        },
+        {
+          "type": "textitem",
+          "text": "PAINTING OF PSP SHEET10FT*2FT*6M QYT-09 EACH.",
+          "page_no": 4,
+          "table_index": null,
+          "row_index": null
+        },
+        {
+          "type": "textitem",
+          "text": "SERVICES SHOULD BE AS PER BUYER COPE OF WORK.",
+          "page_no": 4,
+          "table_index": null,
+          "row_index": null
+        },
+        {
+          "type": "textitem",
+          "text": "BIDDER SHOULD ACCEPT THE ATC OF THE BUYER ALSO UPLOAD INK S IGNED AND STAMPED ON BUYER DOCUMENTS.",
+          "page_no": 4,
+          "table_index": null,
+          "row_index": null
+        },
+        {
+          "type": "textitem",
+          "text": "Buyer Added text based ATC clauses",
+          "page_no": 4,
+          "table_index": null,
+          "row_index": null
+        },
+        {
+          "type": "sectionheaderitem",
+          "text": "1. Buyer Added Bid Specific ATC",
+          "page_no": 4,
+          "table_index": null,
+          "row_index": null
+        },
+        {
+          "type": "sectionheaderitem",
+          "text": "K � � � � f /Buyer Added Bid Specific Terms and Conditions",
+          "page_no": 4,
+          "table_index": null,
+          "row_index": null
+        },
+        {
+          "type": "table_row",
+          "text": "1 | | ***********BHATINDA | 9 | 30",
+          "page_no": 4,
+          "table_index": 6,
+          "row_index": 0
+        },
+        {
+          "type": "textitem",
+          "text": "of GeM GTC clause 26 regarding Restrictions on procurement from a bidder of a country which shares a land border with India, any bidder from a country which shares a land border with India will be eligible to bid in this tender only if the bidder is registered with the Competent Authority. While participating in bid, Bidder has to undertake compliance of this and any false declaration and non-compliance of this would be a ground for immediate termination of the contract and further legal action in accordance with the laws.",
+          "page_no": 5,
+          "table_index": null,
+          "row_index": null
+        },
+        {
+          "type": "textitem",
+          "text": "� g 8 26 % * � � 5 * � � * � � W 5 � � * � @ j k � % /In terms",
+          "page_no": 5,
+          "table_index": null,
+          "row_index": null
+        }
+      ],
+      "metadata": {
+        "page_range": {
+          "start": 1,
+          "end": 6
+        },
+        "metadata": {
+          "tender_date": null,
+          "tender_reference_number": null,
+          "uin_number": null,
+          "buyer_details": {
+            "organizations": [],
+            "departments": [],
+            "ministries": [
+              "Ministry Of Defence",
+              "Department Of Military Affairs",
+              "Indian Air Force"
+            ],
+            "locations": [],
+            "addresses": []
+          },
+          "item_details": {
+            "products": [
+              "GeMARPTS"
+            ],
+            "equipment": []
+          },
+          "eligibility": {
+            "experience_requirements": [],
+            "technical_requirements": []
+          },
+          "financial_details": {
+            "tender_values": [],
+            "tender_fee": []
+          },
+          "documents_required": [
+            "Additional Doc 1"
+          ],
+          "certificates": [
+            "Certificate"
+          ]
+        },
+        "sections": [
+          {
+            "section_id": "tender_GEM_2026_B_8101623_section_001",
+            "section_title": "Bid Document",
+            "page_range": {
+              "start": 1,
+              "end": 1
+            },
+            "content": [
+              {
+                "type": "table_row",
+                "text": "Bid End Date/Time | 12-10-2026 09:00:00",
+                "page_no": 1
+              },
+              {
+                "type": "table_row",
+                "text": "Bid Opening Date/Time | 13-10-2026 09:00:00",
+                "page_no": 1
+              },
+              {
+                "type": "table_row",
+                "text": "Bid Offer Validity (From End Date) | 180 (Days)",
+                "page_no": 1
+              },
+              {
+                "type": "table_row",
+                "text": "Ministry/State Name | Ministry Of Defence",
+                "page_no": 1
+              },
+              {
+                "type": "table_row",
+                "text": "Department Name | Department Of Military Affairs",
+                "page_no": 1
+              },
+              {
+                "type": "table_row",
+                "text": "Organisation Name | Indian Air Force",
+                "page_no": 1
+              },
+              {
+                "type": "table_row",
+                "text": "Office Name | ***********",
+                "page_no": 1
+              },
+              {
+                "type": "table_row",
+                "text": "% � / Contact details of Grievance redressal | HOD Email id :hunter.coolboy@gov.in Buyer Email id: balaji.123@gov.in",
+                "page_no": 1
+              },
+              {
+                "type": "table_row",
+                "text": "Total Quantity | 9",
+                "page_no": 1
+              },
+              {
+                "type": "table_row",
+                "text": "Item Category | PSP SHEET 10FT* 2FT* 6M",
+                "page_no": 1
+              },
+              {
+                "type": "table_row",
+                "text": "GeMARPTS * / / Searched Strings used in GeMARPTS | PSP SHEET 10FT*2FT*6M",
+                "page_no": 1
+              },
+              {
+                "type": "table_row",
+                "text": "GeMARPTS * 0 / Searched Result generated in GeMARPTS | Category not available on GeM for the text string uploaded by the buyer",
+                "page_no": 1
+              },
+              {
+                "type": "table_row",
+                "text": "5 ( - / Relevant Categories selected for notification | Mild Steel Sheet",
+                "page_no": 1
+              },
+              {
+                "type": "table_row",
+                "text": "8 % 5 �MSE Relaxation for Years of Experience and Turnover | No",
+                "page_no": 1
+              },
+              {
+                "type": "table_row",
+                "text": "% 8 % 5 �Startup Relaxation for Years of Experience and Turnover | No",
+                "page_no": 1
+              },
+              {
+                "type": "table_row",
+                "text": "Document required from seller | Certificate (Requested in ATC),Additional Doc 1 (Requested in ATC) *In case any bidder is seeking exemption from Experience / Turnover Criteria, the supporting documents to prove his eligibility for exemption must be uploaded for evaluation by the buyer",
+                "page_no": 1
+              },
+              {
+                "type": "sectionheaderitem",
+                "text": "� ' / Bid Document",
+                "page_no": 1
+              }
+            ]
+          }
+        ],
+        "structured_fields": [
+          {
+            "field": "1",
+            "normalized_field": "1",
+            "value": "BHATINDA | 9 | 30"
+          }
+        ]
+      },
+      "source": {
+        "document": "GEM/2026/B/8101623",
+        "section": "Bid Document",
+        "subsection": "Amrit Mahotsav",
+        "page_start": 4,
+        "page_end": 5
+      }
+    },
+    {
+      "chunk_id": "tender_GEM_2026_B_8101623_tender_GEM_2026_B_8101623_section_001_chunk_00011",
+      "vector_index": 11,
+      "tender_id": "tender_GEM_2026_B_8101623",
+      "bid_number": "GEM/2026/B/8101623",
+      "section_id": "tender_GEM_2026_B_8101623_section_001",
+      "section_title": "Bid Document",
+      "subsection_id": "tender_GEM_2026_B_8101623_section_001_subsection_001",
+      "subsection_title": "Amrit Mahotsav",
+      "page_start": 5,
+      "page_end": 5,
+      "text": "� g 8 26 % * � � 5 * � � * � � W 5 � � * � @ j k � % /In terms\n� g 8 % /This Bid is also governed by the General Terms and Conditions\nHowever, in case of Service, if any condition specified in General Terms and Conditions is contradicted by the conditions stipulated in Service Level Agreement specific to said Service, then it will over-ride the conditions in the General Terms and Conditions.\nThis Bid is governed by the General Terms and Conditions, conditions stipulated in Bid and Service Level Agreement specific to the Service, as the case may be, as provided in the Marketplace.\nAll obligations relating to wages, social security, safety, working conditions, industrial relations etc. and any other statutory requirements shall be strictly met by the Seller/ Service Provider. Any noncompliance shall constitute a breach of the contract and shall entitle the Buyer to take appropriate action in accordance with the contract and applicable law.\nAll operative provisions of the erstwhile Labour Laws until their complete substitution.",
+      "embedding_text": "Section: Bid Document\nSubsection: Amrit Mahotsav\n� g 8 26 % * � � 5 * � � * � � W 5 � � * � @ j k � % /In terms � g 8 % /This Bid is also governed by the General Terms and Conditions However, in case of Service, if any condition specified in General Terms and Conditions is contradicted by the conditions stipulated in Service Level Agreement specific to said Service, then it will over-ride the conditions in the General Terms and Conditions. This Bid is governed by the General Terms and Conditions, conditions stipulated in Bid and Service Level Agreement specific to the Service, as the case may be, as provided in the Marketplace. All obligations relating to wages, social security, safety, working conditions, industrial relations etc. and any other statutory requirements shall be strictly met by the Seller/ Service Provider. Any noncompliance shall constitute a breach of the contract and shall entitle the Buyer to take appropriate action in accordance with the contract and applicable law. All operative provisions of the erstwhile Labour Laws until their complete substitution.",
+      "word_count": 180,
+      "structured_fields": [],
+      "source_items": [
+        {
+          "type": "textitem",
+          "text": "� g 8 26 % * � � 5 * � � * � � W 5 � � * � @ j k � % /In terms",
+          "page_no": 5,
+          "table_index": null,
+          "row_index": null
+        },
+        {
+          "type": "textitem",
+          "text": "� g 8 % /This Bid is also governed by the General Terms and Conditions",
+          "page_no": 5,
+          "table_index": null,
+          "row_index": null
+        },
+        {
+          "type": "textitem",
+          "text": "However, in case of Service, if any condition specified in General Terms and Conditions is contradicted by the conditions stipulated in Service Level Agreement specific to said Service, then it will over-ride the conditions in the General Terms and Conditions.",
+          "page_no": 5,
+          "table_index": null,
+          "row_index": null
+        },
+        {
+          "type": "textitem",
+          "text": "This Bid is governed by the General Terms and Conditions, conditions stipulated in Bid and Service Level Agreement specific to the Service, as the case may be, as provided in the Marketplace.",
+          "page_no": 5,
+          "table_index": null,
+          "row_index": null
+        },
+        {
+          "type": "textitem",
+          "text": "All obligations relating to wages, social security, safety, working conditions, industrial relations etc. and any other statutory requirements shall be strictly met by the Seller/ Service Provider. Any noncompliance shall constitute a breach of the contract and shall entitle the Buyer to take appropriate action in accordance with the contract and applicable law.",
+          "page_no": 5,
+          "table_index": null,
+          "row_index": null
+        },
+        {
+          "type": "listitem",
+          "text": "All operative provisions of the erstwhile Labour Laws until their complete substitution.",
+          "page_no": 5,
+          "table_index": null,
+          "row_index": null
+        }
+      ],
+      "metadata": {
+        "page_range": {
+          "start": 1,
+          "end": 6
+        },
+        "metadata": {
+          "tender_date": null,
+          "tender_reference_number": null,
+          "uin_number": null,
+          "buyer_details": {
+            "organizations": [],
+            "departments": [],
+            "ministries": [
+              "Ministry Of Defence",
+              "Department Of Military Affairs",
+              "Indian Air Force"
+            ],
+            "locations": [],
+            "addresses": []
+          },
+          "item_details": {
+            "products": [
+              "GeMARPTS"
+            ],
+            "equipment": []
+          },
+          "eligibility": {
+            "experience_requirements": [],
+            "technical_requirements": []
+          },
+          "financial_details": {
+            "tender_values": [],
+            "tender_fee": []
+          },
+          "documents_required": [
+            "Additional Doc 1"
+          ],
+          "certificates": [
+            "Certificate"
+          ]
+        },
+        "sections": [
+          {
+            "section_id": "tender_GEM_2026_B_8101623_section_001",
+            "section_title": "Bid Document",
+            "page_range": {
+              "start": 1,
+              "end": 1
+            },
+            "content": [
+              {
+                "type": "table_row",
+                "text": "Bid End Date/Time | 12-10-2026 09:00:00",
+                "page_no": 1
+              },
+              {
+                "type": "table_row",
+                "text": "Bid Opening Date/Time | 13-10-2026 09:00:00",
+                "page_no": 1
+              },
+              {
+                "type": "table_row",
+                "text": "Bid Offer Validity (From End Date) | 180 (Days)",
+                "page_no": 1
+              },
+              {
+                "type": "table_row",
+                "text": "Ministry/State Name | Ministry Of Defence",
+                "page_no": 1
+              },
+              {
+                "type": "table_row",
+                "text": "Department Name | Department Of Military Affairs",
+                "page_no": 1
+              },
+              {
+                "type": "table_row",
+                "text": "Organisation Name | Indian Air Force",
+                "page_no": 1
+              },
+              {
+                "type": "table_row",
+                "text": "Office Name | ***********",
+                "page_no": 1
+              },
+              {
+                "type": "table_row",
+                "text": "% � / Contact details of Grievance redressal | HOD Email id :hunter.coolboy@gov.in Buyer Email id: balaji.123@gov.in",
+                "page_no": 1
+              },
+              {
+                "type": "table_row",
+                "text": "Total Quantity | 9",
+                "page_no": 1
+              },
+              {
+                "type": "table_row",
+                "text": "Item Category | PSP SHEET 10FT* 2FT* 6M",
+                "page_no": 1
+              },
+              {
+                "type": "table_row",
+                "text": "GeMARPTS * / / Searched Strings used in GeMARPTS | PSP SHEET 10FT*2FT*6M",
+                "page_no": 1
+              },
+              {
+                "type": "table_row",
+                "text": "GeMARPTS * 0 / Searched Result generated in GeMARPTS | Category not available on GeM for the text string uploaded by the buyer",
+                "page_no": 1
+              },
+              {
+                "type": "table_row",
+                "text": "5 ( - / Relevant Categories selected for notification | Mild Steel Sheet",
+                "page_no": 1
+              },
+              {
+                "type": "table_row",
+                "text": "8 % 5 �MSE Relaxation for Years of Experience and Turnover | No",
+                "page_no": 1
+              },
+              {
+                "type": "table_row",
+                "text": "% 8 % 5 �Startup Relaxation for Years of Experience and Turnover | No",
+                "page_no": 1
+              },
+              {
+                "type": "table_row",
+                "text": "Document required from seller | Certificate (Requested in ATC),Additional Doc 1 (Requested in ATC) *In case any bidder is seeking exemption from Experience / Turnover Criteria, the supporting documents to prove his eligibility for exemption must be uploaded for evaluation by the buyer",
+                "page_no": 1
+              },
+              {
+                "type": "sectionheaderitem",
+                "text": "� ' / Bid Document",
+                "page_no": 1
+              }
+            ]
+          }
+        ],
+        "structured_fields": []
+      },
+      "source": {
+        "document": "GEM/2026/B/8101623",
+        "section": "Bid Document",
+        "subsection": "Amrit Mahotsav",
+        "page_start": 5,
+        "page_end": 5
+      }
+    },
+    {
+      "chunk_id": "tender_GEM_2026_B_8101623_tender_GEM_2026_B_8101623_section_001_chunk_00012",
+      "vector_index": 12,
+      "tender_id": "tender_GEM_2026_B_8101623",
+      "bid_number": "GEM/2026/B/8101623",
+      "section_id": "tender_GEM_2026_B_8101623_section_001",
+      "section_title": "Bid Document",
+      "subsection_id": "tender_GEM_2026_B_8101623_section_001_subsection_001",
+      "subsection_title": "Amrit Mahotsav",
+      "page_start": 5,
+      "page_end": 5,
+      "text": "All operative provisions of the erstwhile Labour Laws until their complete substitution.\nAll notified and enforceable provisions of the new Labour Codes as mentioned hereinabove; and\nThe Seller/ Service Providers shall, therefore, be responsible for ensuring compliance under:\nFor all provisions of the Labour Codes that are pending operationalisation through rules, schemes or notifications, the corresponding provisions of the pre-existing labour enactments (such as The Minimum Wages Act, 1948, The Payment of Wages Act, 1936, The Payment of Bonus Act, 1965, The Equal Remuneration Act, 1976, The Payment of Gratuity Act, 1972, etc. and relevant State Rules) shall continue to remain applicable.\nAll GeM Sellers/Service Providers shall ensure full compliance with all applicable labour laws, including the provisions, rules, schemes and guidelines under the four Labour Codes i.e. the Code on Wages, 2019; the Industrial Relations Code, 2020; the Occupational Safety, Health and Working Conditions Code, 2020; and the Code on Social Security, 2020 as and when notified and brought into force by the Government of India.\nFurther, if any seller has any objection/grievance against these additional clauses or otherwise on any aspect of this bid, they can raise their representation against the same by using the Representation window provided in the bid details field in Seller dashboard after logging in as a seller. Buyer is duty bound to reply to all such representations and would not be allowed to open bids if he fails to reply to such representations.",
+      "embedding_text": "Section: Bid Document\nSubsection: Amrit Mahotsav\nAll operative provisions of the erstwhile Labour Laws until their complete substitution. All notified and enforceable provisions of the new Labour Codes as mentioned hereinabove; and The Seller/ Service Providers shall, therefore, be responsible for ensuring compliance under: For all provisions of the Labour Codes that are pending operationalisation through rules, schemes or notifications, the corresponding provisions of the pre-existing labour enactments (such as The Minimum Wages Act, 1948, The Payment of Wages Act, 1936, The Payment of Bonus Act, 1965, The Equal Remuneration Act, 1976, The Payment of Gratuity Act, 1972, etc. and relevant State Rules) shall continue to remain applicable. All GeM Sellers/Service Providers shall ensure full compliance with all applicable labour laws, including the provisions, rules, schemes and guidelines under the four Labour Codes i.e. the Code on Wages, 2019; the Industrial Relations Code, 2020; the Occupational Safety, Health and Working Conditions Code, 2020; and the Code on Social Security, 2020 as and when notified and brought into force by the Government of India. Further, if any seller has any objection/grievance against these additional clauses or otherwise on any aspect of this bid, they can raise their representation against the same by using the Representation window provided in the bid details field in Seller dashboard after logging in as a seller. Buyer is duty bound to reply to all such representations and would not be allowed to open bids if he fails to reply to such representations.",
+      "word_count": 240,
+      "structured_fields": [],
+      "source_items": [
+        {
+          "type": "listitem",
+          "text": "All operative provisions of the erstwhile Labour Laws until their complete substitution.",
+          "page_no": 5,
+          "table_index": null,
+          "row_index": null
+        },
+        {
+          "type": "listitem",
+          "text": "All notified and enforceable provisions of the new Labour Codes as mentioned hereinabove; and",
+          "page_no": 5,
+          "table_index": null,
+          "row_index": null
+        },
+        {
+          "type": "textitem",
+          "text": "The Seller/ Service Providers shall, therefore, be responsible for ensuring compliance under:",
+          "page_no": 5,
+          "table_index": null,
+          "row_index": null
+        },
+        {
+          "type": "textitem",
+          "text": "For all provisions of the Labour Codes that are pending operationalisation through rules, schemes or notifications, the corresponding provisions of the pre-existing labour enactments (such as The Minimum Wages Act, 1948, The Payment of Wages Act, 1936, The Payment of Bonus Act, 1965, The Equal Remuneration Act, 1976, The Payment of Gratuity Act, 1972, etc. and relevant State Rules) shall continue to remain applicable.",
+          "page_no": 5,
+          "table_index": null,
+          "row_index": null
+        },
+        {
+          "type": "textitem",
+          "text": "All GeM Sellers/Service Providers shall ensure full compliance with all applicable labour laws, including the provisions, rules, schemes and guidelines under the four Labour Codes i.e. the Code on Wages, 2019; the Industrial Relations Code, 2020; the Occupational Safety, Health and Working Conditions Code, 2020; and the Code on Social Security, 2020 as and when notified and brought into force by the Government of India.",
+          "page_no": 5,
+          "table_index": null,
+          "row_index": null
+        },
+        {
+          "type": "textitem",
+          "text": "Further, if any seller has any objection/grievance against these additional clauses or otherwise on any aspect of this bid, they can raise their representation against the same by using the Representation window provided in the bid details field in Seller dashboard after logging in as a seller. Buyer is duty bound to reply to all such representations and would not be allowed to open bids if he fails to reply to such representations.",
+          "page_no": 5,
+          "table_index": null,
+          "row_index": null
+        }
+      ],
+      "metadata": {
+        "page_range": {
+          "start": 1,
+          "end": 6
+        },
+        "metadata": {
+          "tender_date": null,
+          "tender_reference_number": null,
+          "uin_number": null,
+          "buyer_details": {
+            "organizations": [],
+            "departments": [],
+            "ministries": [
+              "Ministry Of Defence",
+              "Department Of Military Affairs",
+              "Indian Air Force"
+            ],
+            "locations": [],
+            "addresses": []
+          },
+          "item_details": {
+            "products": [
+              "GeMARPTS"
+            ],
+            "equipment": []
+          },
+          "eligibility": {
+            "experience_requirements": [],
+            "technical_requirements": []
+          },
+          "financial_details": {
+            "tender_values": [],
+            "tender_fee": []
+          },
+          "documents_required": [
+            "Additional Doc 1"
+          ],
+          "certificates": [
+            "Certificate"
+          ]
+        },
+        "sections": [
+          {
+            "section_id": "tender_GEM_2026_B_8101623_section_001",
+            "section_title": "Bid Document",
+            "page_range": {
+              "start": 1,
+              "end": 1
+            },
+            "content": [
+              {
+                "type": "table_row",
+                "text": "Bid End Date/Time | 12-10-2026 09:00:00",
+                "page_no": 1
+              },
+              {
+                "type": "table_row",
+                "text": "Bid Opening Date/Time | 13-10-2026 09:00:00",
+                "page_no": 1
+              },
+              {
+                "type": "table_row",
+                "text": "Bid Offer Validity (From End Date) | 180 (Days)",
+                "page_no": 1
+              },
+              {
+                "type": "table_row",
+                "text": "Ministry/State Name | Ministry Of Defence",
+                "page_no": 1
+              },
+              {
+                "type": "table_row",
+                "text": "Department Name | Department Of Military Affairs",
+                "page_no": 1
+              },
+              {
+                "type": "table_row",
+                "text": "Organisation Name | Indian Air Force",
+                "page_no": 1
+              },
+              {
+                "type": "table_row",
+                "text": "Office Name | ***********",
+                "page_no": 1
+              },
+              {
+                "type": "table_row",
+                "text": "% � / Contact details of Grievance redressal | HOD Email id :hunter.coolboy@gov.in Buyer Email id: balaji.123@gov.in",
+                "page_no": 1
+              },
+              {
+                "type": "table_row",
+                "text": "Total Quantity | 9",
+                "page_no": 1
+              },
+              {
+                "type": "table_row",
+                "text": "Item Category | PSP SHEET 10FT* 2FT* 6M",
+                "page_no": 1
+              },
+              {
+                "type": "table_row",
+                "text": "GeMARPTS * / / Searched Strings used in GeMARPTS | PSP SHEET 10FT*2FT*6M",
+                "page_no": 1
+              },
+              {
+                "type": "table_row",
+                "text": "GeMARPTS * 0 / Searched Result generated in GeMARPTS | Category not available on GeM for the text string uploaded by the buyer",
+                "page_no": 1
+              },
+              {
+                "type": "table_row",
+                "text": "5 ( - / Relevant Categories selected for notification | Mild Steel Sheet",
+                "page_no": 1
+              },
+              {
+                "type": "table_row",
+                "text": "8 % 5 �MSE Relaxation for Years of Experience and Turnover | No",
+                "page_no": 1
+              },
+              {
+                "type": "table_row",
+                "text": "% 8 % 5 �Startup Relaxation for Years of Experience and Turnover | No",
+                "page_no": 1
+              },
+              {
+                "type": "table_row",
+                "text": "Document required from seller | Certificate (Requested in ATC),Additional Doc 1 (Requested in ATC) *In case any bidder is seeking exemption from Experience / Turnover Criteria, the supporting documents to prove his eligibility for exemption must be uploaded for evaluation by the buyer",
+                "page_no": 1
+              },
+              {
+                "type": "sectionheaderitem",
+                "text": "� ' / Bid Document",
+                "page_no": 1
+              }
+            ]
+          }
+        ],
+        "structured_fields": []
+      },
+      "source": {
+        "document": "GEM/2026/B/8101623",
+        "section": "Bid Document",
+        "subsection": "Amrit Mahotsav",
+        "page_start": 5,
+        "page_end": 5
+      }
+    },
+    {
+      "chunk_id": "tender_GEM_2026_B_8101623_tender_GEM_2026_B_8101623_section_001_chunk_00013",
+      "vector_index": 13,
+      "tender_id": "tender_GEM_2026_B_8101623",
+      "bid_number": "GEM/2026/B/8101623",
+      "section_id": "tender_GEM_2026_B_8101623_section_001",
+      "section_title": "Bid Document",
+      "subsection_id": "tender_GEM_2026_B_8101623_section_001_subsection_001",
+      "subsection_title": "Amrit Mahotsav",
+      "page_start": 5,
+      "page_end": 5,
+      "text": "Further, if any seller has any objection/grievance against these additional clauses or otherwise on any aspect of this bid, they can raise their representation against the same by using the Representation window provided in the bid details field in Seller dashboard after logging in as a seller. Buyer is duty bound to reply to all such representations and would not be allowed to open bids if he fails to reply to such representations.\nIn a category based bid, adding additional items, through buyer added, additional scope of work/ additional terms and conditions/or any other document. If buyer needs more items along with the main item, the same must be added through bunching category based items or by bunching custom catalogues or bunching a BoQ with the main category based item, the same must not be done through ATC or Scope of Work.\nAny ATC clause in contravention with GeM GTC Clause 4 (xiii) (h) will be invalid. In case of multiple L1 bidders against a service bid, the buyer shall place the Contract by selection of a bidder amongst the L-1 bidders through a Random Algorithm executed by GeM system.",
+      "embedding_text": "Section: Bid Document\nSubsection: Amrit Mahotsav\nFurther, if any seller has any objection/grievance against these additional clauses or otherwise on any aspect of this bid, they can raise their representation against the same by using the Representation window provided in the bid details field in Seller dashboard after logging in as a seller. Buyer is duty bound to reply to all such representations and would not be allowed to open bids if he fails to reply to such representations. In a category based bid, adding additional items, through buyer added, additional scope of work/ additional terms and conditions/or any other document. If buyer needs more items along with the main item, the same must be added through bunching category based items or by bunching custom catalogues or bunching a BoQ with the main category based item, the same must not be done through ATC or Scope of Work. Any ATC clause in contravention with GeM GTC Clause 4 (xiii) (h) will be invalid. In case of multiple L1 bidders against a service bid, the buyer shall place the Contract by selection of a bidder amongst the L-1 bidders through a Random Algorithm executed by GeM system.",
+      "word_count": 190,
+      "structured_fields": [],
+      "source_items": [
+        {
+          "type": "textitem",
+          "text": "Further, if any seller has any objection/grievance against these additional clauses or otherwise on any aspect of this bid, they can raise their representation against the same by using the Representation window provided in the bid details field in Seller dashboard after logging in as a seller. Buyer is duty bound to reply to all such representations and would not be allowed to open bids if he fails to reply to such representations.",
+          "page_no": 5,
+          "table_index": null,
+          "row_index": null
+        },
+        {
+          "type": "listitem",
+          "text": "In a category based bid, adding additional items, through buyer added, additional scope of work/ additional terms and conditions/or any other document. If buyer needs more items along with the main item, the same must be added through bunching category based items or by bunching custom catalogues or bunching a BoQ with the main category based item, the same must not be done through ATC or Scope of Work.",
+          "page_no": 5,
+          "table_index": null,
+          "row_index": null
+        },
+        {
+          "type": "listitem",
+          "text": "Any ATC clause in contravention with GeM GTC Clause 4 (xiii) (h) will be invalid. In case of multiple L1 bidders against a service bid, the buyer shall place the Contract by selection of a bidder amongst the L-1 bidders through a Random Algorithm executed by GeM system.",
+          "page_no": 5,
+          "table_index": null,
+          "row_index": null
+        }
+      ],
+      "metadata": {
+        "page_range": {
+          "start": 1,
+          "end": 6
+        },
+        "metadata": {
+          "tender_date": null,
+          "tender_reference_number": null,
+          "uin_number": null,
+          "buyer_details": {
+            "organizations": [],
+            "departments": [],
+            "ministries": [
+              "Ministry Of Defence",
+              "Department Of Military Affairs",
+              "Indian Air Force"
+            ],
+            "locations": [],
+            "addresses": []
+          },
+          "item_details": {
+            "products": [
+              "GeMARPTS"
+            ],
+            "equipment": []
+          },
+          "eligibility": {
+            "experience_requirements": [],
+            "technical_requirements": []
+          },
+          "financial_details": {
+            "tender_values": [],
+            "tender_fee": []
+          },
+          "documents_required": [
+            "Additional Doc 1"
+          ],
+          "certificates": [
+            "Certificate"
+          ]
+        },
+        "sections": [
+          {
+            "section_id": "tender_GEM_2026_B_8101623_section_001",
+            "section_title": "Bid Document",
+            "page_range": {
+              "start": 1,
+              "end": 1
+            },
+            "content": [
+              {
+                "type": "table_row",
+                "text": "Bid End Date/Time | 12-10-2026 09:00:00",
+                "page_no": 1
+              },
+              {
+                "type": "table_row",
+                "text": "Bid Opening Date/Time | 13-10-2026 09:00:00",
+                "page_no": 1
+              },
+              {
+                "type": "table_row",
+                "text": "Bid Offer Validity (From End Date) | 180 (Days)",
+                "page_no": 1
+              },
+              {
+                "type": "table_row",
+                "text": "Ministry/State Name | Ministry Of Defence",
+                "page_no": 1
+              },
+              {
+                "type": "table_row",
+                "text": "Department Name | Department Of Military Affairs",
+                "page_no": 1
+              },
+              {
+                "type": "table_row",
+                "text": "Organisation Name | Indian Air Force",
+                "page_no": 1
+              },
+              {
+                "type": "table_row",
+                "text": "Office Name | ***********",
+                "page_no": 1
+              },
+              {
+                "type": "table_row",
+                "text": "% � / Contact details of Grievance redressal | HOD Email id :hunter.coolboy@gov.in Buyer Email id: balaji.123@gov.in",
+                "page_no": 1
+              },
+              {
+                "type": "table_row",
+                "text": "Total Quantity | 9",
+                "page_no": 1
+              },
+              {
+                "type": "table_row",
+                "text": "Item Category | PSP SHEET 10FT* 2FT* 6M",
+                "page_no": 1
+              },
+              {
+                "type": "table_row",
+                "text": "GeMARPTS * / / Searched Strings used in GeMARPTS | PSP SHEET 10FT*2FT*6M",
+                "page_no": 1
+              },
+              {
+                "type": "table_row",
+                "text": "GeMARPTS * 0 / Searched Result generated in GeMARPTS | Category not available on GeM for the text string uploaded by the buyer",
+                "page_no": 1
+              },
+              {
+                "type": "table_row",
+                "text": "5 ( - / Relevant Categories selected for notification | Mild Steel Sheet",
+                "page_no": 1
+              },
+              {
+                "type": "table_row",
+                "text": "8 % 5 �MSE Relaxation for Years of Experience and Turnover | No",
+                "page_no": 1
+              },
+              {
+                "type": "table_row",
+                "text": "% 8 % 5 �Startup Relaxation for Years of Experience and Turnover | No",
+                "page_no": 1
+              },
+              {
+                "type": "table_row",
+                "text": "Document required from seller | Certificate (Requested in ATC),Additional Doc 1 (Requested in ATC) *In case any bidder is seeking exemption from Experience / Turnover Criteria, the supporting documents to prove his eligibility for exemption must be uploaded for evaluation by the buyer",
+                "page_no": 1
+              },
+              {
+                "type": "sectionheaderitem",
+                "text": "� ' / Bid Document",
+                "page_no": 1
+              }
+            ]
+          }
+        ],
+        "structured_fields": []
+      },
+      "source": {
+        "document": "GEM/2026/B/8101623",
+        "section": "Bid Document",
+        "subsection": "Amrit Mahotsav",
+        "page_start": 5,
+        "page_end": 5
+      }
+    },
+    {
+      "chunk_id": "tender_GEM_2026_B_8101623_tender_GEM_2026_B_8101623_section_001_chunk_00014",
+      "vector_index": 14,
+      "tender_id": "tender_GEM_2026_B_8101623",
+      "bid_number": "GEM/2026/B/8101623",
+      "section_id": "tender_GEM_2026_B_8101623_section_001",
+      "section_title": "Bid Document",
+      "subsection_id": "tender_GEM_2026_B_8101623_section_001_subsection_001",
+      "subsection_title": "Amrit Mahotsav",
+      "page_start": 5,
+      "page_end": 6,
+      "text": "Any ATC clause in contravention with GeM GTC Clause 4 (xiii) (h) will be invalid. In case of multiple L1 bidders against a service bid, the buyer shall place the Contract by selection of a bidder amongst the L-1 bidders through a Random Algorithm executed by GeM system.\nBuyer added ATC Clauses which are in contravention of clauses defined in bid detail section, including specifications, EMD Detail, ePBG Detail and MII and MSE Purchase Preference sections of the bid, unless otherwise allowed by the applicable GeM GTC.\nAsking for any Tender fee / Bid Participation fee, as the case may be.\nReference of conditions published on any external site or reference to external documents/clauses.\nCreating bid for items from incorrect categories.\ng /Thank You---",
+      "embedding_text": "Section: Bid Document\nSubsection: Amrit Mahotsav\nAny ATC clause in contravention with GeM GTC Clause 4 (xiii) (h) will be invalid. In case of multiple L1 bidders against a service bid, the buyer shall place the Contract by selection of a bidder amongst the L-1 bidders through a Random Algorithm executed by GeM system. Buyer added ATC Clauses which are in contravention of clauses defined in bid detail section, including specifications, EMD Detail, ePBG Detail and MII and MSE Purchase Preference sections of the bid, unless otherwise allowed by the applicable GeM GTC. Asking for any Tender fee / Bid Participation fee, as the case may be. Reference of conditions published on any external site or reference to external documents/clauses. Creating bid for items from incorrect categories. g /Thank You---",
+      "word_count": 124,
+      "structured_fields": [],
+      "source_items": [
+        {
+          "type": "listitem",
+          "text": "Any ATC clause in contravention with GeM GTC Clause 4 (xiii) (h) will be invalid. In case of multiple L1 bidders against a service bid, the buyer shall place the Contract by selection of a bidder amongst the L-1 bidders through a Random Algorithm executed by GeM system.",
+          "page_no": 5,
+          "table_index": null,
+          "row_index": null
+        },
+        {
+          "type": "listitem",
+          "text": "Buyer added ATC Clauses which are in contravention of clauses defined in bid detail section, including specifications, EMD Detail, ePBG Detail and MII and MSE Purchase Preference sections of the bid, unless otherwise allowed by the applicable GeM GTC.",
+          "page_no": 5,
+          "table_index": null,
+          "row_index": null
+        },
+        {
+          "type": "listitem",
+          "text": "Asking for any Tender fee / Bid Participation fee, as the case may be.",
+          "page_no": 5,
+          "table_index": null,
+          "row_index": null
+        },
+        {
+          "type": "listitem",
+          "text": "Reference of conditions published on any external site or reference to external documents/clauses.",
+          "page_no": 5,
+          "table_index": null,
+          "row_index": null
+        },
+        {
+          "type": "listitem",
+          "text": "Creating bid for items from incorrect categories.",
+          "page_no": 5,
+          "table_index": null,
+          "row_index": null
+        },
+        {
+          "type": "textitem",
+          "text": "g /Thank You---",
+          "page_no": 6,
+          "table_index": null,
+          "row_index": null
+        }
+      ],
+      "metadata": {
+        "page_range": {
+          "start": 1,
+          "end": 6
+        },
+        "metadata": {
+          "tender_date": null,
+          "tender_reference_number": null,
+          "uin_number": null,
+          "buyer_details": {
+            "organizations": [],
+            "departments": [],
+            "ministries": [
+              "Ministry Of Defence",
+              "Department Of Military Affairs",
+              "Indian Air Force"
+            ],
+            "locations": [],
+            "addresses": []
+          },
+          "item_details": {
+            "products": [
+              "GeMARPTS"
+            ],
+            "equipment": []
+          },
+          "eligibility": {
+            "experience_requirements": [],
+            "technical_requirements": []
+          },
+          "financial_details": {
+            "tender_values": [],
+            "tender_fee": []
+          },
+          "documents_required": [
+            "Additional Doc 1"
+          ],
+          "certificates": [
+            "Certificate"
+          ]
+        },
+        "sections": [
+          {
+            "section_id": "tender_GEM_2026_B_8101623_section_001",
+            "section_title": "Bid Document",
+            "page_range": {
+              "start": 1,
+              "end": 1
+            },
+            "content": [
+              {
+                "type": "table_row",
+                "text": "Bid End Date/Time | 12-10-2026 09:00:00",
+                "page_no": 1
+              },
+              {
+                "type": "table_row",
+                "text": "Bid Opening Date/Time | 13-10-2026 09:00:00",
+                "page_no": 1
+              },
+              {
+                "type": "table_row",
+                "text": "Bid Offer Validity (From End Date) | 180 (Days)",
+                "page_no": 1
+              },
+              {
+                "type": "table_row",
+                "text": "Ministry/State Name | Ministry Of Defence",
+                "page_no": 1
+              },
+              {
+                "type": "table_row",
+                "text": "Department Name | Department Of Military Affairs",
+                "page_no": 1
+              },
+              {
+                "type": "table_row",
+                "text": "Organisation Name | Indian Air Force",
+                "page_no": 1
+              },
+              {
+                "type": "table_row",
+                "text": "Office Name | ***********",
+                "page_no": 1
+              },
+              {
+                "type": "table_row",
+                "text": "% � / Contact details of Grievance redressal | HOD Email id :hunter.coolboy@gov.in Buyer Email id: balaji.123@gov.in",
+                "page_no": 1
+              },
+              {
+                "type": "table_row",
+                "text": "Total Quantity | 9",
+                "page_no": 1
+              },
+              {
+                "type": "table_row",
+                "text": "Item Category | PSP SHEET 10FT* 2FT* 6M",
+                "page_no": 1
+              },
+              {
+                "type": "table_row",
+                "text": "GeMARPTS * / / Searched Strings used in GeMARPTS | PSP SHEET 10FT*2FT*6M",
+                "page_no": 1
+              },
+              {
+                "type": "table_row",
+                "text": "GeMARPTS * 0 / Searched Result generated in GeMARPTS | Category not available on GeM for the text string uploaded by the buyer",
+                "page_no": 1
+              },
+              {
+                "type": "table_row",
+                "text": "5 ( - / Relevant Categories selected for notification | Mild Steel Sheet",
+                "page_no": 1
+              },
+              {
+                "type": "table_row",
+                "text": "8 % 5 �MSE Relaxation for Years of Experience and Turnover | No",
+                "page_no": 1
+              },
+              {
+                "type": "table_row",
+                "text": "% 8 % 5 �Startup Relaxation for Years of Experience and Turnover | No",
+                "page_no": 1
+              },
+              {
+                "type": "table_row",
+                "text": "Document required from seller | Certificate (Requested in ATC),Additional Doc 1 (Requested in ATC) *In case any bidder is seeking exemption from Experience / Turnover Criteria, the supporting documents to prove his eligibility for exemption must be uploaded for evaluation by the buyer",
+                "page_no": 1
+              },
+              {
+                "type": "sectionheaderitem",
+                "text": "� ' / Bid Document",
+                "page_no": 1
+              }
+            ]
+          }
+        ],
+        "structured_fields": []
+      },
+      "source": {
+        "document": "GEM/2026/B/8101623",
+        "section": "Bid Document",
+        "subsection": "Amrit Mahotsav",
+        "page_start": 5,
+        "page_end": 6
+      }
     }
   ]
 }

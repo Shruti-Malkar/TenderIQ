@@ -7,6 +7,10 @@ from email.message import EmailMessage
 
 from dotenv import load_dotenv
 
+from src.utils.logger import get_logger
+
+logger = get_logger(__name__)
+
 
 # ============================================================
 # PATHS
@@ -47,14 +51,20 @@ REMINDER_DAYS = {
 # ============================================================
 
 def get_connection():
-    AUTH_DB.parent.mkdir(parents=True, exist_ok=True)
-    conn = sqlite3.connect(AUTH_DB, timeout=30)
-    conn.row_factory = sqlite3.Row
-    return conn
+    try:
+        AUTH_DB.parent.mkdir(parents=True, exist_ok=True)
+        conn = sqlite3.connect(AUTH_DB, timeout=30)
+        conn.row_factory = sqlite3.Row
+        logger.debug("Connected to reminder database: %s", AUTH_DB)
+        return conn
+    except Exception:
+        logger.exception("Could not connect to reminder database: %s", AUTH_DB)
+        raise
 
 
 def ensure_tables():
     """Create/migrate the tables required by the reminder service."""
+    logger.info("Checking reminder database tables.")
     conn = get_connection()
     cursor = conn.cursor()
 
@@ -111,6 +121,7 @@ def ensure_tables():
 
     conn.commit()
     conn.close()
+    logger.info("Reminder database tables are ready.")
 
 
 # ============================================================
@@ -121,15 +132,19 @@ def send_email(recipient_email, tender_id, tender_name, closing_date, days_remai
     """Send one reminder email and return (success, error)."""
 
     if not SMTP_EMAIL:
+        logger.error("Email reminder cannot be sent: TENDERIQ_SMTP_EMAIL is not configured.")
         return False, "TENDERIQ_SMTP_EMAIL is not configured."
 
     if not SMTP_PASSWORD:
+        logger.error("Email reminder cannot be sent: TENDERIQ_SMTP_PASSWORD is not configured.")
         return False, "TENDERIQ_SMTP_PASSWORD is not configured."
 
     if not recipient_email:
+        logger.warning("Email reminder skipped because recipient email is empty.")
         return False, "Recipient email is empty."
 
     if not SMTP_HOST:
+        logger.error("Email reminder cannot be sent: TENDERIQ_SMTP_HOST is not configured.")
         return False, "TENDERIQ_SMTP_HOST is not configured."
 
     if days_remaining == 0:
@@ -173,14 +188,17 @@ Tender Intelligence Assistant
                 server.login(SMTP_EMAIL, SMTP_PASSWORD)
                 server.send_message(msg)
 
+        logger.info("Reminder email accepted by SMTP for tender %s.", tender_id)
         return True, None
 
     except smtplib.SMTPAuthenticationError as exc:
+        logger.exception("SMTP authentication failed for tender %s.", tender_id)
         return False, (
             f"SMTP authentication failed ({exc.smtp_code}): {exc.smtp_error!r}. "
             "For Gmail, use a Google App Password, not the normal account password."
         )
     except Exception as exc:
+        logger.exception("Failed to send reminder email for tender %s.", tender_id)
         return False, f"{type(exc).__name__}: {exc}"
 
 
@@ -199,6 +217,7 @@ def build_message(tender_id, tender_name, days_remaining):
 def process_reminders():
     """Create due notifications and email every registered user."""
     today = date.today()
+    logger.info("Reminder processing started. Date=%s Database=%s", today, AUTH_DB)
     print(f"Date: {today}")
     print(f"Database: {AUTH_DB}")
 
@@ -219,6 +238,10 @@ def process_reminders():
           AND TRIM(closing_date) != ''
     """).fetchall()
 
+    logger.info(
+        "Reminder candidates loaded: users=%d, tenders_with_closing_dates=%d",
+        len(users), len(tenders)
+    )
     print(f"Users found: {len(users)}")
     print(f"Tenders with closing dates: {len(tenders)}")
 
@@ -235,6 +258,10 @@ def process_reminders():
             try:
                 closing = date.fromisoformat(str(closing_date).strip())
             except (TypeError, ValueError):
+                logger.warning(
+                    "Skipping tender %s due to invalid closing date: %r",
+                    tender_id, closing_date
+                )
                 print(f"Skipping invalid closing date: {tender_id} -> {closing_date}")
                 continue
 
@@ -281,6 +308,10 @@ def process_reminders():
                 continue
 
             recipient = user["email"].strip()
+            logger.info(
+                "Attempting %s reminder for user_id=%s, tender_id=%s, closing_date=%s",
+                notification_type, user["id"], tender_id, closing_date
+            )
             print(
                 f"Sending {notification_type} email -> {recipient} | "
                 f"{tender_id} | {closing_date}"
@@ -303,6 +334,10 @@ def process_reminders():
                 """, (existing["id"],))
                 conn.commit()
                 emails_sent += 1
+                logger.info(
+                    "Reminder email sent successfully: user_id=%s tender_id=%s type=%s",
+                    user["id"], tender_id, notification_type
+                )
                 print(f"  SUCCESS: email accepted by SMTP server")
             else:
                 cursor.execute("""
@@ -313,10 +348,18 @@ def process_reminders():
                 """, (error, existing["id"]))
                 conn.commit()
                 email_failures += 1
+                logger.error(
+                    "Reminder email failed: user_id=%s tender_id=%s type=%s error=%s",
+                    user["id"], tender_id, notification_type, error
+                )
                 print(f"  FAILED: {error}")
 
     conn.close()
 
+    logger.info(
+        "Reminder processing finished: users=%d tenders=%d new_reminders=%d emails_sent=%d email_failures=%d",
+        len(users), len(tenders), new_reminders, emails_sent, email_failures
+    )
     print("\n" + "=" * 60)
     print(f"Users checked : {len(users)}")
     print(f"Tenders checked: {len(tenders)}")
@@ -331,9 +374,14 @@ def process_reminders():
 # ============================================================
 
 if __name__ == "__main__":
+    logger.info("TenderIQ Reminder Scheduler starting.")
     print("=" * 60)
     print("TenderIQ Reminder Scheduler")
     print("=" * 60)
 
-    ensure_tables()
-    process_reminders()
+    try:
+        ensure_tables()
+        process_reminders()
+    except Exception:
+        logger.exception("Reminder scheduler terminated with an unexpected error.")
+        raise

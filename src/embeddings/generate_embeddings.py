@@ -12,7 +12,6 @@ import numpy as np
 import requests
 
 from dotenv import load_dotenv
-load_dotenv()
 
 
 # ============================================================
@@ -23,6 +22,13 @@ PROJECT_ROOT = Path(__file__).resolve().parents[2]
 
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
+
+from src.utils.logger import get_logger
+
+logger = get_logger(__name__)
+
+# Load environment variables from the project-root .env file.
+load_dotenv(PROJECT_ROOT / ".env")
 
 
 # ============================================================
@@ -140,8 +146,10 @@ def contains_hindi(text: str) -> bool:
 # ============================================================
 
 def load_chunks() -> List[Dict[str, Any]]:
+    logger.info("Loading tender chunks from %s", CHUNKS_FILE)
 
     if not CHUNKS_FILE.exists():
+        logger.error("Chunks file not found: %s", CHUNKS_FILE)
 
         raise FileNotFoundError(
             f"chunks.json not found:\n"
@@ -181,6 +189,7 @@ def load_chunks() -> List[Dict[str, Any]]:
             "a valid 'chunks' list."
         )
 
+    logger.info("Loaded %d chunks from %s", len(chunks), CHUNKS_FILE)
     return chunks
 
 
@@ -191,6 +200,7 @@ def load_chunks() -> List[Dict[str, Any]]:
 def validate_chunks(
     chunks: List[Dict[str, Any]]
 ) -> None:
+    logger.info("Validating %d chunks before embedding generation", len(chunks))
 
     if not chunks:
 
@@ -335,11 +345,12 @@ def validate_chunks(
             )
 
     if actual_indices != expected_indices:
-
         raise ValueError(
             "Vector indices are not "
             "continuous from 0 to N-1."
         )
+
+    logger.info("Chunk validation passed for %d chunks", len(chunks))
 
 
 # ============================================================
@@ -373,12 +384,17 @@ def generate_embeddings(texts: List[str]) -> np.ndarray:
     """Generate document vectors using Jina's hosted embeddings API."""
     api_key = os.getenv(API_KEY_ENV)
     if not api_key:
+        logger.error("%s is missing; cannot call the embedding API", API_KEY_ENV)
         raise EnvironmentError(
             f"Missing {API_KEY_ENV}. Set this environment variable to your Jina API key."
         )
     if not texts:
         raise ValueError("No texts were provided for embedding generation.")
 
+    logger.info(
+        "Starting embedding generation: model=%s, texts=%d, batch_size=%d, normalize=%s",
+        MODEL_NAME, len(texts), BATCH_SIZE, NORMALIZE_EMBEDDINGS
+    )
     print("\\nGenerating embeddings through Jina API...")
     print(f"Model: {MODEL_NAME}")
     print(f"Texts: {len(texts)}")
@@ -410,18 +426,34 @@ def generate_embeddings(texts: List[str]) -> np.ndarray:
                     response = session.post(API_URL, json=payload, timeout=120)
                 except requests.RequestException as exc:
                     if attempt == 4:
+                        logger.exception(
+                            "Network request failed for embedding batch %d/%d",
+                            batch_number, total_batches
+                        )
                         raise RuntimeError(
                             f"Network error on batch {batch_number}/{total_batches}: {exc}"
                         ) from exc
+                    logger.warning(
+                        "Network error on batch %d/%d (attempt %d/4); retrying",
+                        batch_number, total_batches, attempt
+                    )
                     time.sleep(2 ** attempt)
                     continue
 
                 if response.status_code == 429 or response.status_code >= 500:
                     if attempt == 4:
+                        logger.error(
+                            "Jina API failed for batch %d/%d with HTTP %s",
+                            batch_number, total_batches, response.status_code
+                        )
                         raise RuntimeError(
                             f"Jina API error on batch {batch_number}: "
                             f"HTTP {response.status_code}: {response.text[:1000]}"
                         )
+                    logger.warning(
+                        "Jina API returned HTTP %s for batch %d/%d (attempt %d/4); retrying",
+                        response.status_code, batch_number, total_batches, attempt
+                    )
                     retry_after = response.headers.get("Retry-After")
                     try:
                         wait = float(retry_after) if retry_after else 2 ** attempt
@@ -452,6 +484,11 @@ def generate_embeddings(texts: List[str]) -> np.ndarray:
                 )
 
             all_embeddings.extend(vectors)
+            logger.info(
+                "Processed embedding batch %d/%d (%d/%d texts)",
+                batch_number, total_batches,
+                min(batch_start + len(batch), len(texts)), len(texts)
+            )
             print(
                 f"Processed batch {batch_number}/{total_batches} "
                 f"({min(batch_start + len(batch), len(texts))}/{len(texts)})"
@@ -462,6 +499,7 @@ def generate_embeddings(texts: List[str]) -> np.ndarray:
         norms = np.linalg.norm(embeddings, axis=1, keepdims=True)
         norms[norms == 0] = 1.0
         embeddings = embeddings / norms
+    logger.info("Embedding generation finished with shape %s", embeddings.shape)
     return embeddings
 
 
@@ -551,6 +589,10 @@ def validate_embeddings(
     # --------------------------------------------------------
 
     print()
+    logger.info(
+        "Embedding validation passed: shape=%s, dtype=%s, dimension=%d",
+        embeddings.shape, embeddings.dtype, embeddings.shape[1]
+    )
     print(
         "Embedding validation passed."
     )
@@ -714,6 +756,7 @@ def save_embeddings(
         EMBEDDINGS_FILE,
         embeddings,
     )
+    logger.info("Saved embeddings array to %s (shape=%s)", EMBEDDINGS_FILE, embeddings.shape)
 
 
 # ============================================================
@@ -744,6 +787,7 @@ def save_mapping(
             ensure_ascii=False,
             indent=2,
         )
+    logger.info("Saved chunk mapping to %s (%d entries)", MAPPING_FILE, len(mapping))
 
 
 # ============================================================
@@ -751,6 +795,7 @@ def save_mapping(
 # ============================================================
 
 def main():
+    logger.info("Embedding generation script started")
 
     print(
         "=" * 80
@@ -807,6 +852,7 @@ def main():
         chunks
     )
 
+    logger.info("Chunk validation: PASSED")
     print(
         "Chunk validation: PASSED"
     )
@@ -858,6 +904,7 @@ def main():
         chunks,
     )
 
+    logger.info("Mapping validation passed for %d entries", len(mapping))
     print(
         "Mapping validation: PASSED"
     )
@@ -884,6 +931,10 @@ def main():
         "=" * 80
     )
 
+    logger.info(
+        "Embedding generation completed successfully: chunks=%d, vectors=%d, dimension=%d",
+        len(chunks), embeddings.shape[0], embeddings.shape[1]
+    )
     print(
         "EMBEDDING GENERATION COMPLETE"
     )

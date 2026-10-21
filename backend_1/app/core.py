@@ -20,12 +20,15 @@ import tempfile
 
 from datetime import date, datetime
 
+from .logging_config import logger
+
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 
 AUTH_DB = PROJECT_ROOT / "data" / "users.db"
 
 def init_auth_db():
     """Create the users table if it does not already exist."""
+    logger.info("Initializing authentication database")
     AUTH_DB.parent.mkdir(parents=True, exist_ok=True)
 
     conn = sqlite3.connect(AUTH_DB)
@@ -43,6 +46,7 @@ def init_auth_db():
 
     conn.commit()
     conn.close()
+    logger.info("Authentication database initialized")
 
 def hash_password(password, salt=None):
     """Hash a password using PBKDF2-HMAC-SHA256."""
@@ -61,6 +65,7 @@ def hash_password(password, salt=None):
 def create_user(name, email, password):
     """Create a new user."""
     email = email.strip().lower()
+    logger.info("Creating user account")
 
     password_hash, salt = hash_password(password)
 
@@ -78,9 +83,11 @@ def create_user(name, email, password):
         )
 
         conn.commit()
+        logger.info("User account created successfully")
         return True, "Account created successfully."
 
     except sqlite3.IntegrityError:
+        logger.warning("User account creation rejected: duplicate email")
         return False, "An account with this email already exists."
 
     finally:
@@ -113,18 +120,21 @@ def authenticate_user(email, password):
     password_hash, _ = hash_password(password, salt)
 
     if secrets.compare_digest(password_hash, stored_hash):
+        logger.info("User authentication successful")
         return {
             "id": user_id,
             "name": name,
             "email": email
         }
 
+    logger.warning("User authentication failed")
     return None
 
 NOTIFICATION_REMINDER_DAYS = [7, 3, 1, 0]
 
 def init_notification_db():
     """Create tender and notification tables in the same SQLite DB."""
+    logger.info("Initializing notification database")
     conn = sqlite3.connect(AUTH_DB)
     cursor = conn.cursor()
 
@@ -154,6 +164,7 @@ def init_notification_db():
 
     conn.commit()
     conn.close()
+    logger.info("Notification database initialized")
 
 def sync_tenders_to_database():
     """Store the currently configured tender metadata."""
@@ -212,6 +223,7 @@ def check_and_create_notifications(user_id):
     Check tender closing dates and create due notifications.
     Duplicate notifications are prevented by the database.
     """
+    logger.info("Checking tender notifications")
     from datetime import date, datetime
 
     conn = sqlite3.connect(AUTH_DB)
@@ -296,6 +308,7 @@ def check_and_create_notifications(user_id):
     notifications = cursor.fetchall()
 
     conn.close()
+    logger.info("Tender notification check completed")
 
     return notifications
 
@@ -519,17 +532,17 @@ def update_closing_dates_from_chunks():
     chunks_path = find_chunks_json()
 
     if chunks_path is None:
-        print("[TenderIQ] chunks.json not found. Closing dates were not updated.")
+        logger.warning("chunks.json not found. Closing dates were not updated.")
         return {}
 
     try:
         bid_end_dates = extract_bid_end_dates_from_chunks(chunks_path)
     except (OSError, json.JSONDecodeError) as exc:
-        print(f"[TenderIQ] Could not read chunks.json: {exc}")
+        logger.exception("Could not read chunks.json while updating closing dates")
         return {}
 
     if not bid_end_dates:
-        print(f"[TenderIQ] No Bid End Date/Time values found in {chunks_path}")
+        logger.warning("No Bid End Date/Time values found in %s", chunks_path)
         return {}
 
     conn = sqlite3.connect(AUTH_DB)
@@ -552,9 +565,9 @@ def update_closing_dates_from_chunks():
     conn.commit()
     conn.close()
 
-    print(f"[TenderIQ] Source: {chunks_path}")
+    logger.info("Closing-date source: %s", chunks_path)
     for bid_number, closing_date in updated.items():
-        print(f"[TenderIQ] {bid_number} -> closing_date={closing_date}")
+        logger.info("Updated closing date for tender %s", bid_number)
 
     return updated
 
@@ -580,9 +593,9 @@ def load_tenders_from_database():
     chunks_path = find_chunks_json()
     if chunks_path is None:
         # Fail closed: do not show stale tenders if the source of truth is missing.
-        print(
-            "[TenderIQ] chunks.json was not found. "
-            "The tender selector will be empty rather than showing stale records."
+        logger.warning(
+            "chunks.json was not found. The tender selector will be empty "
+            "rather than showing stale records."
         )
         return {}
 
@@ -591,9 +604,9 @@ def load_tenders_from_database():
             data = json.load(file)
     except (OSError, json.JSONDecodeError) as exc:
         # Fail closed rather than returning every database row.
-        print(
-            f"[TenderIQ] Could not read {chunks_path}: {exc}. "
-            "The tender selector will be empty rather than showing stale records."
+        logger.exception(
+            "Could not read %s. The tender selector will be empty rather "
+            "than showing stale records.", chunks_path
         )
         return {}
 
@@ -607,7 +620,7 @@ def load_tenders_from_database():
         chunks = []
 
     if not isinstance(chunks, list):
-        print(f"[TenderIQ] Invalid chunks.json structure at {chunks_path}.")
+        logger.error("Invalid chunks.json structure at %s", chunks_path)
         return {}
 
     # Build the set of bid IDs actually represented in the production chunks.
@@ -662,9 +675,10 @@ def load_tenders_from_database():
             "pdf_path": pdf_path,
         }
 
-    print(
-        f"[TenderIQ] Tender selector loaded {len(tenders)} active/documented "
-        f"tenders from {chunks_path}; excluded {skipped_count} stale database rows."
+    logger.info(
+        "Tender selector loaded %d active/documented tenders from %s; "
+        "excluded %d stale database rows.",
+        len(tenders), chunks_path, skipped_count
     )
     return tenders
 
@@ -700,6 +714,7 @@ PIPELINE_SCRIPTS = {
 
 def run_pipeline_command(command, stage_name):
     """Run one pipeline stage and raise a useful error if it fails."""
+    logger.info("Starting pipeline stage: %s", stage_name)
     result = subprocess.run(
         command,
         cwd=str(PROJECT_ROOT),
@@ -711,10 +726,12 @@ def run_pipeline_command(command, stage_name):
 
     if result.returncode != 0:
         detail = (result.stderr or result.stdout or "No output").strip()
+        logger.error("Pipeline stage %s failed with exit code %s", stage_name, result.returncode)
         raise RuntimeError(
             f"{stage_name} failed.\n\n{detail[-6000:]}"
         )
 
+    logger.info("Pipeline stage completed: %s", stage_name)
     return result.stdout
 
 def normalize_lookup(value):
@@ -938,6 +955,7 @@ def process_uploaded_tender(pdf_path):
     All intermediate files live in a private staging directory. Production
     artifacts are replaced only after the incremental pipeline validates.
     """
+    logger.info("Starting uploaded tender processing")
     run_id = datetime.now().strftime("%Y%m%d_%H%M%S_%f")
     staging_root = UPLOAD_WORK_DIR / run_id
     layout_dir = staging_root / "layout"
@@ -1106,6 +1124,12 @@ def process_uploaded_tender(pdf_path):
 
         save_tender_records(records)
         refresh_retriever_cache()
+        logger.info(
+            "Uploaded tender processing completed: %d tender record(s), "
+            "%d new chunk(s), %d total chunk(s), %d FAISS vector(s)",
+            len(records), len(read_chunks_file(chunks_file)),
+            len(final_chunks), int(final_index.ntotal)
+        )
 
         return {
             "records": records,
@@ -1119,11 +1143,14 @@ def process_uploaded_tender(pdf_path):
     except Exception:
         # Keep staging data for diagnosis. Nothing in production is changed
         # before commit_incremental_artifacts() succeeds.
+        logger.exception("Uploaded tender processing failed")
         raise
 
 # Initialize persistent databases and synchronize configured tenders.
+logger.info("Starting TenderIQ core initialization")
 init_auth_db()
 init_notification_db()
 sync_tenders_to_database()
 update_closing_dates_from_chunks()
 TENDERS = load_tenders_from_database()
+logger.info("TenderIQ core initialization completed")
