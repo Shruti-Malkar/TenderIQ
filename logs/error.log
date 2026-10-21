@@ -1,0 +1,851 @@
+2026-10-16 11:59:20,411 | ERROR | tenderiq | Error logging test successful
+2026-10-16 12:36:45,891 | ERROR | tenderiq | Semantic retrieval failed for bid=GEM/2026/B/8065590 query_type=emd
+Traceback (most recent call last):
+  File "C:\Projects\tender-document-qa\src\retrieval\retriever.py", line 2415, in retrieve
+    results = semantic_search(
+        query=query,
+        all_chunks=chunks,
+        bid_chunks=bid_chunks,
+    )
+  File "C:\Projects\tender-document-qa\src\retrieval\retriever.py", line 1985, in semantic_search
+    query_vector = generate_query_embedding(query)
+  File "C:\Projects\tender-document-qa\src\retrieval\retriever.py", line 820, in generate_query_embedding
+    raise RuntimeError(
+    ...<2 lines>...
+    )
+RuntimeError: JINA_API_KEY is missing. Add it to the project-root .env file or set it as an environment variable.
+2026-10-16 12:36:45,917 | ERROR | tenderiq | Retrieval failed | query_type=emd | bid_number=GEM/2026/B/8065590
+Traceback (most recent call last):
+  File "C:\Projects\tender-document-qa\src\generation\rag.py", line 3496, in answer_question
+    results = retrieve(
+        question,
+        selected_bid_number=bid_number,
+    )
+  File "C:\Projects\tender-document-qa\src\retrieval\retriever.py", line 2415, in retrieve
+    results = semantic_search(
+        query=query,
+        all_chunks=chunks,
+        bid_chunks=bid_chunks,
+    )
+  File "C:\Projects\tender-document-qa\src\retrieval\retriever.py", line 1985, in semantic_search
+    query_vector = generate_query_embedding(query)
+  File "C:\Projects\tender-document-qa\src\retrieval\retriever.py", line 820, in generate_query_embedding
+    raise RuntimeError(
+    ...<2 lines>...
+    )
+RuntimeError: JINA_API_KEY is missing. Add it to the project-root .env file or set it as an environment variable.
+2026-10-16 12:37:38,734 | ERROR | tenderiq | Semantic retrieval failed for bid=GEM/2026/B/8065590 query_type=turnover
+Traceback (most recent call last):
+  File "C:\Projects\tender-document-qa\src\retrieval\retriever.py", line 2415, in retrieve
+    results = semantic_search(
+        query=query,
+        all_chunks=chunks,
+        bid_chunks=bid_chunks,
+    )
+  File "C:\Projects\tender-document-qa\src\retrieval\retriever.py", line 1985, in semantic_search
+    query_vector = generate_query_embedding(query)
+  File "C:\Projects\tender-document-qa\src\retrieval\retriever.py", line 820, in generate_query_embedding
+    raise RuntimeError(
+    ...<2 lines>...
+    )
+RuntimeError: JINA_API_KEY is missing. Add it to the project-root .env file or set it as an environment variable.
+2026-10-16 12:37:38,760 | ERROR | tenderiq | Retrieval failed | query_type=turnover | bid_number=GEM/2026/B/8065590
+Traceback (most recent call last):
+  File "C:\Projects\tender-document-qa\src\generation\rag.py", line 3496, in answer_question
+    results = retrieve(
+        question,
+        selected_bid_number=bid_number,
+    )
+  File "C:\Projects\tender-document-qa\src\retrieval\retriever.py", line 2415, in retrieve
+    results = semantic_search(
+        query=query,
+        all_chunks=chunks,
+        bid_chunks=bid_chunks,
+    )
+  File "C:\Projects\tender-document-qa\src\retrieval\retriever.py", line 1985, in semantic_search
+    query_vector = generate_query_embedding(query)
+  File "C:\Projects\tender-document-qa\src\retrieval\retriever.py", line 820, in generate_query_embedding
+    raise RuntimeError(
+    ...<2 lines>...
+    )
+RuntimeError: JINA_API_KEY is missing. Add it to the project-root .env file or set it as an environment variable.
+2026-10-16 12:37:55,377 | ERROR | tenderiq | Semantic retrieval failed for bid=GEM/2026/B/8065590 query_type=emd
+Traceback (most recent call last):
+  File "C:\Projects\tender-document-qa\src\retrieval\retriever.py", line 2415, in retrieve
+    results = semantic_search(
+        query=query,
+        all_chunks=chunks,
+        bid_chunks=bid_chunks,
+    )
+  File "C:\Projects\tender-document-qa\src\retrieval\retriever.py", line 1985, in semantic_search
+    query_vector = generate_query_embedding(query)
+  File "C:\Projects\tender-document-qa\src\retrieval\retriever.py", line 820, in generate_query_embedding
+    raise RuntimeError(
+    ...<2 lines>...
+    )
+RuntimeError: JINA_API_KEY is missing. Add it to the project-root .env file or set it as an environment variable.
+2026-10-16 12:37:55,382 | ERROR | tenderiq | Retrieval failed | query_type=emd | bid_number=GEM/2026/B/8065590
+Traceback (most recent call last):
+  File "C:\Projects\tender-document-qa\src\generation\rag.py", line 3496, in answer_question
+    results = retrieve(
+        question,
+        selected_bid_number=bid_number,
+    )
+  File "C:\Projects\tender-document-qa\src\retrieval\retriever.py", line 2415, in retrieve
+    results = semantic_search(
+        query=query,
+        all_chunks=chunks,
+        bid_chunks=bid_chunks,
+    )
+  File "C:\Projects\tender-document-qa\src\retrieval\retriever.py", line 1985, in semantic_search
+    query_vector = generate_query_embedding(query)
+  File "C:\Projects\tender-document-qa\src\retrieval\retriever.py", line 820, in generate_query_embedding
+    raise RuntimeError(
+    ...<2 lines>...
+    )
+RuntimeError: JINA_API_KEY is missing. Add it to the project-root .env file or set it as an environment variable.
+2026-10-16 12:46:26,619 | ERROR | tenderiq | Pipeline stage Layout detection failed with exit code 3221225786
+2026-10-16 12:46:26,620 | ERROR | tenderiq | Uploaded tender processing failed
+Traceback (most recent call last):
+  File "C:\Projects\tender-document-qa\backend_1\app\core.py", line 983, in process_uploaded_tender
+    run_pipeline_command(
+    ~~~~~~~~~~~~~~~~~~~~^
+        [
+        ^
+    ...<5 lines>...
+        "Layout detection",
+        ^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "C:\Projects\tender-document-qa\backend_1\app\core.py", line 730, in run_pipeline_command
+    raise RuntimeError(
+        f"{stage_name} failed.\n\n{detail[-6000:]}"
+    )
+RuntimeError: Layout detection failed.
+
+Traceback (most recent call last):
+  File "C:\Projects\tender-document-qa\src\processing\layout_detector.py", line 20, in <module>
+    from docling.document_converter import DocumentConverter
+  File "C:\Projects\tender-document-qa\.venv\Lib\site-packages\docling\document_converter.py", line 36, in <module>
+    from docling.backend.iwork_backend import (
+    ...<3 lines>...
+    )
+  File "C:\Projects\tender-document-qa\.venv\Lib\site-packages\docling\backend\iwork_backend.py", line 64, in <module>
+    from docling.backend.docx.drawingml.utils import get_docx_to_pdf_converter
+  File "C:\Projects\tender-document-qa\.venv\Lib\site-packages\docling\backend\docx\drawingml\utils.py", line 31, in <module>
+    import pypdfium2
+  File "C:\Projects\tender-document-qa\.venv\Lib\site-packages\pypdfium2\__init__.py", line 4, in <module>
+    import pypdfium2._library_scope
+  File "C:\Projects\tender-document-qa\.venv\Lib\site-packages\pypdfium2\_library_scope.py", line 7, in <module>
+    import pypdfium2.internal as pdfium_i
+  File "C:\Projects\tender-document-qa\.venv\Lib\site-packages\pypdfium2\internal\__init__.py", line 5, in <module>
+    from pypdfium2.internal.consts import *
+  File "<frozen importlib._bootstrap>", line 1371, in _find_and_load
+  File "<frozen importlib._bootstrap>", line 1342, in _find_and_load_unlocked
+  File "<frozen importlib._bootstrap>", line 938, in _load_unlocked
+  File "<frozen importlib._bootstrap_external>", line 755, in exec_module
+  File "<frozen importlib._bootstrap_external>", line 851, in get_code
+  File "<frozen importlib._bootstrap_external>", line 951, in get_data
+KeyboardInterrupt
+2026-10-16 12:46:26,637 | ERROR | tenderiq | Tender PDF processing failed
+Traceback (most recent call last):
+  File "C:\Projects\tender-document-qa\backend_1\app\main.py", line 734, in upload_tender
+    result = await run_in_threadpool(
+             ^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<2 lines>...
+    )
+    ^
+  File "C:\Projects\tender-document-qa\.venv\Lib\site-packages\starlette\concurrency.py", line 34, in run_in_threadpool
+    return await anyio.to_thread.run_sync(func)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Projects\tender-document-qa\.venv\Lib\site-packages\anyio\to_thread.py", line 65, in run_sync
+    return await get_async_backend().run_sync_in_worker_thread(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        func, args, abandon_on_cancel=abandon_on_cancel, limiter=limiter
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "C:\Projects\tender-document-qa\.venv\Lib\site-packages\anyio\_backends\_asyncio.py", line 2706, in run_sync_in_worker_thread
+    return await future
+           ^^^^^^^^^^^^
+  File "C:\Projects\tender-document-qa\.venv\Lib\site-packages\anyio\_backends\_asyncio.py", line 1100, in run
+    result = context.run(func, *args)
+  File "C:\Projects\tender-document-qa\backend_1\app\core.py", line 983, in process_uploaded_tender
+    run_pipeline_command(
+    ~~~~~~~~~~~~~~~~~~~~^
+        [
+        ^
+    ...<5 lines>...
+        "Layout detection",
+        ^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "C:\Projects\tender-document-qa\backend_1\app\core.py", line 730, in run_pipeline_command
+    raise RuntimeError(
+        f"{stage_name} failed.\n\n{detail[-6000:]}"
+    )
+RuntimeError: Layout detection failed.
+
+Traceback (most recent call last):
+  File "C:\Projects\tender-document-qa\src\processing\layout_detector.py", line 20, in <module>
+    from docling.document_converter import DocumentConverter
+  File "C:\Projects\tender-document-qa\.venv\Lib\site-packages\docling\document_converter.py", line 36, in <module>
+    from docling.backend.iwork_backend import (
+    ...<3 lines>...
+    )
+  File "C:\Projects\tender-document-qa\.venv\Lib\site-packages\docling\backend\iwork_backend.py", line 64, in <module>
+    from docling.backend.docx.drawingml.utils import get_docx_to_pdf_converter
+  File "C:\Projects\tender-document-qa\.venv\Lib\site-packages\docling\backend\docx\drawingml\utils.py", line 31, in <module>
+    import pypdfium2
+  File "C:\Projects\tender-document-qa\.venv\Lib\site-packages\pypdfium2\__init__.py", line 4, in <module>
+    import pypdfium2._library_scope
+  File "C:\Projects\tender-document-qa\.venv\Lib\site-packages\pypdfium2\_library_scope.py", line 7, in <module>
+    import pypdfium2.internal as pdfium_i
+  File "C:\Projects\tender-document-qa\.venv\Lib\site-packages\pypdfium2\internal\__init__.py", line 5, in <module>
+    from pypdfium2.internal.consts import *
+  File "<frozen importlib._bootstrap>", line 1371, in _find_and_load
+  File "<frozen importlib._bootstrap>", line 1342, in _find_and_load_unlocked
+  File "<frozen importlib._bootstrap>", line 938, in _load_unlocked
+  File "<frozen importlib._bootstrap_external>", line 755, in exec_module
+  File "<frozen importlib._bootstrap_external>", line 851, in get_code
+  File "<frozen importlib._bootstrap_external>", line 951, in get_data
+KeyboardInterrupt
+2026-10-16 13:03:54,764 | ERROR | tenderiq | Pipeline stage Embedding generation failed with exit code 1
+2026-10-16 13:03:54,772 | ERROR | tenderiq | Uploaded tender processing failed
+Traceback (most recent call last):
+  File "C:\Projects\tender-document-qa\backend_1\app\core.py", line 1045, in process_uploaded_tender
+    run_pipeline_command(
+    ~~~~~~~~~~~~~~~~~~~~^
+        [
+        ^
+    ...<6 lines>...
+        "Embedding generation",
+        ^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "C:\Projects\tender-document-qa\backend_1\app\core.py", line 730, in run_pipeline_command
+    raise RuntimeError(
+        f"{stage_name} failed.\n\n{detail[-6000:]}"
+    )
+RuntimeError: Embedding generation failed.
+
+2026-10-16 13:03:54 | INFO     | __main__ | Embedding generation script started
+2026-10-16 13:03:54 | INFO     | __main__ | Loading tender chunks from C:\Projects\tender-document-qa\data\processed\upload_work\20261016_125134_840897\chunks\chunks.json
+2026-10-16 13:03:54 | INFO     | __main__ | Loaded 15 chunks from C:\Projects\tender-document-qa\data\processed\upload_work\20261016_125134_840897\chunks\chunks.json
+2026-10-16 13:03:54 | INFO     | __main__ | Validating 15 chunks before embedding generation
+2026-10-16 13:03:54 | INFO     | __main__ | Chunk validation passed for 15 chunks
+2026-10-16 13:03:54 | INFO     | __main__ | Chunk validation: PASSED
+2026-10-16 13:03:54 | ERROR    | __main__ | JINA_API_KEY is missing; cannot call the embedding API
+Traceback (most recent call last):
+  File "C:\Projects\tender-document-qa\src\embeddings\generate_embeddings.py", line 1018, in <module>
+    main()
+    ~~~~^^
+  File "C:\Projects\tender-document-qa\src\embeddings\generate_embeddings.py", line 883, in main
+    embeddings = generate_embeddings(texts)
+  File "C:\Projects\tender-document-qa\src\embeddings\generate_embeddings.py", line 388, in generate_embeddings
+    raise EnvironmentError(
+        f"Missing {API_KEY_ENV}. Set this environment variable to your Jina API key."
+    )
+OSError: Missing JINA_API_KEY. Set this environment variable to your Jina API key.
+2026-10-16 13:03:54,889 | ERROR | tenderiq | Tender PDF processing failed
+Traceback (most recent call last):
+  File "C:\Projects\tender-document-qa\backend_1\app\main.py", line 734, in upload_tender
+    result = await run_in_threadpool(
+             ^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<2 lines>...
+    )
+    ^
+  File "C:\Projects\tender-document-qa\.venv\Lib\site-packages\starlette\concurrency.py", line 34, in run_in_threadpool
+    return await anyio.to_thread.run_sync(func)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Projects\tender-document-qa\.venv\Lib\site-packages\anyio\to_thread.py", line 65, in run_sync
+    return await get_async_backend().run_sync_in_worker_thread(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        func, args, abandon_on_cancel=abandon_on_cancel, limiter=limiter
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "C:\Projects\tender-document-qa\.venv\Lib\site-packages\anyio\_backends\_asyncio.py", line 2706, in run_sync_in_worker_thread
+    return await future
+           ^^^^^^^^^^^^
+  File "C:\Projects\tender-document-qa\.venv\Lib\site-packages\anyio\_backends\_asyncio.py", line 1100, in run
+    result = context.run(func, *args)
+  File "C:\Projects\tender-document-qa\backend_1\app\core.py", line 1045, in process_uploaded_tender
+    run_pipeline_command(
+    ~~~~~~~~~~~~~~~~~~~~^
+        [
+        ^
+    ...<6 lines>...
+        "Embedding generation",
+        ^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "C:\Projects\tender-document-qa\backend_1\app\core.py", line 730, in run_pipeline_command
+    raise RuntimeError(
+        f"{stage_name} failed.\n\n{detail[-6000:]}"
+    )
+RuntimeError: Embedding generation failed.
+
+2026-10-16 13:03:54 | INFO     | __main__ | Embedding generation script started
+2026-10-16 13:03:54 | INFO     | __main__ | Loading tender chunks from C:\Projects\tender-document-qa\data\processed\upload_work\20261016_125134_840897\chunks\chunks.json
+2026-10-16 13:03:54 | INFO     | __main__ | Loaded 15 chunks from C:\Projects\tender-document-qa\data\processed\upload_work\20261016_125134_840897\chunks\chunks.json
+2026-10-16 13:03:54 | INFO     | __main__ | Validating 15 chunks before embedding generation
+2026-10-16 13:03:54 | INFO     | __main__ | Chunk validation passed for 15 chunks
+2026-10-16 13:03:54 | INFO     | __main__ | Chunk validation: PASSED
+2026-10-16 13:03:54 | ERROR    | __main__ | JINA_API_KEY is missing; cannot call the embedding API
+Traceback (most recent call last):
+  File "C:\Projects\tender-document-qa\src\embeddings\generate_embeddings.py", line 1018, in <module>
+    main()
+    ~~~~^^
+  File "C:\Projects\tender-document-qa\src\embeddings\generate_embeddings.py", line 883, in main
+    embeddings = generate_embeddings(texts)
+  File "C:\Projects\tender-document-qa\src\embeddings\generate_embeddings.py", line 388, in generate_embeddings
+    raise EnvironmentError(
+        f"Missing {API_KEY_ENV}. Set this environment variable to your Jina API key."
+    )
+OSError: Missing JINA_API_KEY. Set this environment variable to your Jina API key.
+2026-10-16 14:47:45,530 | ERROR | tenderiq | OpenAI API answer generation failed
+Traceback (most recent call last):
+  File "C:\Projects\tender-document-qa\src\generation\rag.py", line 3313, in generate_answer
+    response = client.responses.create(
+        model=MODEL_NAME,
+        instructions=SYSTEM_PROMPT.strip(),
+        input=prompt,
+    )
+  File "C:\Projects\tender-document-qa\.venv\Lib\site-packages\openai\resources\responses\responses.py", line 1045, in create
+    return self._post(
+           ~~~~~~~~~~^
+        "/responses",
+        ^^^^^^^^^^^^^
+    ...<47 lines>...
+        stream_cls=Stream[ResponseStreamEvent],
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "C:\Projects\tender-document-qa\.venv\Lib\site-packages\openai\_base_client.py", line 1378, in post
+    return cast(ResponseT, self.request(cast_to, opts, stream=stream, stream_cls=stream_cls))
+                           ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Projects\tender-document-qa\.venv\Lib\site-packages\openai\_base_client.py", line 1151, in request
+    raise self._make_status_error_from_response(err.response) from None
+openai.RateLimitError: Error code: 429 - {'error': {'message': 'You have no credits remaining. Add credits to continue using the API at https://platform.openai.com/settings/organization/billing/.', 'type': 'insufficient_quota', 'param': None, 'code': 'credit_balance_exhausted'}}
+2026-10-16 14:48:09,748 | ERROR | tenderiq | OpenAI API answer generation failed
+Traceback (most recent call last):
+  File "C:\Projects\tender-document-qa\src\generation\rag.py", line 3313, in generate_answer
+    response = client.responses.create(
+        model=MODEL_NAME,
+        instructions=SYSTEM_PROMPT.strip(),
+        input=prompt,
+    )
+  File "C:\Projects\tender-document-qa\.venv\Lib\site-packages\openai\resources\responses\responses.py", line 1045, in create
+    return self._post(
+           ~~~~~~~~~~^
+        "/responses",
+        ^^^^^^^^^^^^^
+    ...<47 lines>...
+        stream_cls=Stream[ResponseStreamEvent],
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "C:\Projects\tender-document-qa\.venv\Lib\site-packages\openai\_base_client.py", line 1378, in post
+    return cast(ResponseT, self.request(cast_to, opts, stream=stream, stream_cls=stream_cls))
+                           ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Projects\tender-document-qa\.venv\Lib\site-packages\openai\_base_client.py", line 1151, in request
+    raise self._make_status_error_from_response(err.response) from None
+openai.RateLimitError: Error code: 429 - {'error': {'message': 'You have no credits remaining. Add credits to continue using the API at https://platform.openai.com/settings/organization/billing/.', 'type': 'insufficient_quota', 'param': None, 'code': 'credit_balance_exhausted'}}
+2026-10-16 15:06:08,798 | ERROR | tenderiq | OpenAI API answer generation failed
+Traceback (most recent call last):
+  File "C:\Projects\tender-document-qa\src\generation\rag.py", line 3313, in generate_answer
+    response = client.responses.create(
+        model=MODEL_NAME,
+        instructions=SYSTEM_PROMPT.strip(),
+        input=prompt,
+    )
+  File "C:\Projects\tender-document-qa\.venv\Lib\site-packages\openai\resources\responses\responses.py", line 1045, in create
+    return self._post(
+           ~~~~~~~~~~^
+        "/responses",
+        ^^^^^^^^^^^^^
+    ...<47 lines>...
+        stream_cls=Stream[ResponseStreamEvent],
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "C:\Projects\tender-document-qa\.venv\Lib\site-packages\openai\_base_client.py", line 1378, in post
+    return cast(ResponseT, self.request(cast_to, opts, stream=stream, stream_cls=stream_cls))
+                           ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Projects\tender-document-qa\.venv\Lib\site-packages\openai\_base_client.py", line 1151, in request
+    raise self._make_status_error_from_response(err.response) from None
+openai.RateLimitError: Error code: 429 - {'error': {'message': 'You have no credits remaining. Add credits to continue using the API at https://platform.openai.com/settings/organization/billing/.', 'type': 'insufficient_quota', 'param': None, 'code': 'credit_balance_exhausted'}}
+2026-10-16 15:06:38,601 | ERROR | tenderiq | OpenAI API answer generation failed
+Traceback (most recent call last):
+  File "C:\Projects\tender-document-qa\src\generation\rag.py", line 3313, in generate_answer
+    response = client.responses.create(
+        model=MODEL_NAME,
+        instructions=SYSTEM_PROMPT.strip(),
+        input=prompt,
+    )
+  File "C:\Projects\tender-document-qa\.venv\Lib\site-packages\openai\resources\responses\responses.py", line 1045, in create
+    return self._post(
+           ~~~~~~~~~~^
+        "/responses",
+        ^^^^^^^^^^^^^
+    ...<47 lines>...
+        stream_cls=Stream[ResponseStreamEvent],
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "C:\Projects\tender-document-qa\.venv\Lib\site-packages\openai\_base_client.py", line 1378, in post
+    return cast(ResponseT, self.request(cast_to, opts, stream=stream, stream_cls=stream_cls))
+                           ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Projects\tender-document-qa\.venv\Lib\site-packages\openai\_base_client.py", line 1151, in request
+    raise self._make_status_error_from_response(err.response) from None
+openai.RateLimitError: Error code: 429 - {'error': {'message': 'You have no credits remaining. Add credits to continue using the API at https://platform.openai.com/settings/organization/billing/.', 'type': 'insufficient_quota', 'param': None, 'code': 'credit_balance_exhausted'}}
+2026-10-16 15:07:05,104 | ERROR | tenderiq | OpenAI API answer generation failed
+Traceback (most recent call last):
+  File "C:\Projects\tender-document-qa\src\generation\rag.py", line 3313, in generate_answer
+    response = client.responses.create(
+        model=MODEL_NAME,
+        instructions=SYSTEM_PROMPT.strip(),
+        input=prompt,
+    )
+  File "C:\Projects\tender-document-qa\.venv\Lib\site-packages\openai\resources\responses\responses.py", line 1045, in create
+    return self._post(
+           ~~~~~~~~~~^
+        "/responses",
+        ^^^^^^^^^^^^^
+    ...<47 lines>...
+        stream_cls=Stream[ResponseStreamEvent],
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "C:\Projects\tender-document-qa\.venv\Lib\site-packages\openai\_base_client.py", line 1378, in post
+    return cast(ResponseT, self.request(cast_to, opts, stream=stream, stream_cls=stream_cls))
+                           ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Projects\tender-document-qa\.venv\Lib\site-packages\openai\_base_client.py", line 1151, in request
+    raise self._make_status_error_from_response(err.response) from None
+openai.RateLimitError: Error code: 429 - {'error': {'message': 'You have no credits remaining. Add credits to continue using the API at https://platform.openai.com/settings/organization/billing/.', 'type': 'insufficient_quota', 'param': None, 'code': 'credit_balance_exhausted'}}
+2026-10-16 15:07:22,241 | ERROR | tenderiq | OpenAI API answer generation failed
+Traceback (most recent call last):
+  File "C:\Projects\tender-document-qa\src\generation\rag.py", line 3313, in generate_answer
+    response = client.responses.create(
+        model=MODEL_NAME,
+        instructions=SYSTEM_PROMPT.strip(),
+        input=prompt,
+    )
+  File "C:\Projects\tender-document-qa\.venv\Lib\site-packages\openai\resources\responses\responses.py", line 1045, in create
+    return self._post(
+           ~~~~~~~~~~^
+        "/responses",
+        ^^^^^^^^^^^^^
+    ...<47 lines>...
+        stream_cls=Stream[ResponseStreamEvent],
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "C:\Projects\tender-document-qa\.venv\Lib\site-packages\openai\_base_client.py", line 1378, in post
+    return cast(ResponseT, self.request(cast_to, opts, stream=stream, stream_cls=stream_cls))
+                           ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Projects\tender-document-qa\.venv\Lib\site-packages\openai\_base_client.py", line 1151, in request
+    raise self._make_status_error_from_response(err.response) from None
+openai.RateLimitError: Error code: 429 - {'error': {'message': 'You have no credits remaining. Add credits to continue using the API at https://platform.openai.com/settings/organization/billing/.', 'type': 'insufficient_quota', 'param': None, 'code': 'credit_balance_exhausted'}}
+2026-10-16 15:07:52,200 | ERROR | tenderiq | OpenAI API answer generation failed
+Traceback (most recent call last):
+  File "C:\Projects\tender-document-qa\src\generation\rag.py", line 3313, in generate_answer
+    response = client.responses.create(
+        model=MODEL_NAME,
+        instructions=SYSTEM_PROMPT.strip(),
+        input=prompt,
+    )
+  File "C:\Projects\tender-document-qa\.venv\Lib\site-packages\openai\resources\responses\responses.py", line 1045, in create
+    return self._post(
+           ~~~~~~~~~~^
+        "/responses",
+        ^^^^^^^^^^^^^
+    ...<47 lines>...
+        stream_cls=Stream[ResponseStreamEvent],
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "C:\Projects\tender-document-qa\.venv\Lib\site-packages\openai\_base_client.py", line 1378, in post
+    return cast(ResponseT, self.request(cast_to, opts, stream=stream, stream_cls=stream_cls))
+                           ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Projects\tender-document-qa\.venv\Lib\site-packages\openai\_base_client.py", line 1151, in request
+    raise self._make_status_error_from_response(err.response) from None
+openai.RateLimitError: Error code: 429 - {'error': {'message': 'You have no credits remaining. Add credits to continue using the API at https://platform.openai.com/settings/organization/billing/.', 'type': 'insufficient_quota', 'param': None, 'code': 'credit_balance_exhausted'}}
+2026-10-16 15:08:10,410 | ERROR | tenderiq | OpenAI API answer generation failed
+Traceback (most recent call last):
+  File "C:\Projects\tender-document-qa\src\generation\rag.py", line 3313, in generate_answer
+    response = client.responses.create(
+        model=MODEL_NAME,
+        instructions=SYSTEM_PROMPT.strip(),
+        input=prompt,
+    )
+  File "C:\Projects\tender-document-qa\.venv\Lib\site-packages\openai\resources\responses\responses.py", line 1045, in create
+    return self._post(
+           ~~~~~~~~~~^
+        "/responses",
+        ^^^^^^^^^^^^^
+    ...<47 lines>...
+        stream_cls=Stream[ResponseStreamEvent],
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "C:\Projects\tender-document-qa\.venv\Lib\site-packages\openai\_base_client.py", line 1378, in post
+    return cast(ResponseT, self.request(cast_to, opts, stream=stream, stream_cls=stream_cls))
+                           ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Projects\tender-document-qa\.venv\Lib\site-packages\openai\_base_client.py", line 1151, in request
+    raise self._make_status_error_from_response(err.response) from None
+openai.RateLimitError: Error code: 429 - {'error': {'message': 'You have no credits remaining. Add credits to continue using the API at https://platform.openai.com/settings/organization/billing/.', 'type': 'insufficient_quota', 'param': None, 'code': 'credit_balance_exhausted'}}
+2026-10-16 15:09:25,153 | ERROR | tenderiq | OpenAI API answer generation failed
+Traceback (most recent call last):
+  File "C:\Projects\tender-document-qa\src\generation\rag.py", line 3313, in generate_answer
+    response = client.responses.create(
+        model=MODEL_NAME,
+        instructions=SYSTEM_PROMPT.strip(),
+        input=prompt,
+    )
+  File "C:\Projects\tender-document-qa\.venv\Lib\site-packages\openai\resources\responses\responses.py", line 1045, in create
+    return self._post(
+           ~~~~~~~~~~^
+        "/responses",
+        ^^^^^^^^^^^^^
+    ...<47 lines>...
+        stream_cls=Stream[ResponseStreamEvent],
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "C:\Projects\tender-document-qa\.venv\Lib\site-packages\openai\_base_client.py", line 1378, in post
+    return cast(ResponseT, self.request(cast_to, opts, stream=stream, stream_cls=stream_cls))
+                           ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Projects\tender-document-qa\.venv\Lib\site-packages\openai\_base_client.py", line 1151, in request
+    raise self._make_status_error_from_response(err.response) from None
+openai.RateLimitError: Error code: 429 - {'error': {'message': 'You have no credits remaining. Add credits to continue using the API at https://platform.openai.com/settings/organization/billing/.', 'type': 'insufficient_quota', 'param': None, 'code': 'credit_balance_exhausted'}}
+2026-10-16 15:25:59,524 | ERROR | tenderiq | Pipeline stage Incremental FAISS update failed with exit code 1
+2026-10-16 15:25:59,532 | ERROR | tenderiq | Uploaded tender processing failed
+Traceback (most recent call last):
+  File "C:\Projects\tender-document-qa\backend_1\app\core.py", line 1063, in process_uploaded_tender
+    run_pipeline_command(
+    ~~~~~~~~~~~~~~~~~~~~^
+        [
+        ^
+    ...<14 lines>...
+        "Incremental FAISS update",
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "C:\Projects\tender-document-qa\backend_1\app\core.py", line 730, in run_pipeline_command
+    raise RuntimeError(
+        f"{stage_name} failed.\n\n{detail[-6000:]}"
+    )
+RuntimeError: Incremental FAISS update failed.
+
+Traceback (most recent call last):
+  File "C:\Projects\tender-document-qa\src\pipeline\incremental_tender_pipeline.py", line 1013, in <module>
+    main()
+    ~~~~^^
+  File "C:\Projects\tender-document-qa\src\pipeline\incremental_tender_pipeline.py", line 941, in main
+    validate_no_chunk_collisions(
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+        existing_chunks,
+        ^^^^^^^^^^^^^^^^
+        new_chunks,
+        ^^^^^^^^^^^
+    )
+    ^
+  File "C:\Projects\tender-document-qa\src\pipeline\incremental_tender_pipeline.py", line 317, in validate_no_chunk_collisions
+    raise ValueError(
+    ...<2 lines>...
+    )
+ValueError: Chunk ID already exists in existing data: tender_GEM_2026_B_7179134_tender_GEM_2026_B_7179134_section_001_chunk_00000
+2026-10-16 15:25:59,612 | ERROR | tenderiq | Tender PDF processing failed
+Traceback (most recent call last):
+  File "C:\Projects\tender-document-qa\backend_1\app\main.py", line 734, in upload_tender
+    result = await run_in_threadpool(
+             ^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<2 lines>...
+    )
+    ^
+  File "C:\Projects\tender-document-qa\.venv\Lib\site-packages\starlette\concurrency.py", line 34, in run_in_threadpool
+    return await anyio.to_thread.run_sync(func)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Projects\tender-document-qa\.venv\Lib\site-packages\anyio\to_thread.py", line 65, in run_sync
+    return await get_async_backend().run_sync_in_worker_thread(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        func, args, abandon_on_cancel=abandon_on_cancel, limiter=limiter
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "C:\Projects\tender-document-qa\.venv\Lib\site-packages\anyio\_backends\_asyncio.py", line 2706, in run_sync_in_worker_thread
+    return await future
+           ^^^^^^^^^^^^
+  File "C:\Projects\tender-document-qa\.venv\Lib\site-packages\anyio\_backends\_asyncio.py", line 1100, in run
+    result = context.run(func, *args)
+  File "C:\Projects\tender-document-qa\backend_1\app\core.py", line 1063, in process_uploaded_tender
+    run_pipeline_command(
+    ~~~~~~~~~~~~~~~~~~~~^
+        [
+        ^
+    ...<14 lines>...
+        "Incremental FAISS update",
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "C:\Projects\tender-document-qa\backend_1\app\core.py", line 730, in run_pipeline_command
+    raise RuntimeError(
+        f"{stage_name} failed.\n\n{detail[-6000:]}"
+    )
+RuntimeError: Incremental FAISS update failed.
+
+Traceback (most recent call last):
+  File "C:\Projects\tender-document-qa\src\pipeline\incremental_tender_pipeline.py", line 1013, in <module>
+    main()
+    ~~~~^^
+  File "C:\Projects\tender-document-qa\src\pipeline\incremental_tender_pipeline.py", line 941, in main
+    validate_no_chunk_collisions(
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+        existing_chunks,
+        ^^^^^^^^^^^^^^^^
+        new_chunks,
+        ^^^^^^^^^^^
+    )
+    ^
+  File "C:\Projects\tender-document-qa\src\pipeline\incremental_tender_pipeline.py", line 317, in validate_no_chunk_collisions
+    raise ValueError(
+    ...<2 lines>...
+    )
+ValueError: Chunk ID already exists in existing data: tender_GEM_2026_B_7179134_tender_GEM_2026_B_7179134_section_001_chunk_00000
+2026-10-16 15:33:04,611 | ERROR | tenderiq | Pipeline stage Incremental FAISS update failed with exit code 1
+2026-10-16 15:33:04,615 | ERROR | tenderiq | Uploaded tender processing failed
+Traceback (most recent call last):
+  File "C:\Projects\tender-document-qa\backend_1\app\core.py", line 1063, in process_uploaded_tender
+    run_pipeline_command(
+    ~~~~~~~~~~~~~~~~~~~~^
+        [
+        ^
+    ...<14 lines>...
+        "Incremental FAISS update",
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "C:\Projects\tender-document-qa\backend_1\app\core.py", line 730, in run_pipeline_command
+    raise RuntimeError(
+        f"{stage_name} failed.\n\n{detail[-6000:]}"
+    )
+RuntimeError: Incremental FAISS update failed.
+
+Traceback (most recent call last):
+  File "C:\Projects\tender-document-qa\src\pipeline\incremental_tender_pipeline.py", line 1013, in <module>
+    main()
+    ~~~~^^
+  File "C:\Projects\tender-document-qa\src\pipeline\incremental_tender_pipeline.py", line 941, in main
+    validate_no_chunk_collisions(
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+        existing_chunks,
+        ^^^^^^^^^^^^^^^^
+        new_chunks,
+        ^^^^^^^^^^^
+    )
+    ^
+  File "C:\Projects\tender-document-qa\src\pipeline\incremental_tender_pipeline.py", line 317, in validate_no_chunk_collisions
+    raise ValueError(
+    ...<2 lines>...
+    )
+ValueError: Chunk ID already exists in existing data: tender_GEM_2026_B_7179134_tender_GEM_2026_B_7179134_section_001_chunk_00000
+2026-10-16 15:33:04,645 | ERROR | tenderiq | Tender PDF processing failed
+Traceback (most recent call last):
+  File "C:\Projects\tender-document-qa\backend_1\app\main.py", line 734, in upload_tender
+    result = await run_in_threadpool(
+             ^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<2 lines>...
+    )
+    ^
+  File "C:\Projects\tender-document-qa\.venv\Lib\site-packages\starlette\concurrency.py", line 34, in run_in_threadpool
+    return await anyio.to_thread.run_sync(func)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Projects\tender-document-qa\.venv\Lib\site-packages\anyio\to_thread.py", line 65, in run_sync
+    return await get_async_backend().run_sync_in_worker_thread(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        func, args, abandon_on_cancel=abandon_on_cancel, limiter=limiter
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "C:\Projects\tender-document-qa\.venv\Lib\site-packages\anyio\_backends\_asyncio.py", line 2706, in run_sync_in_worker_thread
+    return await future
+           ^^^^^^^^^^^^
+  File "C:\Projects\tender-document-qa\.venv\Lib\site-packages\anyio\_backends\_asyncio.py", line 1100, in run
+    result = context.run(func, *args)
+  File "C:\Projects\tender-document-qa\backend_1\app\core.py", line 1063, in process_uploaded_tender
+    run_pipeline_command(
+    ~~~~~~~~~~~~~~~~~~~~^
+        [
+        ^
+    ...<14 lines>...
+        "Incremental FAISS update",
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "C:\Projects\tender-document-qa\backend_1\app\core.py", line 730, in run_pipeline_command
+    raise RuntimeError(
+        f"{stage_name} failed.\n\n{detail[-6000:]}"
+    )
+RuntimeError: Incremental FAISS update failed.
+
+Traceback (most recent call last):
+  File "C:\Projects\tender-document-qa\src\pipeline\incremental_tender_pipeline.py", line 1013, in <module>
+    main()
+    ~~~~^^
+  File "C:\Projects\tender-document-qa\src\pipeline\incremental_tender_pipeline.py", line 941, in main
+    validate_no_chunk_collisions(
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+        existing_chunks,
+        ^^^^^^^^^^^^^^^^
+        new_chunks,
+        ^^^^^^^^^^^
+    )
+    ^
+  File "C:\Projects\tender-document-qa\src\pipeline\incremental_tender_pipeline.py", line 317, in validate_no_chunk_collisions
+    raise ValueError(
+    ...<2 lines>...
+    )
+ValueError: Chunk ID already exists in existing data: tender_GEM_2026_B_7179134_tender_GEM_2026_B_7179134_section_001_chunk_00000
+2026-10-16 16:39:59,757 | ERROR | tenderiq | Pipeline stage Layout detection failed with exit code 3221225477
+2026-10-16 16:39:59,817 | ERROR | tenderiq | Uploaded tender processing failed
+Traceback (most recent call last):
+  File "C:\Projects\tender-document-qa\backend_1\app\core.py", line 983, in process_uploaded_tender
+    run_pipeline_command(
+    ~~~~~~~~~~~~~~~~~~~~^
+        [
+        ^
+    ...<5 lines>...
+        "Layout detection",
+        ^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "C:\Projects\tender-document-qa\backend_1\app\core.py", line 730, in run_pipeline_command
+    raise RuntimeError(
+        f"{stage_name} failed.\n\n{detail[-6000:]}"
+    )
+RuntimeError: Layout detection failed.
+
+[32m[INFO] 2026-10-16 16:37:04,802 [RapidOCR] base.py:23: Using engine_name: torch[0m
+[32m[INFO] 2026-10-16 16:37:04,869 [RapidOCR] device_config.py:57: Using CPU device[0m
+[32m[INFO] 2026-10-16 16:37:04,902 [RapidOCR] download_file.py:60: File exists and is valid: C:\Projects\tender-document-qa\.venv\Lib\site-packages\rapidocr\models\PP-OCRv6_det_small.pth[0m
+[32m[INFO] 2026-10-16 16:37:04,903 [RapidOCR] main.py:50: Using C:\Projects\tender-document-qa\.venv\Lib\site-packages\rapidocr\models\PP-OCRv6_det_small.pth[0m
+[32m[INFO] 2026-10-16 16:37:05,817 [RapidOCR] base.py:23: Using engine_name: torch[0m
+[32m[INFO] 2026-10-16 16:37:05,819 [RapidOCR] device_config.py:57: Using CPU device[0m
+[32m[INFO] 2026-10-16 16:37:05,826 [RapidOCR] download_file.py:60: File exists and is valid: C:\Projects\tender-document-qa\.venv\Lib\site-packages\rapidocr\models\ch_ptocr_mobile_v2.0_cls_mobile.pth[0m
+[32m[INFO] 2026-10-16 16:37:05,827 [RapidOCR] main.py:50: Using C:\Projects\tender-document-qa\.venv\Lib\site-packages\rapidocr\models\ch_ptocr_mobile_v2.0_cls_mobile.pth[0m
+[32m[INFO] 2026-10-16 16:37:06,253 [RapidOCR] base.py:23: Using engine_name: torch[0m
+[32m[INFO] 2026-10-16 16:37:06,255 [RapidOCR] device_config.py:57: Using CPU device[0m
+[32m[INFO] 2026-10-16 16:37:06,308 [RapidOCR] download_file.py:60: File exists and is valid: C:\Projects\tender-document-qa\.venv\Lib\site-packages\rapidocr\models\PP-OCRv6_rec_small.pth[0m
+[32m[INFO] 2026-10-16 16:37:06,309 [RapidOCR] main.py:50: Using C:\Projects\tender-document-qa\.venv\Lib\site-packages\rapidocr\models\PP-OCRv6_rec_small.pth[0m
+
+Loading weights:   0%|          | 0/770 [00:00<?, ?it/s]
+Loading weights:  20%|#9        | 152/770 [00:00<00:00, 1513.61it/s]
+Loading weights:  39%|###9      | 304/770 [00:00<00:00, 1116.55it/s]
+Loading weights:  55%|#####4    | 422/770 [00:00<00:00, 965.09it/s] 
+Loading weights:  68%|######7   | 523/770 [00:00<00:00, 856.78it/s]
+Loading weights:  88%|########8 | 680/770 [00:00<00:00, 1057.60it/s]
+Loading weights: 100%|##########| 770/770 [00:00<00:00, 1140.14it/s]
+C:\Projects\tender-document-qa\.venv\Lib\site-packages\torch\nn\modules\conv.py:560: UserWarning: Using padding='same' with even kernel lengths and odd dilation may require a zero-padded copy of the input be created (Triggered internally at C:\actions-runner\_work\pytorch\pytorch\aten\src\ATen\native\Convolution.cpp:1105.)
+  return F.conv2d(
+2026-10-16 16:40:00,054 | ERROR | tenderiq | Tender PDF processing failed
+Traceback (most recent call last):
+  File "C:\Projects\tender-document-qa\backend_1\app\main.py", line 734, in upload_tender
+    result = await run_in_threadpool(
+             ^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<2 lines>...
+    )
+    ^
+  File "C:\Projects\tender-document-qa\.venv\Lib\site-packages\starlette\concurrency.py", line 34, in run_in_threadpool
+    return await anyio.to_thread.run_sync(func)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Projects\tender-document-qa\.venv\Lib\site-packages\anyio\to_thread.py", line 65, in run_sync
+    return await get_async_backend().run_sync_in_worker_thread(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        func, args, abandon_on_cancel=abandon_on_cancel, limiter=limiter
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "C:\Projects\tender-document-qa\.venv\Lib\site-packages\anyio\_backends\_asyncio.py", line 2706, in run_sync_in_worker_thread
+    return await future
+           ^^^^^^^^^^^^
+  File "C:\Projects\tender-document-qa\.venv\Lib\site-packages\anyio\_backends\_asyncio.py", line 1100, in run
+    result = context.run(func, *args)
+  File "C:\Projects\tender-document-qa\backend_1\app\core.py", line 983, in process_uploaded_tender
+    run_pipeline_command(
+    ~~~~~~~~~~~~~~~~~~~~^
+        [
+        ^
+    ...<5 lines>...
+        "Layout detection",
+        ^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "C:\Projects\tender-document-qa\backend_1\app\core.py", line 730, in run_pipeline_command
+    raise RuntimeError(
+        f"{stage_name} failed.\n\n{detail[-6000:]}"
+    )
+RuntimeError: Layout detection failed.
+
+[32m[INFO] 2026-10-16 16:37:04,802 [RapidOCR] base.py:23: Using engine_name: torch[0m
+[32m[INFO] 2026-10-16 16:37:04,869 [RapidOCR] device_config.py:57: Using CPU device[0m
+[32m[INFO] 2026-10-16 16:37:04,902 [RapidOCR] download_file.py:60: File exists and is valid: C:\Projects\tender-document-qa\.venv\Lib\site-packages\rapidocr\models\PP-OCRv6_det_small.pth[0m
+[32m[INFO] 2026-10-16 16:37:04,903 [RapidOCR] main.py:50: Using C:\Projects\tender-document-qa\.venv\Lib\site-packages\rapidocr\models\PP-OCRv6_det_small.pth[0m
+[32m[INFO] 2026-10-16 16:37:05,817 [RapidOCR] base.py:23: Using engine_name: torch[0m
+[32m[INFO] 2026-10-16 16:37:05,819 [RapidOCR] device_config.py:57: Using CPU device[0m
+[32m[INFO] 2026-10-16 16:37:05,826 [RapidOCR] download_file.py:60: File exists and is valid: C:\Projects\tender-document-qa\.venv\Lib\site-packages\rapidocr\models\ch_ptocr_mobile_v2.0_cls_mobile.pth[0m
+[32m[INFO] 2026-10-16 16:37:05,827 [RapidOCR] main.py:50: Using C:\Projects\tender-document-qa\.venv\Lib\site-packages\rapidocr\models\ch_ptocr_mobile_v2.0_cls_mobile.pth[0m
+[32m[INFO] 2026-10-16 16:37:06,253 [RapidOCR] base.py:23: Using engine_name: torch[0m
+[32m[INFO] 2026-10-16 16:37:06,255 [RapidOCR] device_config.py:57: Using CPU device[0m
+[32m[INFO] 2026-10-16 16:37:06,308 [RapidOCR] download_file.py:60: File exists and is valid: C:\Projects\tender-document-qa\.venv\Lib\site-packages\rapidocr\models\PP-OCRv6_rec_small.pth[0m
+[32m[INFO] 2026-10-16 16:37:06,309 [RapidOCR] main.py:50: Using C:\Projects\tender-document-qa\.venv\Lib\site-packages\rapidocr\models\PP-OCRv6_rec_small.pth[0m
+
+Loading weights:   0%|          | 0/770 [00:00<?, ?it/s]
+Loading weights:  20%|#9        | 152/770 [00:00<00:00, 1513.61it/s]
+Loading weights:  39%|###9      | 304/770 [00:00<00:00, 1116.55it/s]
+Loading weights:  55%|#####4    | 422/770 [00:00<00:00, 965.09it/s] 
+Loading weights:  68%|######7   | 523/770 [00:00<00:00, 856.78it/s]
+Loading weights:  88%|########8 | 680/770 [00:00<00:00, 1057.60it/s]
+Loading weights: 100%|##########| 770/770 [00:00<00:00, 1140.14it/s]
+C:\Projects\tender-document-qa\.venv\Lib\site-packages\torch\nn\modules\conv.py:560: UserWarning: Using padding='same' with even kernel lengths and odd dilation may require a zero-padded copy of the input be created (Triggered internally at C:\actions-runner\_work\pytorch\pytorch\aten\src\ATen\native\Convolution.cpp:1105.)
+  return F.conv2d(
+2026-10-16 16:52:16,921 | ERROR | tenderiq | OpenAI API answer generation failed
+Traceback (most recent call last):
+  File "C:\Projects\tender-document-qa\src\generation\rag.py", line 3313, in generate_answer
+    response = client.responses.create(
+        model=MODEL_NAME,
+        instructions=SYSTEM_PROMPT.strip(),
+        input=prompt,
+    )
+  File "C:\Projects\tender-document-qa\.venv\Lib\site-packages\openai\resources\responses\responses.py", line 1045, in create
+    return self._post(
+           ~~~~~~~~~~^
+        "/responses",
+        ^^^^^^^^^^^^^
+    ...<47 lines>...
+        stream_cls=Stream[ResponseStreamEvent],
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "C:\Projects\tender-document-qa\.venv\Lib\site-packages\openai\_base_client.py", line 1378, in post
+    return cast(ResponseT, self.request(cast_to, opts, stream=stream, stream_cls=stream_cls))
+                           ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Projects\tender-document-qa\.venv\Lib\site-packages\openai\_base_client.py", line 1151, in request
+    raise self._make_status_error_from_response(err.response) from None
+openai.RateLimitError: Error code: 429 - {'error': {'message': 'You have no credits remaining. Add credits to continue using the API at https://platform.openai.com/settings/organization/billing/.', 'type': 'insufficient_quota', 'param': None, 'code': 'credit_balance_exhausted'}}
+2026-10-21 00:51:31,606 | ERROR | tenderiq | General conversation answer generation failed
+Traceback (most recent call last):
+  File "C:\Projects\tender-document-qa\src\generation\rag.py", line 382, in generate_general_answer
+    _generate_model_text(
+    ~~~~~~~~~~~~~~~~~~~~^
+        prompt,
+        ^^^^^^^
+    ...<4 lines>...
+        ),
+        ^^
+    )
+    ^
+  File "C:\Projects\tender-document-qa\src\generation\rag.py", line 84, in _generate_model_text
+    raise RuntimeError("GEMINI_API_KEY is missing from the environment/.env file.")
+RuntimeError: GEMINI_API_KEY is missing from the environment/.env file.
