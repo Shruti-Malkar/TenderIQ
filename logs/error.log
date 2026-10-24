@@ -849,3 +849,858 @@ Traceback (most recent call last):
   File "C:\Projects\tender-document-qa\src\generation\rag.py", line 84, in _generate_model_text
     raise RuntimeError("GEMINI_API_KEY is missing from the environment/.env file.")
 RuntimeError: GEMINI_API_KEY is missing from the environment/.env file.
+2026-10-22 12:30:18,122 | ERROR | tenderiq | Pipeline stage Layout detection failed with exit code 3221225786
+2026-10-22 12:30:18,128 | ERROR | tenderiq | Uploaded tender processing failed
+Traceback (most recent call last):
+  File "D:\Internship\tender-document-qa\backend_1\app\core.py", line 988, in process_uploaded_tender
+    run_pipeline_command(
+    ~~~~~~~~~~~~~~~~~~~~^
+        [
+        ^
+    ...<5 lines>...
+        "Layout detection",
+        ^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "D:\Internship\tender-document-qa\backend_1\app\core.py", line 730, in run_pipeline_command
+    raise RuntimeError(
+        f"{stage_name} failed.\n\n{detail[-6000:]}"
+    )
+RuntimeError: Layout detection failed.
+
+Traceback (most recent call last):
+  File "D:\Internship\tender-document-qa\src\processing\layout_detector.py", line 20, in <module>
+    from docling.document_converter import DocumentConverter
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\docling\document_converter.py", line 24, in <module>
+    from docling.backend.afp_backend import AfpDocumentBackend
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\docling\backend\afp_backend.py", line 37, in <module>
+    from docling.datamodel.document import InputDocument
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\docling\datamodel\document.py", line 386, in <module>
+    class DoclingVersion(BaseModel):
+    ...<7 lines>...
+        py_lang_version: str = platform.python_version()
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\docling\datamodel\document.py", line 392, in DoclingVersion
+    platform_str: str = platform.platform()
+                        ~~~~~~~~~~~~~~~~~^^
+  File "C:\Python314\Lib\platform.py", line 1354, in platform
+    system, node, release, version, machine, processor = uname()
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Python314\Lib\platform.py", line 957, in __iter__
+    return itertools.chain(
+           ~~~~~~~~~~~~~~~^
+        super().__iter__(),
+        ^^^^^^^^^^^^^^^^^^^
+        (self.processor,)
+        ^^^^^^^^^^^^^^^^^
+    )
+    ^
+KeyboardInterrupt
+2026-10-22 12:30:18,158 | ERROR | tenderiq | Tender PDF processing failed
+Traceback (most recent call last):
+  File "D:\Internship\tender-document-qa\backend_1\app\main.py", line 1775, in upload_tender
+    result = await run_in_threadpool(
+             ^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<5 lines>...
+    )
+    ^
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\starlette\concurrency.py", line 34, in run_in_threadpool
+    return await anyio.to_thread.run_sync(func)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\anyio\to_thread.py", line 65, in run_sync
+    return await get_async_backend().run_sync_in_worker_thread(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        func, args, abandon_on_cancel=abandon_on_cancel, limiter=limiter
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\anyio\_backends\_asyncio.py", line 2706, in run_sync_in_worker_thread
+    return await future
+           ^^^^^^^^^^^^
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\anyio\_backends\_asyncio.py", line 1100, in run
+    result = context.run(func, *args)
+  File "D:\Internship\tender-document-qa\backend_1\app\core.py", line 988, in process_uploaded_tender
+    run_pipeline_command(
+    ~~~~~~~~~~~~~~~~~~~~^
+        [
+        ^
+    ...<5 lines>...
+        "Layout detection",
+        ^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "D:\Internship\tender-document-qa\backend_1\app\core.py", line 730, in run_pipeline_command
+    raise RuntimeError(
+        f"{stage_name} failed.\n\n{detail[-6000:]}"
+    )
+RuntimeError: Layout detection failed.
+
+Traceback (most recent call last):
+  File "D:\Internship\tender-document-qa\src\processing\layout_detector.py", line 20, in <module>
+    from docling.document_converter import DocumentConverter
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\docling\document_converter.py", line 24, in <module>
+    from docling.backend.afp_backend import AfpDocumentBackend
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\docling\backend\afp_backend.py", line 37, in <module>
+    from docling.datamodel.document import InputDocument
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\docling\datamodel\document.py", line 386, in <module>
+    class DoclingVersion(BaseModel):
+    ...<7 lines>...
+        py_lang_version: str = platform.python_version()
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\docling\datamodel\document.py", line 392, in DoclingVersion
+    platform_str: str = platform.platform()
+                        ~~~~~~~~~~~~~~~~~^^
+  File "C:\Python314\Lib\platform.py", line 1354, in platform
+    system, node, release, version, machine, processor = uname()
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Python314\Lib\platform.py", line 957, in __iter__
+    return itertools.chain(
+           ~~~~~~~~~~~~~~~^
+        super().__iter__(),
+        ^^^^^^^^^^^^^^^^^^^
+        (self.processor,)
+        ^^^^^^^^^^^^^^^^^
+    )
+    ^
+KeyboardInterrupt
+2026-10-22 12:46:46,207 | ERROR | tenderiq | Could not inspect tender PDF hyperlinks for bid=GEM/2026/B/8145635
+Traceback (most recent call last):
+  File "D:\Internship\tender-document-qa\backend_1\app\main.py", line 1426, in _download_specification_documents
+    import fitz  # PyMuPDF is already used by the document pipeline
+    ^^^^^^^^^^^
+ModuleNotFoundError: No module named 'fitz'
+2026-10-22 13:20:09,738 | ERROR | tenderiq | Uploaded tender processing failed
+Traceback (most recent call last):
+  File "D:\Internship\tender-document-qa\backend_1\app\core.py", line 1116, in process_uploaded_tender
+    raise RuntimeError(
+    ...<3 lines>...
+    )
+RuntimeError: The PDF was indexed, but no GeM BID number was found in the generated chunks. Production artifacts were already committed; please inspect the staged run before retrying.
+2026-10-22 13:20:09,778 | ERROR | tenderiq | Tender PDF processing failed
+Traceback (most recent call last):
+  File "D:\Internship\tender-document-qa\backend_1\app\main.py", line 1775, in upload_tender
+    result = await run_in_threadpool(
+             ^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<5 lines>...
+    )
+    ^
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\starlette\concurrency.py", line 34, in run_in_threadpool
+    return await anyio.to_thread.run_sync(func)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\anyio\to_thread.py", line 65, in run_sync
+    return await get_async_backend().run_sync_in_worker_thread(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        func, args, abandon_on_cancel=abandon_on_cancel, limiter=limiter
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\anyio\_backends\_asyncio.py", line 2706, in run_sync_in_worker_thread
+    return await future
+           ^^^^^^^^^^^^
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\anyio\_backends\_asyncio.py", line 1100, in run
+    result = context.run(func, *args)
+  File "D:\Internship\tender-document-qa\backend_1\app\core.py", line 1116, in process_uploaded_tender
+    raise RuntimeError(
+    ...<3 lines>...
+    )
+RuntimeError: The PDF was indexed, but no GeM BID number was found in the generated chunks. Production artifacts were already committed; please inspect the staged run before retrying.
+2026-10-22 14:12:44,840 | ERROR | tenderiq | Pipeline stage Layout detection failed with exit code 3221225786
+2026-10-22 14:12:44,870 | ERROR | tenderiq | Uploaded tender processing failed
+Traceback (most recent call last):
+  File "D:\Internship\tender-document-qa\backend_1\app\core.py", line 988, in process_uploaded_tender
+    run_id = datetime.now().strftime("%Y%m%d_%H%M%S_%f")
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<7 lines>...
+    new_embeddings_file = staging_root / "embeddings" / "embeddings.npy"
+    ^^^^^
+  File "D:\Internship\tender-document-qa\backend_1\app\core.py", line 730, in run_pipeline_command
+    raise RuntimeError(
+        f"{stage_name} failed.\n\n{detail[-6000:]}"
+    )
+RuntimeError: Layout detection failed.
+
+531, in __getattr__
+    module = self._get_module(self._class_to_module[name])
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\transformers\utils\import_utils.py", line 2763, in _get_module
+    return importlib.import_module("." + module_name, self.__name__)
+           ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Python314\Lib\importlib\__init__.py", line 88, in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\transformers\models\auto\modeling_auto.py", line 21, in <module>
+    from .auto_factory import (
+    ...<4 lines>...
+    )
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\transformers\models\auto\auto_factory.py", line 42, in <module>
+    from ...generation import GenerationMixin
+  File "<frozen importlib._bootstrap>", line 1423, in _handle_fromlist
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\transformers\utils\import_utils.py", line 2531, in __getattr__
+    module = self._get_module(self._class_to_module[name])
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\transformers\utils\import_utils.py", line 2763, in _get_module
+    return importlib.import_module("." + module_name, self.__name__)
+           ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Python314\Lib\importlib\__init__.py", line 88, in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\transformers\generation\utils.py", line 54, in <module>
+    from .candidate_generator import (
+    ...<13 lines>...
+    )
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\transformers\generation\candidate_generator.py", line 31, in <module>
+    from sklearn.metrics import roc_curve
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\sklearn\__init__.py", line 70, in <module>
+    from sklearn.base import clone  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\sklearn\base.py", line 20, in <module>
+    from sklearn.utils._metadata_requests import _MetadataRequester, _routing_enabled
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\sklearn\utils\__init__.py", line 9, in <module>
+    from sklearn.utils._chunking import gen_batches, gen_even_slices
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\sklearn\utils\_chunking.py", line 11, in <module>
+    from sklearn.utils._param_validation import Interval, validate_params
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\sklearn\utils\_param_validation.py", line 17, in <module>
+    from sklearn.utils.validation import _is_arraylike_not_scalar
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\sklearn\utils\validation.py", line 24, in <module>
+    from sklearn.utils._array_api import (
+    ...<6 lines>...
+    )
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\sklearn\utils\_array_api.py", line 23, in <module>
+    from sklearn.utils.fixes import parse_version
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\sklearn\utils\fixes.py", line 16, in <module>
+    import scipy.stats
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\scipy\stats\__init__.py", line 600, in <module>
+    from ._stats_py import *
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\scipy\stats\_stats_py.py", line 42, in <module>
+    from scipy.optimize import milp, LinearConstraint
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\scipy\optimize\__init__.py", line 435, in <module>
+    from ._linprog import linprog, linprog_verbose_callback
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\scipy\optimize\_linprog.py", line 22, in <module>
+    from ._linprog_ip import _linprog_ip
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\scipy\optimize\_linprog_ip.py", line 27, in <module>
+    from ._linprog_util import _postsolve
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\scipy\optimize\_linprog_util.py", line 9, in <module>
+    from scipy.optimize._remove_redundancy import (
+    ...<2 lines>...
+        )
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\scipy\optimize\_remove_redundancy.py", line 9, in <module>
+    from scipy.linalg.interpolative import interp_decomp
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\scipy\linalg\interpolative.py", line 360, in <module>
+    import scipy.linalg._decomp_interpolative as _backend
+  File "scipy/linalg/_decomp_interpolative.pyx", line 116, in init scipy.linalg._decomp_interpolative
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\scipy\fft\__init__.py", line 86, in <module>
+    from ._basic import (
+    ...<2 lines>...
+        hfft, ihfft, hfft2, ihfft2, hfftn, ihfftn)
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\scipy\fft\_basic.py", line 1624, in <module>
+    @xp_capabilities(allow_dask_compute=True)
+     ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\scipy\_lib\_array_api.py", line 934, in decorator
+    doc = FunctionDoc(f)
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\scipy\_lib\_docscrape.py", line 589, in __init__
+    NumpyDocString.__init__(self, doc, config)
+    ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\scipy\_lib\_docscrape.py", line 148, in __init__
+    self._parse()
+    ~~~~~~~~~~~^^
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\scipy\_lib\_docscrape.py", line 402, in _parse
+    if not section.startswith(".."):
+           ~~~~~~~~~~~~~~~~~~^^^^^^
+KeyboardInterrupt
+2026-10-22 14:12:44,972 | ERROR | tenderiq | Tender PDF processing failed
+Traceback (most recent call last):
+  File "D:\Internship\tender-document-qa\backend_1\app\main.py", line 1775, in upload_tender
+    result = await run_in_threadpool(
+             ^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<5 lines>...
+    )
+    ^
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\starlette\concurrency.py", line 34, in run_in_threadpool
+    return await anyio.to_thread.run_sync(func)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\anyio\to_thread.py", line 65, in run_sync
+    return await get_async_backend().run_sync_in_worker_thread(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        func, args, abandon_on_cancel=abandon_on_cancel, limiter=limiter
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\anyio\_backends\_asyncio.py", line 2706, in run_sync_in_worker_thread
+    return await future
+           ^^^^^^^^^^^^
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\anyio\_backends\_asyncio.py", line 1100, in run
+    result = context.run(func, *args)
+  File "D:\Internship\tender-document-qa\backend_1\app\core.py", line 988, in process_uploaded_tender
+    run_id = datetime.now().strftime("%Y%m%d_%H%M%S_%f")
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<7 lines>...
+    new_embeddings_file = staging_root / "embeddings" / "embeddings.npy"
+    ^^^^^
+  File "D:\Internship\tender-document-qa\backend_1\app\core.py", line 730, in run_pipeline_command
+    raise RuntimeError(
+        f"{stage_name} failed.\n\n{detail[-6000:]}"
+    )
+RuntimeError: Layout detection failed.
+
+531, in __getattr__
+    module = self._get_module(self._class_to_module[name])
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\transformers\utils\import_utils.py", line 2763, in _get_module
+    return importlib.import_module("." + module_name, self.__name__)
+           ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Python314\Lib\importlib\__init__.py", line 88, in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\transformers\models\auto\modeling_auto.py", line 21, in <module>
+    from .auto_factory import (
+    ...<4 lines>...
+    )
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\transformers\models\auto\auto_factory.py", line 42, in <module>
+    from ...generation import GenerationMixin
+  File "<frozen importlib._bootstrap>", line 1423, in _handle_fromlist
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\transformers\utils\import_utils.py", line 2531, in __getattr__
+    module = self._get_module(self._class_to_module[name])
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\transformers\utils\import_utils.py", line 2763, in _get_module
+    return importlib.import_module("." + module_name, self.__name__)
+           ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Python314\Lib\importlib\__init__.py", line 88, in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\transformers\generation\utils.py", line 54, in <module>
+    from .candidate_generator import (
+    ...<13 lines>...
+    )
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\transformers\generation\candidate_generator.py", line 31, in <module>
+    from sklearn.metrics import roc_curve
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\sklearn\__init__.py", line 70, in <module>
+    from sklearn.base import clone  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\sklearn\base.py", line 20, in <module>
+    from sklearn.utils._metadata_requests import _MetadataRequester, _routing_enabled
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\sklearn\utils\__init__.py", line 9, in <module>
+    from sklearn.utils._chunking import gen_batches, gen_even_slices
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\sklearn\utils\_chunking.py", line 11, in <module>
+    from sklearn.utils._param_validation import Interval, validate_params
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\sklearn\utils\_param_validation.py", line 17, in <module>
+    from sklearn.utils.validation import _is_arraylike_not_scalar
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\sklearn\utils\validation.py", line 24, in <module>
+    from sklearn.utils._array_api import (
+    ...<6 lines>...
+    )
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\sklearn\utils\_array_api.py", line 23, in <module>
+    from sklearn.utils.fixes import parse_version
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\sklearn\utils\fixes.py", line 16, in <module>
+    import scipy.stats
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\scipy\stats\__init__.py", line 600, in <module>
+    from ._stats_py import *
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\scipy\stats\_stats_py.py", line 42, in <module>
+    from scipy.optimize import milp, LinearConstraint
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\scipy\optimize\__init__.py", line 435, in <module>
+    from ._linprog import linprog, linprog_verbose_callback
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\scipy\optimize\_linprog.py", line 22, in <module>
+    from ._linprog_ip import _linprog_ip
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\scipy\optimize\_linprog_ip.py", line 27, in <module>
+    from ._linprog_util import _postsolve
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\scipy\optimize\_linprog_util.py", line 9, in <module>
+    from scipy.optimize._remove_redundancy import (
+    ...<2 lines>...
+        )
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\scipy\optimize\_remove_redundancy.py", line 9, in <module>
+    from scipy.linalg.interpolative import interp_decomp
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\scipy\linalg\interpolative.py", line 360, in <module>
+    import scipy.linalg._decomp_interpolative as _backend
+  File "scipy/linalg/_decomp_interpolative.pyx", line 116, in init scipy.linalg._decomp_interpolative
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\scipy\fft\__init__.py", line 86, in <module>
+    from ._basic import (
+    ...<2 lines>...
+        hfft, ihfft, hfft2, ihfft2, hfftn, ihfftn)
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\scipy\fft\_basic.py", line 1624, in <module>
+    @xp_capabilities(allow_dask_compute=True)
+     ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\scipy\_lib\_array_api.py", line 934, in decorator
+    doc = FunctionDoc(f)
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\scipy\_lib\_docscrape.py", line 589, in __init__
+    NumpyDocString.__init__(self, doc, config)
+    ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\scipy\_lib\_docscrape.py", line 148, in __init__
+    self._parse()
+    ~~~~~~~~~~~^^
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\scipy\_lib\_docscrape.py", line 402, in _parse
+    if not section.startswith(".."):
+           ~~~~~~~~~~~~~~~~~~^^^^^^
+KeyboardInterrupt
+2026-10-22 14:53:53,951 | ERROR | tenderiq | General conversation answer generation failed
+Traceback (most recent call last):
+  File "D:\Internship\tender-document-qa\src\generation\rag.py", line 388, in generate_general_answer
+    _generate_model_text(
+    ~~~~~~~~~~~~~~~~~~~~^
+        prompt,
+        ^^^^^^^
+    ...<4 lines>...
+        ),
+        ^^
+    )
+    ^
+  File "D:\Internship\tender-document-qa\src\generation\rag.py", line 105, in _generate_model_text
+    response = _gemini_client.models.generate_content(
+        model=MODEL_NAME,
+        contents=contents,
+    )
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\google\genai\models.py", line 6288, in generate_content
+    response = self._generate_content_with_continuation(
+        model=model, contents=contents, config=parsed_config_to_call
+    )
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\google\genai\models.py", line 6129, in _generate_content_with_continuation
+    response = self._generate_content(
+        model=model, contents=contents, config=call_config
+    )
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\google\genai\models.py", line 4668, in _generate_content
+    response = self._api_client.request(
+        'post', path, request_dict, http_options
+    )
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\google\genai\_api_client.py", line 1839, in request
+    response = self._request(http_request, http_options, stream=False)
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\google\genai\_api_client.py", line 1632, in _request
+    return self._retry(self._request_once, http_request, stream)  # type: ignore[no-any-return]
+           ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\tenacity\__init__.py", line 470, in __call__
+    do = self.iter(retry_state=retry_state)
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\tenacity\__init__.py", line 371, in iter
+    result = action(retry_state)
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\tenacity\__init__.py", line 413, in exc_check
+    raise retry_exc.reraise()
+          ~~~~~~~~~~~~~~~~~^^
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\tenacity\__init__.py", line 184, in reraise
+    raise self.last_attempt.result()
+          ~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "C:\Python314\Lib\concurrent\futures\_base.py", line 443, in result
+    return self.__get_result()
+           ~~~~~~~~~~~~~~~~~^^
+  File "C:\Python314\Lib\concurrent\futures\_base.py", line 395, in __get_result
+    raise self._exception
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\tenacity\__init__.py", line 473, in __call__
+    result = fn(*args, **kwargs)
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\google\genai\_api_client.py", line 1609, in _request_once
+    errors.APIError.raise_for_response(response)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\google\genai\errors.py", line 173, in raise_for_response
+    cls.raise_error(response.status_code, response_json, response)
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\google\genai\errors.py", line 202, in raise_error
+    raise ClientError(status_code, response_json, response)
+google.genai.errors.ClientError: 429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://ai.google.dev/gemini-api/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. \n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 20, model: gemini-3.6-flash\nPlease retry in 21h36m6.053698529s.', 'status': 'RESOURCE_EXHAUSTED', 'details': [{'@type': 'type.googleapis.com/google.rpc.Help', 'links': [{'description': 'Learn more about Gemini API quotas', 'url': 'https://ai.google.dev/gemini-api/docs/rate-limits'}]}, {'@type': 'type.googleapis.com/google.rpc.QuotaFailure', 'violations': [{'quotaMetric': 'generativelanguage.googleapis.com/generate_content_free_tier_requests', 'quotaId': 'GenerateRequestsPerDayPerProjectPerModel-FreeTier', 'quotaDimensions': {'location': 'global', 'model': 'gemini-3.6-flash'}, 'quotaValue': '20'}]}, {'@type': 'type.googleapis.com/google.rpc.RetryInfo', 'retryDelay': '77766s'}]}}
+2026-10-22 14:54:11,257 | ERROR | tenderiq | General conversation answer generation failed
+Traceback (most recent call last):
+  File "D:\Internship\tender-document-qa\src\generation\rag.py", line 388, in generate_general_answer
+    _generate_model_text(
+    ~~~~~~~~~~~~~~~~~~~~^
+        prompt,
+        ^^^^^^^
+    ...<4 lines>...
+        ),
+        ^^
+    )
+    ^
+  File "D:\Internship\tender-document-qa\src\generation\rag.py", line 105, in _generate_model_text
+    response = _gemini_client.models.generate_content(
+        model=MODEL_NAME,
+        contents=contents,
+    )
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\google\genai\models.py", line 6288, in generate_content
+    response = self._generate_content_with_continuation(
+        model=model, contents=contents, config=parsed_config_to_call
+    )
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\google\genai\models.py", line 6129, in _generate_content_with_continuation
+    response = self._generate_content(
+        model=model, contents=contents, config=call_config
+    )
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\google\genai\models.py", line 4668, in _generate_content
+    response = self._api_client.request(
+        'post', path, request_dict, http_options
+    )
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\google\genai\_api_client.py", line 1839, in request
+    response = self._request(http_request, http_options, stream=False)
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\google\genai\_api_client.py", line 1632, in _request
+    return self._retry(self._request_once, http_request, stream)  # type: ignore[no-any-return]
+           ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\tenacity\__init__.py", line 470, in __call__
+    do = self.iter(retry_state=retry_state)
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\tenacity\__init__.py", line 371, in iter
+    result = action(retry_state)
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\tenacity\__init__.py", line 413, in exc_check
+    raise retry_exc.reraise()
+          ~~~~~~~~~~~~~~~~~^^
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\tenacity\__init__.py", line 184, in reraise
+    raise self.last_attempt.result()
+          ~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "C:\Python314\Lib\concurrent\futures\_base.py", line 443, in result
+    return self.__get_result()
+           ~~~~~~~~~~~~~~~~~^^
+  File "C:\Python314\Lib\concurrent\futures\_base.py", line 395, in __get_result
+    raise self._exception
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\tenacity\__init__.py", line 473, in __call__
+    result = fn(*args, **kwargs)
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\google\genai\_api_client.py", line 1609, in _request_once
+    errors.APIError.raise_for_response(response)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\google\genai\errors.py", line 173, in raise_for_response
+    cls.raise_error(response.status_code, response_json, response)
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\google\genai\errors.py", line 202, in raise_error
+    raise ClientError(status_code, response_json, response)
+google.genai.errors.ClientError: 429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://ai.google.dev/gemini-api/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. \n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 20, model: gemini-3.6-flash\nPlease retry in 21h35m48.597957008s.', 'status': 'RESOURCE_EXHAUSTED', 'details': [{'@type': 'type.googleapis.com/google.rpc.Help', 'links': [{'description': 'Learn more about Gemini API quotas', 'url': 'https://ai.google.dev/gemini-api/docs/rate-limits'}]}, {'@type': 'type.googleapis.com/google.rpc.QuotaFailure', 'violations': [{'quotaMetric': 'generativelanguage.googleapis.com/generate_content_free_tier_requests', 'quotaId': 'GenerateRequestsPerDayPerProjectPerModel-FreeTier', 'quotaDimensions': {'location': 'global', 'model': 'gemini-3.6-flash'}, 'quotaValue': '20'}]}, {'@type': 'type.googleapis.com/google.rpc.RetryInfo', 'retryDelay': '77748s'}]}}
+2026-10-22 14:54:22,830 | ERROR | tenderiq | General conversation answer generation failed
+Traceback (most recent call last):
+  File "D:\Internship\tender-document-qa\src\generation\rag.py", line 388, in generate_general_answer
+    _generate_model_text(
+    ~~~~~~~~~~~~~~~~~~~~^
+        prompt,
+        ^^^^^^^
+    ...<4 lines>...
+        ),
+        ^^
+    )
+    ^
+  File "D:\Internship\tender-document-qa\src\generation\rag.py", line 105, in _generate_model_text
+    response = _gemini_client.models.generate_content(
+        model=MODEL_NAME,
+        contents=contents,
+    )
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\google\genai\models.py", line 6288, in generate_content
+    response = self._generate_content_with_continuation(
+        model=model, contents=contents, config=parsed_config_to_call
+    )
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\google\genai\models.py", line 6129, in _generate_content_with_continuation
+    response = self._generate_content(
+        model=model, contents=contents, config=call_config
+    )
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\google\genai\models.py", line 4668, in _generate_content
+    response = self._api_client.request(
+        'post', path, request_dict, http_options
+    )
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\google\genai\_api_client.py", line 1839, in request
+    response = self._request(http_request, http_options, stream=False)
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\google\genai\_api_client.py", line 1632, in _request
+    return self._retry(self._request_once, http_request, stream)  # type: ignore[no-any-return]
+           ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\tenacity\__init__.py", line 470, in __call__
+    do = self.iter(retry_state=retry_state)
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\tenacity\__init__.py", line 371, in iter
+    result = action(retry_state)
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\tenacity\__init__.py", line 413, in exc_check
+    raise retry_exc.reraise()
+          ~~~~~~~~~~~~~~~~~^^
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\tenacity\__init__.py", line 184, in reraise
+    raise self.last_attempt.result()
+          ~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "C:\Python314\Lib\concurrent\futures\_base.py", line 443, in result
+    return self.__get_result()
+           ~~~~~~~~~~~~~~~~~^^
+  File "C:\Python314\Lib\concurrent\futures\_base.py", line 395, in __get_result
+    raise self._exception
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\tenacity\__init__.py", line 473, in __call__
+    result = fn(*args, **kwargs)
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\google\genai\_api_client.py", line 1609, in _request_once
+    errors.APIError.raise_for_response(response)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\google\genai\errors.py", line 173, in raise_for_response
+    cls.raise_error(response.status_code, response_json, response)
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\google\genai\errors.py", line 202, in raise_error
+    raise ClientError(status_code, response_json, response)
+google.genai.errors.ClientError: 429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://ai.google.dev/gemini-api/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. \n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 20, model: gemini-3.6-flash\nPlease retry in 21h35m37.02544273s.', 'status': 'RESOURCE_EXHAUSTED', 'details': [{'@type': 'type.googleapis.com/google.rpc.Help', 'links': [{'description': 'Learn more about Gemini API quotas', 'url': 'https://ai.google.dev/gemini-api/docs/rate-limits'}]}, {'@type': 'type.googleapis.com/google.rpc.QuotaFailure', 'violations': [{'quotaMetric': 'generativelanguage.googleapis.com/generate_content_free_tier_requests', 'quotaId': 'GenerateRequestsPerDayPerProjectPerModel-FreeTier', 'quotaDimensions': {'location': 'global', 'model': 'gemini-3.6-flash'}, 'quotaValue': '20'}]}, {'@type': 'type.googleapis.com/google.rpc.RetryInfo', 'retryDelay': '77737s'}]}}
+2026-10-22 14:57:49,686 | ERROR | tenderiq | General conversation answer generation failed
+Traceback (most recent call last):
+  File "D:\Internship\tender-document-qa\src\generation\rag.py", line 388, in generate_general_answer
+    _generate_model_text(
+    ~~~~~~~~~~~~~~~~~~~~^
+        prompt,
+        ^^^^^^^
+    ...<4 lines>...
+        ),
+        ^^
+    )
+    ^
+  File "D:\Internship\tender-document-qa\src\generation\rag.py", line 105, in _generate_model_text
+    response = _gemini_client.models.generate_content(
+        model=MODEL_NAME,
+        contents=contents,
+    )
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\google\genai\models.py", line 6288, in generate_content
+    response = self._generate_content_with_continuation(
+        model=model, contents=contents, config=parsed_config_to_call
+    )
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\google\genai\models.py", line 6129, in _generate_content_with_continuation
+    response = self._generate_content(
+        model=model, contents=contents, config=call_config
+    )
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\google\genai\models.py", line 4668, in _generate_content
+    response = self._api_client.request(
+        'post', path, request_dict, http_options
+    )
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\google\genai\_api_client.py", line 1839, in request
+    response = self._request(http_request, http_options, stream=False)
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\google\genai\_api_client.py", line 1632, in _request
+    return self._retry(self._request_once, http_request, stream)  # type: ignore[no-any-return]
+           ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\tenacity\__init__.py", line 470, in __call__
+    do = self.iter(retry_state=retry_state)
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\tenacity\__init__.py", line 371, in iter
+    result = action(retry_state)
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\tenacity\__init__.py", line 413, in exc_check
+    raise retry_exc.reraise()
+          ~~~~~~~~~~~~~~~~~^^
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\tenacity\__init__.py", line 184, in reraise
+    raise self.last_attempt.result()
+          ~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "C:\Python314\Lib\concurrent\futures\_base.py", line 443, in result
+    return self.__get_result()
+           ~~~~~~~~~~~~~~~~~^^
+  File "C:\Python314\Lib\concurrent\futures\_base.py", line 395, in __get_result
+    raise self._exception
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\tenacity\__init__.py", line 473, in __call__
+    result = fn(*args, **kwargs)
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\google\genai\_api_client.py", line 1609, in _request_once
+    errors.APIError.raise_for_response(response)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\google\genai\errors.py", line 173, in raise_for_response
+    cls.raise_error(response.status_code, response_json, response)
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\google\genai\errors.py", line 202, in raise_error
+    raise ClientError(status_code, response_json, response)
+google.genai.errors.ClientError: 429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://ai.google.dev/gemini-api/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. \n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 20, model: gemini-3.6-flash\nPlease retry in 21h32m10.134653075s.', 'status': 'RESOURCE_EXHAUSTED', 'details': [{'@type': 'type.googleapis.com/google.rpc.Help', 'links': [{'description': 'Learn more about Gemini API quotas', 'url': 'https://ai.google.dev/gemini-api/docs/rate-limits'}]}, {'@type': 'type.googleapis.com/google.rpc.QuotaFailure', 'violations': [{'quotaMetric': 'generativelanguage.googleapis.com/generate_content_free_tier_requests', 'quotaId': 'GenerateRequestsPerDayPerProjectPerModel-FreeTier', 'quotaDimensions': {'location': 'global', 'model': 'gemini-3.6-flash'}, 'quotaValue': '20'}]}, {'@type': 'type.googleapis.com/google.rpc.RetryInfo', 'retryDelay': '77530s'}]}}
+2026-10-22 14:58:01,862 | ERROR | tenderiq | General conversation answer generation failed
+Traceback (most recent call last):
+  File "D:\Internship\tender-document-qa\src\generation\rag.py", line 388, in generate_general_answer
+    _generate_model_text(
+    ~~~~~~~~~~~~~~~~~~~~^
+        prompt,
+        ^^^^^^^
+    ...<4 lines>...
+        ),
+        ^^
+    )
+    ^
+  File "D:\Internship\tender-document-qa\src\generation\rag.py", line 105, in _generate_model_text
+    response = _gemini_client.models.generate_content(
+        model=MODEL_NAME,
+        contents=contents,
+    )
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\google\genai\models.py", line 6288, in generate_content
+    response = self._generate_content_with_continuation(
+        model=model, contents=contents, config=parsed_config_to_call
+    )
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\google\genai\models.py", line 6129, in _generate_content_with_continuation
+    response = self._generate_content(
+        model=model, contents=contents, config=call_config
+    )
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\google\genai\models.py", line 4668, in _generate_content
+    response = self._api_client.request(
+        'post', path, request_dict, http_options
+    )
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\google\genai\_api_client.py", line 1839, in request
+    response = self._request(http_request, http_options, stream=False)
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\google\genai\_api_client.py", line 1632, in _request
+    return self._retry(self._request_once, http_request, stream)  # type: ignore[no-any-return]
+           ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\tenacity\__init__.py", line 470, in __call__
+    do = self.iter(retry_state=retry_state)
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\tenacity\__init__.py", line 371, in iter
+    result = action(retry_state)
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\tenacity\__init__.py", line 413, in exc_check
+    raise retry_exc.reraise()
+          ~~~~~~~~~~~~~~~~~^^
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\tenacity\__init__.py", line 184, in reraise
+    raise self.last_attempt.result()
+          ~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "C:\Python314\Lib\concurrent\futures\_base.py", line 443, in result
+    return self.__get_result()
+           ~~~~~~~~~~~~~~~~~^^
+  File "C:\Python314\Lib\concurrent\futures\_base.py", line 395, in __get_result
+    raise self._exception
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\tenacity\__init__.py", line 473, in __call__
+    result = fn(*args, **kwargs)
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\google\genai\_api_client.py", line 1609, in _request_once
+    errors.APIError.raise_for_response(response)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\google\genai\errors.py", line 173, in raise_for_response
+    cls.raise_error(response.status_code, response_json, response)
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\google\genai\errors.py", line 202, in raise_error
+    raise ClientError(status_code, response_json, response)
+google.genai.errors.ClientError: 429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://ai.google.dev/gemini-api/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. \n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 20, model: gemini-3.6-flash\nPlease retry in 21h31m58.029540861s.', 'status': 'RESOURCE_EXHAUSTED', 'details': [{'@type': 'type.googleapis.com/google.rpc.Help', 'links': [{'description': 'Learn more about Gemini API quotas', 'url': 'https://ai.google.dev/gemini-api/docs/rate-limits'}]}, {'@type': 'type.googleapis.com/google.rpc.QuotaFailure', 'violations': [{'quotaMetric': 'generativelanguage.googleapis.com/generate_content_free_tier_requests', 'quotaId': 'GenerateRequestsPerDayPerProjectPerModel-FreeTier', 'quotaDimensions': {'location': 'global', 'model': 'gemini-3.6-flash'}, 'quotaValue': '20'}]}, {'@type': 'type.googleapis.com/google.rpc.RetryInfo', 'retryDelay': '77518s'}]}}
+2026-10-22 14:58:14,255 | ERROR | tenderiq | General conversation answer generation failed
+Traceback (most recent call last):
+  File "D:\Internship\tender-document-qa\src\generation\rag.py", line 388, in generate_general_answer
+    _generate_model_text(
+    ~~~~~~~~~~~~~~~~~~~~^
+        prompt,
+        ^^^^^^^
+    ...<4 lines>...
+        ),
+        ^^
+    )
+    ^
+  File "D:\Internship\tender-document-qa\src\generation\rag.py", line 105, in _generate_model_text
+    response = _gemini_client.models.generate_content(
+        model=MODEL_NAME,
+        contents=contents,
+    )
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\google\genai\models.py", line 6288, in generate_content
+    response = self._generate_content_with_continuation(
+        model=model, contents=contents, config=parsed_config_to_call
+    )
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\google\genai\models.py", line 6129, in _generate_content_with_continuation
+    response = self._generate_content(
+        model=model, contents=contents, config=call_config
+    )
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\google\genai\models.py", line 4668, in _generate_content
+    response = self._api_client.request(
+        'post', path, request_dict, http_options
+    )
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\google\genai\_api_client.py", line 1839, in request
+    response = self._request(http_request, http_options, stream=False)
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\google\genai\_api_client.py", line 1632, in _request
+    return self._retry(self._request_once, http_request, stream)  # type: ignore[no-any-return]
+           ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\tenacity\__init__.py", line 470, in __call__
+    do = self.iter(retry_state=retry_state)
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\tenacity\__init__.py", line 371, in iter
+    result = action(retry_state)
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\tenacity\__init__.py", line 413, in exc_check
+    raise retry_exc.reraise()
+          ~~~~~~~~~~~~~~~~~^^
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\tenacity\__init__.py", line 184, in reraise
+    raise self.last_attempt.result()
+          ~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "C:\Python314\Lib\concurrent\futures\_base.py", line 443, in result
+    return self.__get_result()
+           ~~~~~~~~~~~~~~~~~^^
+  File "C:\Python314\Lib\concurrent\futures\_base.py", line 395, in __get_result
+    raise self._exception
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\tenacity\__init__.py", line 473, in __call__
+    result = fn(*args, **kwargs)
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\google\genai\_api_client.py", line 1609, in _request_once
+    errors.APIError.raise_for_response(response)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\google\genai\errors.py", line 173, in raise_for_response
+    cls.raise_error(response.status_code, response_json, response)
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\google\genai\errors.py", line 202, in raise_error
+    raise ClientError(status_code, response_json, response)
+google.genai.errors.ClientError: 429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://ai.google.dev/gemini-api/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. \n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 20, model: gemini-3.6-flash\nPlease retry in 21h31m45.646317157s.', 'status': 'RESOURCE_EXHAUSTED', 'details': [{'@type': 'type.googleapis.com/google.rpc.Help', 'links': [{'description': 'Learn more about Gemini API quotas', 'url': 'https://ai.google.dev/gemini-api/docs/rate-limits'}]}, {'@type': 'type.googleapis.com/google.rpc.QuotaFailure', 'violations': [{'quotaMetric': 'generativelanguage.googleapis.com/generate_content_free_tier_requests', 'quotaId': 'GenerateRequestsPerDayPerProjectPerModel-FreeTier', 'quotaDimensions': {'model': 'gemini-3.6-flash', 'location': 'global'}, 'quotaValue': '20'}]}, {'@type': 'type.googleapis.com/google.rpc.RetryInfo', 'retryDelay': '77505s'}]}}
+2026-10-22 14:58:24,796 | ERROR | tenderiq | General conversation answer generation failed
+Traceback (most recent call last):
+  File "D:\Internship\tender-document-qa\src\generation\rag.py", line 388, in generate_general_answer
+    _generate_model_text(
+    ~~~~~~~~~~~~~~~~~~~~^
+        prompt,
+        ^^^^^^^
+    ...<4 lines>...
+        ),
+        ^^
+    )
+    ^
+  File "D:\Internship\tender-document-qa\src\generation\rag.py", line 105, in _generate_model_text
+    response = _gemini_client.models.generate_content(
+        model=MODEL_NAME,
+        contents=contents,
+    )
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\google\genai\models.py", line 6288, in generate_content
+    response = self._generate_content_with_continuation(
+        model=model, contents=contents, config=parsed_config_to_call
+    )
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\google\genai\models.py", line 6129, in _generate_content_with_continuation
+    response = self._generate_content(
+        model=model, contents=contents, config=call_config
+    )
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\google\genai\models.py", line 4668, in _generate_content
+    response = self._api_client.request(
+        'post', path, request_dict, http_options
+    )
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\google\genai\_api_client.py", line 1839, in request
+    response = self._request(http_request, http_options, stream=False)
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\google\genai\_api_client.py", line 1632, in _request
+    return self._retry(self._request_once, http_request, stream)  # type: ignore[no-any-return]
+           ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\tenacity\__init__.py", line 470, in __call__
+    do = self.iter(retry_state=retry_state)
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\tenacity\__init__.py", line 371, in iter
+    result = action(retry_state)
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\tenacity\__init__.py", line 413, in exc_check
+    raise retry_exc.reraise()
+          ~~~~~~~~~~~~~~~~~^^
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\tenacity\__init__.py", line 184, in reraise
+    raise self.last_attempt.result()
+          ~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "C:\Python314\Lib\concurrent\futures\_base.py", line 443, in result
+    return self.__get_result()
+           ~~~~~~~~~~~~~~~~~^^
+  File "C:\Python314\Lib\concurrent\futures\_base.py", line 395, in __get_result
+    raise self._exception
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\tenacity\__init__.py", line 473, in __call__
+    result = fn(*args, **kwargs)
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\google\genai\_api_client.py", line 1609, in _request_once
+    errors.APIError.raise_for_response(response)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\google\genai\errors.py", line 173, in raise_for_response
+    cls.raise_error(response.status_code, response_json, response)
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\google\genai\errors.py", line 202, in raise_error
+    raise ClientError(status_code, response_json, response)
+google.genai.errors.ClientError: 429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://ai.google.dev/gemini-api/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. \n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 20, model: gemini-3.6-flash\nPlease retry in 21h31m35.066284902s.', 'status': 'RESOURCE_EXHAUSTED', 'details': [{'@type': 'type.googleapis.com/google.rpc.Help', 'links': [{'description': 'Learn more about Gemini API quotas', 'url': 'https://ai.google.dev/gemini-api/docs/rate-limits'}]}, {'@type': 'type.googleapis.com/google.rpc.QuotaFailure', 'violations': [{'quotaMetric': 'generativelanguage.googleapis.com/generate_content_free_tier_requests', 'quotaId': 'GenerateRequestsPerDayPerProjectPerModel-FreeTier', 'quotaDimensions': {'location': 'global', 'model': 'gemini-3.6-flash'}, 'quotaValue': '20'}]}, {'@type': 'type.googleapis.com/google.rpc.RetryInfo', 'retryDelay': '77495s'}]}}
+2026-10-22 15:06:04,445 | ERROR | tenderiq | General conversation answer generation failed
+Traceback (most recent call last):
+  File "D:\Internship\tender-document-qa\src\generation\rag.py", line 388, in generate_general_answer
+    _generate_model_text(
+    ~~~~~~~~~~~~~~~~~~~~^
+        prompt,
+        ^^^^^^^
+    ...<4 lines>...
+        ),
+        ^^
+    )
+    ^
+  File "D:\Internship\tender-document-qa\src\generation\rag.py", line 105, in _generate_model_text
+    response = _gemini_client.models.generate_content(
+        model=MODEL_NAME,
+        contents=contents,
+    )
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\google\genai\models.py", line 6288, in generate_content
+    response = self._generate_content_with_continuation(
+        model=model, contents=contents, config=parsed_config_to_call
+    )
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\google\genai\models.py", line 6129, in _generate_content_with_continuation
+    response = self._generate_content(
+        model=model, contents=contents, config=call_config
+    )
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\google\genai\models.py", line 4668, in _generate_content
+    response = self._api_client.request(
+        'post', path, request_dict, http_options
+    )
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\google\genai\_api_client.py", line 1839, in request
+    response = self._request(http_request, http_options, stream=False)
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\google\genai\_api_client.py", line 1632, in _request
+    return self._retry(self._request_once, http_request, stream)  # type: ignore[no-any-return]
+           ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\tenacity\__init__.py", line 470, in __call__
+    do = self.iter(retry_state=retry_state)
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\tenacity\__init__.py", line 371, in iter
+    result = action(retry_state)
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\tenacity\__init__.py", line 413, in exc_check
+    raise retry_exc.reraise()
+          ~~~~~~~~~~~~~~~~~^^
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\tenacity\__init__.py", line 184, in reraise
+    raise self.last_attempt.result()
+          ~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "C:\Python314\Lib\concurrent\futures\_base.py", line 443, in result
+    return self.__get_result()
+           ~~~~~~~~~~~~~~~~~^^
+  File "C:\Python314\Lib\concurrent\futures\_base.py", line 395, in __get_result
+    raise self._exception
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\tenacity\__init__.py", line 473, in __call__
+    result = fn(*args, **kwargs)
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\google\genai\_api_client.py", line 1609, in _request_once
+    errors.APIError.raise_for_response(response)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\google\genai\errors.py", line 173, in raise_for_response
+    cls.raise_error(response.status_code, response_json, response)
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\google\genai\errors.py", line 202, in raise_error
+    raise ClientError(status_code, response_json, response)
+google.genai.errors.ClientError: 429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://ai.google.dev/gemini-api/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. \n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 20, model: gemini-3.6-flash\nPlease retry in 21h23m55.371629498s.', 'status': 'RESOURCE_EXHAUSTED', 'details': [{'@type': 'type.googleapis.com/google.rpc.Help', 'links': [{'description': 'Learn more about Gemini API quotas', 'url': 'https://ai.google.dev/gemini-api/docs/rate-limits'}]}, {'@type': 'type.googleapis.com/google.rpc.QuotaFailure', 'violations': [{'quotaMetric': 'generativelanguage.googleapis.com/generate_content_free_tier_requests', 'quotaId': 'GenerateRequestsPerDayPerProjectPerModel-FreeTier', 'quotaDimensions': {'location': 'global', 'model': 'gemini-3.6-flash'}, 'quotaValue': '20'}]}, {'@type': 'type.googleapis.com/google.rpc.RetryInfo', 'retryDelay': '77035s'}]}}

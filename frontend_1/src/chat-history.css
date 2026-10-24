@@ -3,7 +3,24 @@
 .chat-history-list { display: flex; flex-direction: column; gap: 5px; margin-top: 8px; max-height: 280px; overflow-y: auto; }
 .history-item { display: flex; align-items: center; gap: 4px; min-width: 0; border-radius: 8px; }
 .history-item.active { background: rgba(100, 116, 139, 0.14); }
-.history-open { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: left; padding: 9px 8px; border: 0; border-radius: 8px; background: transparent; color: inherit; cursor: pointer; font: inherit; }
+.history-open {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-align: left;
+  padding: 9px 8px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.4;
+}
 .history-open:hover, .history-item.active .history-open { background: rgba(100, 116, 139, 0.12); }
 .history-open:disabled { opacity: 0.6; cursor: wait; }
 .history-delete { flex: 0 0 28px; width: 28px; height: 28px; border: 0; border-radius: 6px; background: transparent; color: inherit; font-size: 20px; cursor: pointer; opacity: 0.65; }

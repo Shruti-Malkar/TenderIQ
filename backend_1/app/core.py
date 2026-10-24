@@ -219,9 +219,11 @@ def get_notification_type(days_left):
     return None
 
 def check_and_create_notifications(user_id):
-    """
-    Check tender closing dates and create due notifications.
-    Duplicate notifications are prevented by the database.
+    """Create due reminders and return only notifications for active tenders.
+
+    Notifications are stored separately from tender records, so remove stale
+    notifications when their tender has been removed from the active tender
+    list or its closing date has passed.
     """
     logger.info("Checking tender notifications")
     from datetime import date, datetime
@@ -229,48 +231,62 @@ def check_and_create_notifications(user_id):
     conn = sqlite3.connect(AUTH_DB)
     cursor = conn.cursor()
 
+    # TENDERS is loaded from the production chunks file during core startup.
+    # Its keys are the GeM bid numbers that are still active in the system.
+    active_tender_ids = set(TENDERS.keys())
+
+    # Purge notifications whose tender no longer exists in the active set.
+    # If the active set is empty, avoid deleting everything blindly: it can
+    # also mean the production chunks file could not be loaded.
+    if active_tender_ids:
+        placeholders = ",".join("?" for _ in active_tender_ids)
+        cursor.execute(
+            f"DELETE FROM notifications WHERE tender_id NOT IN ({placeholders})",
+            tuple(active_tender_ids),
+        )
+
     cursor.execute("""
         SELECT tender_id, name, closing_date
         FROM tenders
         WHERE closing_date IS NOT NULL
           AND closing_date != ''
     """)
+    database_tenders = cursor.fetchall()
 
-    tenders = cursor.fetchall()
+    # Only create notifications for tenders that remain active.
+    tenders = [
+        row for row in database_tenders
+        if row[0] in active_tender_ids
+    ]
 
     today = date.today()
 
     for tender_id, tender_name, closing_date in tenders:
-
         try:
-            closing = datetime.strptime(
-                closing_date,
-                "%Y-%m-%d"
-            ).date()
-        except ValueError:
+            closing = datetime.strptime(str(closing_date).strip(), "%Y-%m-%d").date()
+        except (TypeError, ValueError):
             continue
 
         days_left = (closing - today).days
-        notification_type = get_notification_type(days_left)
 
+        # Remove all existing reminders for a tender whose closing date passed.
+        if days_left < 0:
+            cursor.execute(
+                "DELETE FROM notifications WHERE tender_id = ?",
+                (tender_id,),
+            )
+            continue
+
+        notification_type = get_notification_type(days_left)
         if notification_type is None:
             continue
 
         if days_left == 0:
-            message = (
-                f"🚨 {tender_id} — {tender_name} "
-                f"closes TODAY."
-            )
+            message = f"🚨 {tender_id} — {tender_name} closes TODAY."
         elif days_left == 1:
-            message = (
-                f"⚠️ {tender_id} — {tender_name} "
-                f"closes TOMORROW."
-            )
+            message = f"⚠️ {tender_id} — {tender_name} closes TOMORROW."
         else:
-            message = (
-                f"⚠️ {tender_id} — {tender_name} "
-                f"closes in {days_left} days."
-            )
+            message = f"⚠️ {tender_id} — {tender_name} closes in {days_left} days."
 
         cursor.execute("""
             INSERT OR IGNORE INTO notifications
@@ -290,6 +306,7 @@ def check_and_create_notifications(user_id):
             datetime.now().isoformat(timespec="seconds")
         ))
 
+    # Commit both new reminders and stale/expired notification deletions.
     conn.commit()
 
     cursor.execute("""
@@ -306,7 +323,6 @@ def check_and_create_notifications(user_id):
     """, (user_id,))
 
     notifications = cursor.fetchall()
-
     conn.close()
     logger.info("Tender notification check completed")
 
@@ -774,15 +790,44 @@ def get_structured_value(chunk, wanted_fields):
     return None
 
 def extract_tender_records_from_chunks(chunks):
-    """Build database records from the newly generated chunks."""
+    """Build tender records, tolerating the different bid-ID fields used by pipeline stages.
+
+    Some chunking stages preserve ``bid_number``; others keep the GeM ID in
+    metadata, text, or a ``tender_id`` field. Search those representations so
+    a valid uploaded tender is not rejected solely because a field was renamed.
+    """
     records = {}
-    fallback_ministry = {}
+    bid_pattern = re.compile(r"\bGEM\s*/\s*\d{4}\s*/\s*B\s*/\s*\d+\b", re.IGNORECASE)
+
+    def find_bid(value):
+        if isinstance(value, dict):
+            # Prefer explicit ID fields, then inspect nested metadata/content.
+            for key in ("bid_number", "tender_id", "bid_id", "bid_no", "bid_number_text"):
+                candidate = value.get(key)
+                if isinstance(candidate, str):
+                    match = bid_pattern.search(candidate)
+                    if match:
+                        return match.group(0).upper()
+            for nested in value.values():
+                found = find_bid(nested)
+                if found:
+                    return found
+        elif isinstance(value, (list, tuple)):
+            for nested in value:
+                found = find_bid(nested)
+                if found:
+                    return found
+        elif isinstance(value, str):
+            match = bid_pattern.search(value)
+            if match:
+                return match.group(0).upper()
+        return None
 
     for chunk in chunks:
         if not isinstance(chunk, dict):
             continue
 
-        bid = str(chunk.get("bid_number") or "").strip()
+        bid = find_bid(chunk)
         if not bid:
             continue
 
@@ -1107,21 +1152,26 @@ def process_uploaded_tender(pdf_path):
                 f"{final_index.ntotal} FAISS vectors."
             )
 
-        # 9. Commit production artifacts only now.
-        backup_dir = commit_incremental_artifacts(incremental_dir)
-
-        # 10. Update the existing tender database from the new chunks.
-        records = extract_tender_records_from_chunks(read_chunks_file(chunks_file))
+        # 9. Validate records from the NEW chunks before changing production.
+        # This prevents a missing/unrecognized bid ID from committing FAISS files.
+        new_chunks = read_chunks_file(chunks_file)
+        records = extract_tender_records_from_chunks(new_chunks)
         if not records:
+            # Keep the staged run for diagnosis; production artifacts are untouched.
             raise RuntimeError(
-                "The PDF was indexed, but no GeM BID number was found in the "
-                "generated chunks. Production artifacts were already committed; "
-                "please inspect the staged run before retrying."
+                "No GeM bid number could be extracted from the newly generated "
+                f"chunks at {chunks_file}. Production artifacts were not changed. "
+                "Inspect this staged chunks.json and confirm the bid number is "
+                "present in the PDF text or chunk metadata."
             )
 
         for record in records:
             record["pdf_path"] = str(pdf_path)
 
+        # 10. Commit only after the combined index AND the tender record validate.
+        backup_dir = commit_incremental_artifacts(incremental_dir)
+
+        # 11. Update the existing tender database from the validated new records.
         save_tender_records(records)
         refresh_retriever_cache()
         logger.info(

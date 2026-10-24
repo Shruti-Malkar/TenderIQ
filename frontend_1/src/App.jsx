@@ -77,6 +77,7 @@ export default function App() {
   const [showNotifications, setShowNotifications] = useState(true);
 
   const [showQuickQuestions, setShowQuickQuestions] = useState(true);
+  const [showChatHistory, setShowChatHistory] = useState(true);
 
   const endRef = useRef(null);
   const selected = useMemo(() => tenders.find((t) => t.tender_id === selectedId), [tenders, selectedId]);
@@ -174,8 +175,65 @@ export default function App() {
         <div className="divider" />
         <button className="outline full new-chat" onClick={newChat}>＋ New Chat</button>
         <section className="side-section chat-history-section">
-          <div className="section-heading">🕘 Chat History</div>
-          {chatHistory.length === 0 ? <p className="muted small">Your saved chats will appear here.</p> : <div className="chat-history-list">{chatHistory.map((chat) => <div className={`history-item ${activeChatId === chat.id ? "active" : ""}`} key={chat.id}><button className="history-open" title={chat.title} onClick={() => openChat(chat.id)} disabled={historyBusy}>{chat.title || "New Chat"}</button><button className="history-delete" title="Delete chat" aria-label={`Delete ${chat.title}`} onClick={() => deleteChat(chat.id)}>×</button></div>)}</div>}
+          <button
+            type="button"
+            className="section-heading heading-toggle"
+            onClick={() => setShowChatHistory((prev) => !prev)}
+            aria-expanded={showChatHistory}
+            aria-label={
+              showChatHistory
+                ? "Collapse Chat History"
+                : "Expand Chat History"
+            }
+          >
+            <span>🕘 Chat History</span>
+
+            <span className="chevron">
+              {showChatHistory ? "⌄" : "›"}
+            </span>
+          </button>
+
+          {showChatHistory && (
+            <>
+              {chatHistory.length === 0 ? (
+                <p className="muted small">
+                  Your saved chats will appear here.
+                </p>
+              ) : (
+                <div className="chat-history-list">
+                  {chatHistory.map((chat) => (
+                    <div
+                      className={`history-item ${
+                        activeChatId === chat.id ? "active" : ""
+                      }`}
+                      key={chat.id}
+                    >
+                      <button
+                        className="history-open"
+                        title={`${chat.title || "New Chat"}${
+                          chat.tender_id ? ` (${chat.tender_id})` : ""
+                        }`}
+                        onClick={() => openChat(chat.id)}
+                        disabled={historyBusy}
+                      >
+                        {chat.title || "New Chat"}
+                        {chat.tender_id && ` (${chat.tender_id})`}
+                      </button>
+
+                      <button
+                        className="history-delete"
+                        title="Delete chat"
+                        aria-label={`Delete ${chat.title}`}
+                        onClick={() => deleteChat(chat.id)}
+                      >
+                        ×
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </>
+          )}
         </section>
         <section className="side-section">
           <div className="section-heading">📄 Add New Tender</div>
