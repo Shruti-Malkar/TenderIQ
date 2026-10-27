@@ -25,7 +25,15 @@ async function request(path, { token, ...options } = {}) {
 }
 
 function Brand() {
-  return <div className="brand"><div className="brand-icon">📄</div><div><div className="brand-title">TenderIQ</div><div className="brand-subtitle">Tender Intelligence Assistant</div></div></div>;
+  return (
+    <div className="brand">
+      <img className="brand-company-logo" src="/guardinger-logo.png" alt="Guardinger Advanced Technologies" />
+      <div className="brand-product">
+        <div className="brand-title">TenderIQ</div>
+        <div className="brand-subtitle">TENDER DOCUMENT INTELLIGENCE</div>
+      </div>
+    </div>
+  );
 }
 
 function AuthPage({ onLogin }) {
@@ -33,11 +41,14 @@ function AuthPage({ onLogin }) {
   const [form, setForm] = useState({ name: "", email: "", password: "", confirm: "" });
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState(null);
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirm, setShowConfirm] = useState(false);
   const set = (key) => (e) => setForm((f) => ({ ...f, [key]: e.target.value }));
+
   async function submit(e) {
     e.preventDefault(); setNotice(null);
     if (tab === "signup") {
-      if (!form.name.trim() || !form.email.trim() || !form.password) return setNotice({ type: "error", text: "Please fill all fields." });
+      if (!form.name.trim() || !form.email.trim() || !form.password || !form.confirm) return setNotice({ type: "error", text: "Please fill all fields." });
       if (!form.email.includes("@")) return setNotice({ type: "error", text: "Please enter a valid email address." });
       if (form.password.length < 6) return setNotice({ type: "error", text: "Password must contain at least 6 characters." });
       if (form.password !== form.confirm) return setNotice({ type: "error", text: "Passwords do not match." });
@@ -46,14 +57,61 @@ function AuthPage({ onLogin }) {
     try {
       if (tab === "signup") {
         const data = await request("/auth/signup", { method: "POST", body: JSON.stringify({ name: form.name, email: form.email, password: form.password }) });
-        setNotice({ type: "success", text: data.message + " You can now log in." }); setTab("login"); setForm((f) => ({ ...f, password: "", confirm: "" }));
+        setNotice({ type: "success", text: (data.message || "Account created successfully.") + " You can now log in." });
+        setTab("login"); setForm((f) => ({ ...f, password: "", confirm: "" }));
       } else {
         const data = await request("/auth/login", { method: "POST", body: JSON.stringify({ email: form.email, password: form.password }) });
         onLogin(data);
       }
     } catch (err) { setNotice({ type: "error", text: err.message }); } finally { setBusy(false); }
   }
-  return <main className="auth-page"><div className="auth-brand"><div className="auth-logo">📄</div><h1>TenderIQ</h1><p>Tender Intelligence Assistant</p></div><section className="auth-card"><div className="auth-tabs"><button className={tab === "login" ? "active" : ""} onClick={() => {setTab("login");setNotice(null)}}>🔐 Login</button><button className={tab === "signup" ? "active" : ""} onClick={() => {setTab("signup");setNotice(null)}}>📝 Create Account</button></div><h2>{tab === "login" ? "Welcome back" : "Create your account"}</h2><form onSubmit={submit}>{tab === "signup" && <label>Name<input value={form.name} onChange={set("name")} placeholder="Enter your name" autoComplete="name" /></label>}<label>Email<input type="email" value={form.email} onChange={set("email")} placeholder="Enter your email" autoComplete="email" /></label><label>Password<input type="password" value={form.password} onChange={set("password")} placeholder={tab === "login" ? "Enter your password" : "Create a password"} autoComplete={tab === "login" ? "current-password" : "new-password"} /></label>{tab === "signup" && <label>Confirm Password<input type="password" value={form.confirm} onChange={set("confirm")} placeholder="Re-enter your password" autoComplete="new-password" /></label>}{notice && <div className={`notice ${notice.type}`}>{notice.text}</div>}<button className="primary full" disabled={busy}>{busy ? "Please wait…" : tab === "login" ? "Login" : "Create Account"}</button></form></section></main>;
+
+  return (
+    <main className="auth-page">
+      <section className="auth-showcase">
+        <div className="auth-company-lockup">
+          <img src="/guardinger-logo.png" alt="Guardinger Advanced Technologies" className="auth-company-logo" />
+          <span className="company-caption">GUARDINGER TECHNOLOGY</span>
+        </div>
+        <div className="showcase-copy">
+          <span className="eyebrow"><span className="eyebrow-dot" /> AI-POWERED PROCUREMENT INTELLIGENCE</span>
+          <h1>Make every tender<br /><span>decision smarter.</span></h1>
+          <p>Understand tender documents faster with a focused AI assistant built to help you find key requirements, dates and eligibility details.</p>
+          <div className="showcase-features">
+            <div><span className="feature-check">✓</span><span><strong>Understand documents</strong><small>Ask questions in natural language</small></span></div>
+            <div><span className="feature-check">✓</span><span><strong>Find key requirements</strong><small>Review dates, EMD and eligibility</small></span></div>
+            <div><span className="feature-check">✓</span><span><strong>Keep work organized</strong><small>Return to tenders and saved chats</small></span></div>
+          </div>
+        </div>
+        <div className="showcase-footer">GUARDINGER TECHNOLOGY PVT. LTD. <span>•</span> TENDERIQ</div>
+      </section>
+
+      <section className="auth-form-side">
+        <div className="auth-card">
+          <div className="auth-mobile-brand"><img src="/guardinger-logo.png" alt="Guardinger Advanced Technologies" /></div>
+          <div className="auth-intro">
+            <span className="auth-kicker">TENDERIQ WORKSPACE</span>
+            <h2>{tab === "login" ? "Welcome back" : "Create your account"}</h2>
+            <p>{tab === "login" ? "Sign in to continue to your tender workspace." : "Create an account to start analyzing tenders."}</p>
+          </div>
+          <div className="auth-tabs" role="tablist" aria-label="Authentication options">
+            <button type="button" role="tab" aria-selected={tab === "login"} className={tab === "login" ? "active" : ""} onClick={() => { setTab("login"); setNotice(null); }}>Sign in</button>
+            <button type="button" role="tab" aria-selected={tab === "signup"} className={tab === "signup" ? "active" : ""} onClick={() => { setTab("signup"); setNotice(null); }}>Create account</button>
+          </div>
+          <form onSubmit={submit}>
+            {tab === "signup" && <label>Full name<input value={form.name} onChange={set("name")} placeholder="Enter your full name" autoComplete="name" /></label>}
+            <label>Email address<input type="email" value={form.email} onChange={set("email")} placeholder="you@company.com" autoComplete="email" /></label>
+            <label>Password<div className="password-wrap"><input type={showPassword ? "text" : "password"} value={form.password} onChange={set("password")} placeholder={tab === "login" ? "Enter your password" : "Create a password (6+ characters)"} autoComplete={tab === "login" ? "current-password" : "new-password"} /><button type="button" className="password-toggle" onClick={() => setShowPassword((v) => !v)} aria-label={showPassword ? "Hide password" : "Show password"}>{showPassword ? "Hide" : "Show"}</button></div></label>
+            {tab === "signup" && <label>Confirm password<div className="password-wrap"><input type={showConfirm ? "text" : "password"} value={form.confirm} onChange={set("confirm")} placeholder="Re-enter your password" autoComplete="new-password" /><button type="button" className="password-toggle" onClick={() => setShowConfirm((v) => !v)} aria-label={showConfirm ? "Hide confirmation password" : "Show confirmation password"}>{showConfirm ? "Hide" : "Show"}</button></div></label>}
+            {notice && <div className={`notice ${notice.type}`} role="status">{notice.text}</div>}
+            <button className="primary full auth-submit" disabled={busy}>{busy ? "Please wait…" : tab === "login" ? "Sign in to TenderIQ  →" : "Create account  →"}</button>
+          </form>
+          <p className="auth-security-note"><span>▣</span> Secure access to your tender workspace</p>
+        </div>
+        <footer className="auth-bottom">© {new Date().getFullYear()} Guardinger Technology Pvt. Ltd. <span>•</span> TenderIQ</footer>
+      </section>
+    </main>
+  );
 }
 
 export default function App() {
@@ -240,7 +298,7 @@ export default function App() {
           <label className="file-drop" htmlFor="pdf-upload"><span className="file-symbol">↑</span><span>{file ? file.name : "Choose a tender PDF"}</span><small>PDF files only</small></label>
           <input id="pdf-upload" type="file" accept="application/pdf,.pdf" onChange={(e) => setFile(e.target.files?.[0] || null)} hidden />
           <button className="outline full" disabled={!file || uploading} onClick={upload}>{uploading ? "Processing tender…" : "＋ Add PDF"}</button>
-          {uploading && <div className="progress-note">Running extraction, chunking, embeddings and incremental FAISS update. This may take a few minutes.</div>}
+          {uploading && <div className="progress-note">Extracting and indexing your tender document. This may take a few minutes.</div>}
         </section>
         <div className="divider" />
         <section className="side-section">
@@ -302,7 +360,7 @@ export default function App() {
       </div>
     </aside>
     <main className="main-panel">
-      <header className="topbar"><div className="mobile-brand"><Brand /></div><div className="app-heading"><strong>Tender Intelligence Assistant</strong><span>Ask questions and get answers directly from your tender documents</span></div></header>
+      <header className="topbar"><div className="topbar-brand"><Brand /></div><div className="app-heading"><strong>Tender Intelligence Assistant</strong><span>Ask questions and get answers directly from your tender documents</span></div></header>
       <section className="tender-hero"><div className="hero-icon">📄</div><div className="hero-id">{selected?.tender_id || "Select a tender to begin"}</div><h1>{selected?.name || "TenderIQ"}</h1><p>🏛 {selected?.ministry || "Tender Intelligence Assistant"}</p><div className="online-pill"><span />AI Assistant Online</div></section>
       {unread > 0 && <div className="reminder-banner">🔔 You have {unread} tender reminder(s). Check the Notifications section in the sidebar.</div>}
       {(error || success) && <div className={`app-alert ${error ? "error" : "success"}`}>{error || success}<button onClick={() => {setError("");setSuccess("")}}>×</button></div>}
