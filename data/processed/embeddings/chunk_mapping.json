@@ -1236,773 +1236,6 @@
   },
   {
     "vector_index": 95,
-    "chunk_id": "tender_001_tender_001_section_001_chunk_00000",
-    "tender_id": "tender_001",
-    "bid_number": null,
-    "section_id": "tender_001_section_001",
-    "section_title": "Bid Document",
-    "subsection_id": null,
-    "subsection_title": null,
-    "page_start": 1,
-    "page_end": 1,
-    "word_count": 193
-  },
-  {
-    "vector_index": 96,
-    "chunk_id": "tender_001_tender_001_section_001_chunk_00001",
-    "tender_id": "tender_001",
-    "bid_number": null,
-    "section_id": "tender_001_section_001",
-    "section_title": "Bid Document",
-    "subsection_id": null,
-    "subsection_title": null,
-    "page_start": 1,
-    "page_end": 1,
-    "word_count": 63
-  },
-  {
-    "vector_index": 97,
-    "chunk_id": "tender_001_tender_001_section_001_chunk_00002",
-    "tender_id": "tender_001",
-    "bid_number": null,
-    "section_id": "tender_001_section_001",
-    "section_title": "Bid Document",
-    "subsection_id": "tender_001_section_001_subsection_001",
-    "subsection_title": "Amrit Mahotsav",
-    "page_start": 1,
-    "page_end": 2,
-    "word_count": 186
-  },
-  {
-    "vector_index": 98,
-    "chunk_id": "tender_001_tender_001_section_001_chunk_00003",
-    "tender_id": "tender_001",
-    "bid_number": null,
-    "section_id": "tender_001_section_001",
-    "section_title": "Bid Document",
-    "subsection_id": "tender_001_section_001_subsection_001",
-    "subsection_title": "Amrit Mahotsav",
-    "page_start": 2,
-    "page_end": 3,
-    "word_count": 181
-  },
-  {
-    "vector_index": 99,
-    "chunk_id": "tender_001_tender_001_section_001_chunk_00004",
-    "tender_id": "tender_001",
-    "bid_number": null,
-    "section_id": "tender_001_section_001",
-    "section_title": "Bid Document",
-    "subsection_id": "tender_001_section_001_subsection_001",
-    "subsection_title": "Amrit Mahotsav",
-    "page_start": 3,
-    "page_end": 3,
-    "word_count": 118
-  },
-  {
-    "vector_index": 100,
-    "chunk_id": "tender_001_tender_001_section_001_chunk_00005",
-    "tender_id": "tender_001",
-    "bid_number": null,
-    "section_id": "tender_001_section_001",
-    "section_title": "Bid Document",
-    "subsection_id": "tender_001_section_001_subsection_002",
-    "subsection_title": "The Director)",
-    "page_start": 3,
-    "page_end": 4,
-    "word_count": 167
-  },
-  {
-    "vector_index": 101,
-    "chunk_id": "tender_001_tender_001_section_001_chunk_00006",
-    "tender_id": "tender_001",
-    "bid_number": null,
-    "section_id": "tender_001_section_001",
-    "section_title": "Bid Document",
-    "subsection_id": "tender_001_section_001_subsection_002",
-    "subsection_title": "The Director)",
-    "page_start": 4,
-    "page_end": 4,
-    "word_count": 103
-  },
-  {
-    "vector_index": 102,
-    "chunk_id": "tender_001_tender_001_section_001_chunk_00007",
-    "tender_id": "tender_001",
-    "bid_number": null,
-    "section_id": "tender_001_section_001",
-    "section_title": "Bid Document",
-    "subsection_id": "tender_001_section_001_subsection_002",
-    "subsection_title": "The Director)",
-    "page_start": 4,
-    "page_end": 4,
-    "word_count": 93
-  },
-  {
-    "vector_index": 103,
-    "chunk_id": "tender_001_tender_001_section_001_chunk_00008",
-    "tender_id": "tender_001",
-    "bid_number": null,
-    "section_id": "tender_001_section_001",
-    "section_title": "Bid Document",
-    "subsection_id": "tender_001_section_001_subsection_002",
-    "subsection_title": "The Director)",
-    "page_start": 4,
-    "page_end": 4,
-    "word_count": 230
-  },
-  {
-    "vector_index": 104,
-    "chunk_id": "tender_001_tender_001_section_001_chunk_00009",
-    "tender_id": "tender_001",
-    "bid_number": null,
-    "section_id": "tender_001_section_001",
-    "section_title": "Bid Document",
-    "subsection_id": "tender_001_section_001_subsection_002",
-    "subsection_title": "The Director)",
-    "page_start": 4,
-    "page_end": 4,
-    "word_count": 175
-  },
-  {
-    "vector_index": 105,
-    "chunk_id": "tender_001_tender_001_section_001_chunk_00010",
-    "tender_id": "tender_001",
-    "bid_number": null,
-    "section_id": "tender_001_section_001",
-    "section_title": "Bid Document",
-    "subsection_id": "tender_001_section_001_subsection_002",
-    "subsection_title": "The Director)",
-    "page_start": 4,
-    "page_end": 4,
-    "word_count": 218
-  },
-  {
-    "vector_index": 106,
-    "chunk_id": "tender_001_tender_001_section_001_chunk_00011",
-    "tender_id": "tender_001",
-    "bid_number": null,
-    "section_id": "tender_001_section_001",
-    "section_title": "Bid Document",
-    "subsection_id": "tender_001_section_001_subsection_002",
-    "subsection_title": "The Director)",
-    "page_start": 4,
-    "page_end": 4,
-    "word_count": 207
-  },
-  {
-    "vector_index": 107,
-    "chunk_id": "tender_001_tender_001_section_001_chunk_00012",
-    "tender_id": "tender_001",
-    "bid_number": null,
-    "section_id": "tender_001_section_001",
-    "section_title": "Bid Document",
-    "subsection_id": "tender_001_section_001_subsection_002",
-    "subsection_title": "The Director)",
-    "page_start": 4,
-    "page_end": 5,
-    "word_count": 203
-  },
-  {
-    "vector_index": 108,
-    "chunk_id": "tender_001_tender_001_section_001_chunk_00013",
-    "tender_id": "tender_001",
-    "bid_number": null,
-    "section_id": "tender_001_section_001",
-    "section_title": "Bid Document",
-    "subsection_id": "tender_001_section_001_subsection_002",
-    "subsection_title": "The Director)",
-    "page_start": 5,
-    "page_end": 5,
-    "word_count": 182
-  },
-  {
-    "vector_index": 109,
-    "chunk_id": "tender_001_tender_001_section_001_chunk_00014",
-    "tender_id": "tender_001",
-    "bid_number": null,
-    "section_id": "tender_001_section_001",
-    "section_title": "Bid Document",
-    "subsection_id": "tender_001_section_001_subsection_002",
-    "subsection_title": "The Director)",
-    "page_start": 5,
-    "page_end": 6,
-    "word_count": 208
-  },
-  {
-    "vector_index": 110,
-    "chunk_id": "tender_001_tender_001_section_001_chunk_00015",
-    "tender_id": "tender_001",
-    "bid_number": null,
-    "section_id": "tender_001_section_001",
-    "section_title": "Bid Document",
-    "subsection_id": "tender_001_section_001_subsection_003",
-    "subsection_title": "12. OEM",
-    "page_start": 6,
-    "page_end": 6,
-    "word_count": 177
-  },
-  {
-    "vector_index": 111,
-    "chunk_id": "tender_001_tender_001_section_001_chunk_00016",
-    "tender_id": "tender_001",
-    "bid_number": null,
-    "section_id": "tender_001_section_001",
-    "section_title": "Bid Document",
-    "subsection_id": "tender_001_section_001_subsection_003",
-    "subsection_title": "12. OEM",
-    "page_start": 6,
-    "page_end": 7,
-    "word_count": 185
-  },
-  {
-    "vector_index": 112,
-    "chunk_id": "tender_001_tender_001_section_001_chunk_00017",
-    "tender_id": "tender_001",
-    "bid_number": null,
-    "section_id": "tender_001_section_001",
-    "section_title": "Bid Document",
-    "subsection_id": "tender_001_section_001_subsection_003",
-    "subsection_title": "12. OEM",
-    "page_start": 7,
-    "page_end": 7,
-    "word_count": 108
-  },
-  {
-    "vector_index": 113,
-    "chunk_id": "tender_001_tender_001_section_001_chunk_00018",
-    "tender_id": "tender_001",
-    "bid_number": null,
-    "section_id": "tender_001_section_001",
-    "section_title": "Bid Document",
-    "subsection_id": "tender_001_section_001_subsection_003",
-    "subsection_title": "12. OEM",
-    "page_start": 7,
-    "page_end": 7,
-    "word_count": 138
-  },
-  {
-    "vector_index": 114,
-    "chunk_id": "tender_001_tender_001_section_001_chunk_00019",
-    "tender_id": "tender_001",
-    "bid_number": null,
-    "section_id": "tender_001_section_001",
-    "section_title": "Bid Document",
-    "subsection_id": "tender_001_section_001_subsection_003",
-    "subsection_title": "12. OEM",
-    "page_start": 7,
-    "page_end": 7,
-    "word_count": 184
-  },
-  {
-    "vector_index": 115,
-    "chunk_id": "tender_001_tender_001_section_001_chunk_00020",
-    "tender_id": "tender_001",
-    "bid_number": null,
-    "section_id": "tender_001_section_001",
-    "section_title": "Bid Document",
-    "subsection_id": "tender_001_section_001_subsection_003",
-    "subsection_title": "12. OEM",
-    "page_start": 7,
-    "page_end": 7,
-    "word_count": 12
-  },
-  {
-    "vector_index": 116,
-    "chunk_id": "tender_001_tender_001_section_001_chunk_00021",
-    "tender_id": "tender_001",
-    "bid_number": null,
-    "section_id": "tender_001_section_001",
-    "section_title": "Bid Document",
-    "subsection_id": "tender_001_section_001_subsection_004",
-    "subsection_title": "1. EMD Payment Process:",
-    "page_start": 7,
-    "page_end": 8,
-    "word_count": 201
-  },
-  {
-    "vector_index": 117,
-    "chunk_id": "tender_001_tender_001_section_001_chunk_00022",
-    "tender_id": "tender_001",
-    "bid_number": null,
-    "section_id": "tender_001_section_001",
-    "section_title": "Bid Document",
-    "subsection_id": "tender_001_section_001_subsection_004",
-    "subsection_title": "1. EMD Payment Process:",
-    "page_start": 8,
-    "page_end": 8,
-    "word_count": 191
-  },
-  {
-    "vector_index": 118,
-    "chunk_id": "tender_001_tender_001_section_001_chunk_00023",
-    "tender_id": "tender_001",
-    "bid_number": null,
-    "section_id": "tender_001_section_001",
-    "section_title": "Bid Document",
-    "subsection_id": "tender_001_section_001_subsection_004",
-    "subsection_title": "1. EMD Payment Process:",
-    "page_start": 8,
-    "page_end": 8,
-    "word_count": 122
-  },
-  {
-    "vector_index": 119,
-    "chunk_id": "tender_001_tender_001_section_001_chunk_00024",
-    "tender_id": "tender_001",
-    "bid_number": null,
-    "section_id": "tender_001_section_001",
-    "section_title": "Bid Document",
-    "subsection_id": "tender_001_section_001_subsection_004",
-    "subsection_title": "1. EMD Payment Process:",
-    "page_start": 8,
-    "page_end": 8,
-    "word_count": 158
-  },
-  {
-    "vector_index": 120,
-    "chunk_id": "tender_001_tender_001_section_001_chunk_00025",
-    "tender_id": "tender_001",
-    "bid_number": null,
-    "section_id": "tender_001_section_001",
-    "section_title": "Bid Document",
-    "subsection_id": "tender_001_section_001_subsection_004",
-    "subsection_title": "1. EMD Payment Process:",
-    "page_start": 8,
-    "page_end": 8,
-    "word_count": 191
-  },
-  {
-    "vector_index": 121,
-    "chunk_id": "tender_001_tender_001_section_001_chunk_00026",
-    "tender_id": "tender_001",
-    "bid_number": null,
-    "section_id": "tender_001_section_001",
-    "section_title": "Bid Document",
-    "subsection_id": "tender_001_section_001_subsection_004",
-    "subsection_title": "1. EMD Payment Process:",
-    "page_start": 8,
-    "page_end": 9,
-    "word_count": 195
-  },
-  {
-    "vector_index": 122,
-    "chunk_id": "tender_001_tender_001_section_001_chunk_00027",
-    "tender_id": "tender_001",
-    "bid_number": null,
-    "section_id": "tender_001_section_001",
-    "section_title": "Bid Document",
-    "subsection_id": "tender_001_section_001_subsection_004",
-    "subsection_title": "1. EMD Payment Process:",
-    "page_start": 9,
-    "page_end": 9,
-    "word_count": 139
-  },
-  {
-    "vector_index": 123,
-    "chunk_id": "tender_001_tender_001_section_001_chunk_00028",
-    "tender_id": "tender_001",
-    "bid_number": null,
-    "section_id": "tender_001_section_001",
-    "section_title": "Bid Document",
-    "subsection_id": "tender_001_section_001_subsection_005",
-    "subsection_title": "Total Cost for evaluation=",
-    "page_start": 9,
-    "page_end": 9,
-    "word_count": 171
-  },
-  {
-    "vector_index": 124,
-    "chunk_id": "tender_001_tender_001_section_001_chunk_00029",
-    "tender_id": "tender_001",
-    "bid_number": null,
-    "section_id": "tender_001_section_001",
-    "section_title": "Bid Document",
-    "subsection_id": "tender_001_section_001_subsection_005",
-    "subsection_title": "Total Cost for evaluation=",
-    "page_start": 9,
-    "page_end": 9,
-    "word_count": 198
-  },
-  {
-    "vector_index": 125,
-    "chunk_id": "tender_001_tender_001_section_001_chunk_00030",
-    "tender_id": "tender_001",
-    "bid_number": null,
-    "section_id": "tender_001_section_001",
-    "section_title": "Bid Document",
-    "subsection_id": "tender_001_section_001_subsection_005",
-    "subsection_title": "Total Cost for evaluation=",
-    "page_start": 9,
-    "page_end": 9,
-    "word_count": 192
-  },
-  {
-    "vector_index": 126,
-    "chunk_id": "tender_001_tender_001_section_001_chunk_00031",
-    "tender_id": "tender_001",
-    "bid_number": null,
-    "section_id": "tender_001_section_001",
-    "section_title": "Bid Document",
-    "subsection_id": "tender_001_section_001_subsection_005",
-    "subsection_title": "Total Cost for evaluation=",
-    "page_start": 9,
-    "page_end": 9,
-    "word_count": 197
-  },
-  {
-    "vector_index": 127,
-    "chunk_id": "tender_001_tender_001_section_001_chunk_00032",
-    "tender_id": "tender_001",
-    "bid_number": null,
-    "section_id": "tender_001_section_001",
-    "section_title": "Bid Document",
-    "subsection_id": "tender_001_section_001_subsection_005",
-    "subsection_title": "Total Cost for evaluation=",
-    "page_start": 9,
-    "page_end": 10,
-    "word_count": 183
-  },
-  {
-    "vector_index": 128,
-    "chunk_id": "tender_001_tender_001_section_001_chunk_00033",
-    "tender_id": "tender_001",
-    "bid_number": null,
-    "section_id": "tender_001_section_001",
-    "section_title": "Bid Document",
-    "subsection_id": "tender_001_section_001_subsection_005",
-    "subsection_title": "Total Cost for evaluation=",
-    "page_start": 10,
-    "page_end": 10,
-    "word_count": 183
-  },
-  {
-    "vector_index": 129,
-    "chunk_id": "tender_001_tender_001_section_001_chunk_00034",
-    "tender_id": "tender_001",
-    "bid_number": null,
-    "section_id": "tender_001_section_001",
-    "section_title": "Bid Document",
-    "subsection_id": "tender_001_section_001_subsection_005",
-    "subsection_title": "Total Cost for evaluation=",
-    "page_start": 10,
-    "page_end": 10,
-    "word_count": 152
-  },
-  {
-    "vector_index": 130,
-    "chunk_id": "tender_001_tender_001_section_001_chunk_00035",
-    "tender_id": "tender_001",
-    "bid_number": null,
-    "section_id": "tender_001_section_001",
-    "section_title": "Bid Document",
-    "subsection_id": "tender_001_section_001_subsection_005",
-    "subsection_title": "Total Cost for evaluation=",
-    "page_start": 10,
-    "page_end": 10,
-    "word_count": 213
-  },
-  {
-    "vector_index": 131,
-    "chunk_id": "tender_GEM_2026_B_8143218_tender_GEM_2026_B_8143218_section_001_chunk_00000",
-    "tender_id": "tender_GEM_2026_B_8143218",
-    "bid_number": "GEM/2026/B/8143218",
-    "section_id": "tender_GEM_2026_B_8143218_section_001",
-    "section_title": "Bid Document",
-    "subsection_id": null,
-    "subsection_title": null,
-    "page_start": 1,
-    "page_end": 1,
-    "word_count": 187
-  },
-  {
-    "vector_index": 132,
-    "chunk_id": "tender_GEM_2026_B_8143218_tender_GEM_2026_B_8143218_section_001_chunk_00001",
-    "tender_id": "tender_GEM_2026_B_8143218",
-    "bid_number": "GEM/2026/B/8143218",
-    "section_id": "tender_GEM_2026_B_8143218_section_001",
-    "section_title": "Bid Document",
-    "subsection_id": null,
-    "subsection_title": null,
-    "page_start": 1,
-    "page_end": 1,
-    "word_count": 23
-  },
-  {
-    "vector_index": 133,
-    "chunk_id": "tender_GEM_2026_B_8143218_tender_GEM_2026_B_8143218_section_001_chunk_00002",
-    "tender_id": "tender_GEM_2026_B_8143218",
-    "bid_number": "GEM/2026/B/8143218",
-    "section_id": "tender_GEM_2026_B_8143218_section_001",
-    "section_title": "Bid Document",
-    "subsection_id": "tender_GEM_2026_B_8143218_section_001_subsection_001",
-    "subsection_title": "Amrit Mahotsav",
-    "page_start": 1,
-    "page_end": 2,
-    "word_count": 195
-  },
-  {
-    "vector_index": 134,
-    "chunk_id": "tender_GEM_2026_B_8143218_tender_GEM_2026_B_8143218_section_001_chunk_00003",
-    "tender_id": "tender_GEM_2026_B_8143218",
-    "bid_number": "GEM/2026/B/8143218",
-    "section_id": "tender_GEM_2026_B_8143218_section_001",
-    "section_title": "Bid Document",
-    "subsection_id": "tender_GEM_2026_B_8143218_section_001_subsection_001",
-    "subsection_title": "Amrit Mahotsav",
-    "page_start": 2,
-    "page_end": 2,
-    "word_count": 68
-  },
-  {
-    "vector_index": 135,
-    "chunk_id": "tender_GEM_2026_B_8143218_tender_GEM_2026_B_8143218_section_001_chunk_00004",
-    "tender_id": "tender_GEM_2026_B_8143218",
-    "bid_number": "GEM/2026/B/8143218",
-    "section_id": "tender_GEM_2026_B_8143218_section_001",
-    "section_title": "Bid Document",
-    "subsection_id": "tender_GEM_2026_B_8143218_section_001_subsection_001",
-    "subsection_title": "Amrit Mahotsav",
-    "page_start": 2,
-    "page_end": 3,
-    "word_count": 186
-  },
-  {
-    "vector_index": 136,
-    "chunk_id": "tender_GEM_2026_B_8143218_tender_GEM_2026_B_8143218_section_001_chunk_00005",
-    "tender_id": "tender_GEM_2026_B_8143218",
-    "bid_number": "GEM/2026/B/8143218",
-    "section_id": "tender_GEM_2026_B_8143218_section_001",
-    "section_title": "Bid Document",
-    "subsection_id": "tender_GEM_2026_B_8143218_section_001_subsection_001",
-    "subsection_title": "Amrit Mahotsav",
-    "page_start": 3,
-    "page_end": 3,
-    "word_count": 183
-  },
-  {
-    "vector_index": 137,
-    "chunk_id": "tender_GEM_2026_B_8143218_tender_GEM_2026_B_8143218_section_001_chunk_00006",
-    "tender_id": "tender_GEM_2026_B_8143218",
-    "bid_number": "GEM/2026/B/8143218",
-    "section_id": "tender_GEM_2026_B_8143218_section_001",
-    "section_title": "Bid Document",
-    "subsection_id": "tender_GEM_2026_B_8143218_section_001_subsection_001",
-    "subsection_title": "Amrit Mahotsav",
-    "page_start": 3,
-    "page_end": 3,
-    "word_count": 190
-  },
-  {
-    "vector_index": 138,
-    "chunk_id": "tender_GEM_2026_B_8143218_tender_GEM_2026_B_8143218_section_001_chunk_00007",
-    "tender_id": "tender_GEM_2026_B_8143218",
-    "bid_number": "GEM/2026/B/8143218",
-    "section_id": "tender_GEM_2026_B_8143218_section_001",
-    "section_title": "Bid Document",
-    "subsection_id": "tender_GEM_2026_B_8143218_section_001_subsection_001",
-    "subsection_title": "Amrit Mahotsav",
-    "page_start": 3,
-    "page_end": 3,
-    "word_count": 220
-  },
-  {
-    "vector_index": 139,
-    "chunk_id": "tender_GEM_2026_B_8143218_tender_GEM_2026_B_8143218_section_001_chunk_00008",
-    "tender_id": "tender_GEM_2026_B_8143218",
-    "bid_number": "GEM/2026/B/8143218",
-    "section_id": "tender_GEM_2026_B_8143218_section_001",
-    "section_title": "Bid Document",
-    "subsection_id": "tender_GEM_2026_B_8143218_section_001_subsection_001",
-    "subsection_title": "Amrit Mahotsav",
-    "page_start": 3,
-    "page_end": 3,
-    "word_count": 185
-  },
-  {
-    "vector_index": 140,
-    "chunk_id": "tender_GEM_2026_B_8143218_tender_GEM_2026_B_8143218_section_001_chunk_00009",
-    "tender_id": "tender_GEM_2026_B_8143218",
-    "bid_number": "GEM/2026/B/8143218",
-    "section_id": "tender_GEM_2026_B_8143218_section_001",
-    "section_title": "Bid Document",
-    "subsection_id": "tender_GEM_2026_B_8143218_section_001_subsection_001",
-    "subsection_title": "Amrit Mahotsav",
-    "page_start": 3,
-    "page_end": 4,
-    "word_count": 97
-  },
-  {
-    "vector_index": 141,
-    "chunk_id": "tender_GEM_2026_B_8143218_tender_GEM_2026_B_8143218_section_001_chunk_00010",
-    "tender_id": "tender_GEM_2026_B_8143218",
-    "bid_number": "GEM/2026/B/8143218",
-    "section_id": "tender_GEM_2026_B_8143218_section_001",
-    "section_title": "Bid Document",
-    "subsection_id": "tender_GEM_2026_B_8143218_section_001_subsection_001",
-    "subsection_title": "Amrit Mahotsav",
-    "page_start": 4,
-    "page_end": 4,
-    "word_count": 187
-  },
-  {
-    "vector_index": 142,
-    "chunk_id": "tender_GEM_2026_B_8143218_tender_GEM_2026_B_8143218_section_001_chunk_00011",
-    "tender_id": "tender_GEM_2026_B_8143218",
-    "bid_number": "GEM/2026/B/8143218",
-    "section_id": "tender_GEM_2026_B_8143218_section_001",
-    "section_title": "Bid Document",
-    "subsection_id": "tender_GEM_2026_B_8143218_section_001_subsection_001",
-    "subsection_title": "Amrit Mahotsav",
-    "page_start": 4,
-    "page_end": 4,
-    "word_count": 59
-  },
-  {
-    "vector_index": 143,
-    "chunk_id": "tender_GEM_2026_B_8143218_tender_GEM_2026_B_8143218_section_001_chunk_00012",
-    "tender_id": "tender_GEM_2026_B_8143218",
-    "bid_number": "GEM/2026/B/8143218",
-    "section_id": "tender_GEM_2026_B_8143218_section_001",
-    "section_title": "Bid Document",
-    "subsection_id": "tender_GEM_2026_B_8143218_section_001_subsection_001",
-    "subsection_title": "Amrit Mahotsav",
-    "page_start": 4,
-    "page_end": 4,
-    "word_count": 235
-  },
-  {
-    "vector_index": 144,
-    "chunk_id": "tender_GEM_2026_B_8143218_tender_GEM_2026_B_8143218_section_001_chunk_00013",
-    "tender_id": "tender_GEM_2026_B_8143218",
-    "bid_number": "GEM/2026/B/8143218",
-    "section_id": "tender_GEM_2026_B_8143218_section_001",
-    "section_title": "Bid Document",
-    "subsection_id": "tender_GEM_2026_B_8143218_section_001_subsection_001",
-    "subsection_title": "Amrit Mahotsav",
-    "page_start": 4,
-    "page_end": 4,
-    "word_count": 220
-  },
-  {
-    "vector_index": 145,
-    "chunk_id": "tender_GEM_2026_B_8143218_tender_GEM_2026_B_8143218_section_001_chunk_00014",
-    "tender_id": "tender_GEM_2026_B_8143218",
-    "bid_number": "GEM/2026/B/8143218",
-    "section_id": "tender_GEM_2026_B_8143218_section_001",
-    "section_title": "Bid Document",
-    "subsection_id": "tender_GEM_2026_B_8143218_section_001_subsection_001",
-    "subsection_title": "Amrit Mahotsav",
-    "page_start": 5,
-    "page_end": 5,
-    "word_count": 192
-  },
-  {
-    "vector_index": 146,
-    "chunk_id": "tender_GEM_2026_B_8143218_tender_GEM_2026_B_8143218_section_001_chunk_00015",
-    "tender_id": "tender_GEM_2026_B_8143218",
-    "bid_number": "GEM/2026/B/8143218",
-    "section_id": "tender_GEM_2026_B_8143218_section_001",
-    "section_title": "Bid Document",
-    "subsection_id": "tender_GEM_2026_B_8143218_section_001_subsection_001",
-    "subsection_title": "Amrit Mahotsav",
-    "page_start": 5,
-    "page_end": 5,
-    "word_count": 189
-  },
-  {
-    "vector_index": 147,
-    "chunk_id": "tender_GEM_2026_B_8143218_tender_GEM_2026_B_8143218_section_001_chunk_00016",
-    "tender_id": "tender_GEM_2026_B_8143218",
-    "bid_number": "GEM/2026/B/8143218",
-    "section_id": "tender_GEM_2026_B_8143218_section_001",
-    "section_title": "Bid Document",
-    "subsection_id": "tender_GEM_2026_B_8143218_section_001_subsection_001",
-    "subsection_title": "Amrit Mahotsav",
-    "page_start": 5,
-    "page_end": 5,
-    "word_count": 200
-  },
-  {
-    "vector_index": 148,
-    "chunk_id": "tender_GEM_2026_B_8143218_tender_GEM_2026_B_8143218_section_001_chunk_00017",
-    "tender_id": "tender_GEM_2026_B_8143218",
-    "bid_number": "GEM/2026/B/8143218",
-    "section_id": "tender_GEM_2026_B_8143218_section_001",
-    "section_title": "Bid Document",
-    "subsection_id": "tender_GEM_2026_B_8143218_section_001_subsection_001",
-    "subsection_title": "Amrit Mahotsav",
-    "page_start": 5,
-    "page_end": 5,
-    "word_count": 180
-  },
-  {
-    "vector_index": 149,
-    "chunk_id": "tender_GEM_2026_B_8143218_tender_GEM_2026_B_8143218_section_001_chunk_00018",
-    "tender_id": "tender_GEM_2026_B_8143218",
-    "bid_number": "GEM/2026/B/8143218",
-    "section_id": "tender_GEM_2026_B_8143218_section_001",
-    "section_title": "Bid Document",
-    "subsection_id": "tender_GEM_2026_B_8143218_section_001_subsection_001",
-    "subsection_title": "Amrit Mahotsav",
-    "page_start": 5,
-    "page_end": 6,
-    "word_count": 195
-  },
-  {
-    "vector_index": 150,
-    "chunk_id": "tender_GEM_2026_B_8143218_tender_GEM_2026_B_8143218_section_001_chunk_00019",
-    "tender_id": "tender_GEM_2026_B_8143218",
-    "bid_number": "GEM/2026/B/8143218",
-    "section_id": "tender_GEM_2026_B_8143218_section_001",
-    "section_title": "Bid Document",
-    "subsection_id": "tender_GEM_2026_B_8143218_section_001_subsection_001",
-    "subsection_title": "Amrit Mahotsav",
-    "page_start": 6,
-    "page_end": 6,
-    "word_count": 180
-  },
-  {
-    "vector_index": 151,
-    "chunk_id": "tender_GEM_2026_B_8143218_tender_GEM_2026_B_8143218_section_001_chunk_00020",
-    "tender_id": "tender_GEM_2026_B_8143218",
-    "bid_number": "GEM/2026/B/8143218",
-    "section_id": "tender_GEM_2026_B_8143218_section_001",
-    "section_title": "Bid Document",
-    "subsection_id": "tender_GEM_2026_B_8143218_section_001_subsection_001",
-    "subsection_title": "Amrit Mahotsav",
-    "page_start": 6,
-    "page_end": 6,
-    "word_count": 240
-  },
-  {
-    "vector_index": 152,
-    "chunk_id": "tender_GEM_2026_B_8143218_tender_GEM_2026_B_8143218_section_001_chunk_00021",
-    "tender_id": "tender_GEM_2026_B_8143218",
-    "bid_number": "GEM/2026/B/8143218",
-    "section_id": "tender_GEM_2026_B_8143218_section_001",
-    "section_title": "Bid Document",
-    "subsection_id": "tender_GEM_2026_B_8143218_section_001_subsection_001",
-    "subsection_title": "Amrit Mahotsav",
-    "page_start": 6,
-    "page_end": 6,
-    "word_count": 190
-  },
-  {
-    "vector_index": 153,
-    "chunk_id": "tender_GEM_2026_B_8143218_tender_GEM_2026_B_8143218_section_001_chunk_00022",
-    "tender_id": "tender_GEM_2026_B_8143218",
-    "bid_number": "GEM/2026/B/8143218",
-    "section_id": "tender_GEM_2026_B_8143218_section_001",
-    "section_title": "Bid Document",
-    "subsection_id": "tender_GEM_2026_B_8143218_section_001_subsection_001",
-    "subsection_title": "Amrit Mahotsav",
-    "page_start": 6,
-    "page_end": 7,
-    "word_count": 145
-  },
-  {
-    "vector_index": 154,
     "chunk_id": "tender_GEM_2026_B_8002333_tender_GEM_2026_B_8002333_section_001_chunk_00000",
     "tender_id": "tender_GEM_2026_B_8002333",
     "bid_number": "GEM/2026/B/8002333",
@@ -2015,7 +1248,7 @@
     "word_count": 190
   },
   {
-    "vector_index": 155,
+    "vector_index": 96,
     "chunk_id": "tender_GEM_2026_B_8002333_tender_GEM_2026_B_8002333_section_001_chunk_00001",
     "tender_id": "tender_GEM_2026_B_8002333",
     "bid_number": "GEM/2026/B/8002333",
@@ -2028,7 +1261,7 @@
     "word_count": 74
   },
   {
-    "vector_index": 156,
+    "vector_index": 97,
     "chunk_id": "tender_GEM_2026_B_8002333_tender_GEM_2026_B_8002333_section_001_chunk_00002",
     "tender_id": "tender_GEM_2026_B_8002333",
     "bid_number": "GEM/2026/B/8002333",
@@ -2041,7 +1274,7 @@
     "word_count": 182
   },
   {
-    "vector_index": 157,
+    "vector_index": 98,
     "chunk_id": "tender_GEM_2026_B_8002333_tender_GEM_2026_B_8002333_section_001_chunk_00003",
     "tender_id": "tender_GEM_2026_B_8002333",
     "bid_number": "GEM/2026/B/8002333",
@@ -2054,7 +1287,7 @@
     "word_count": 181
   },
   {
-    "vector_index": 158,
+    "vector_index": 99,
     "chunk_id": "tender_GEM_2026_B_8002333_tender_GEM_2026_B_8002333_section_001_chunk_00004",
     "tender_id": "tender_GEM_2026_B_8002333",
     "bid_number": "GEM/2026/B/8002333",
@@ -2067,7 +1300,7 @@
     "word_count": 23
   },
   {
-    "vector_index": 159,
+    "vector_index": 100,
     "chunk_id": "tender_GEM_2026_B_8002333_tender_GEM_2026_B_8002333_section_001_chunk_00005",
     "tender_id": "tender_GEM_2026_B_8002333",
     "bid_number": "GEM/2026/B/8002333",
@@ -2080,7 +1313,7 @@
     "word_count": 173
   },
   {
-    "vector_index": 160,
+    "vector_index": 101,
     "chunk_id": "tender_GEM_2026_B_8002333_tender_GEM_2026_B_8002333_section_001_chunk_00006",
     "tender_id": "tender_GEM_2026_B_8002333",
     "bid_number": "GEM/2026/B/8002333",
@@ -2093,7 +1326,7 @@
     "word_count": 234
   },
   {
-    "vector_index": 161,
+    "vector_index": 102,
     "chunk_id": "tender_GEM_2026_B_8002333_tender_GEM_2026_B_8002333_section_001_chunk_00007",
     "tender_id": "tender_GEM_2026_B_8002333",
     "bid_number": "GEM/2026/B/8002333",
@@ -2106,7 +1339,7 @@
     "word_count": 187
   },
   {
-    "vector_index": 162,
+    "vector_index": 103,
     "chunk_id": "tender_GEM_2026_B_8002333_tender_GEM_2026_B_8002333_section_001_chunk_00008",
     "tender_id": "tender_GEM_2026_B_8002333",
     "bid_number": "GEM/2026/B/8002333",
@@ -2119,7 +1352,7 @@
     "word_count": 221
   },
   {
-    "vector_index": 163,
+    "vector_index": 104,
     "chunk_id": "tender_GEM_2026_B_8002333_tender_GEM_2026_B_8002333_section_001_chunk_00009",
     "tender_id": "tender_GEM_2026_B_8002333",
     "bid_number": "GEM/2026/B/8002333",
@@ -2132,7 +1365,7 @@
     "word_count": 200
   },
   {
-    "vector_index": 164,
+    "vector_index": 105,
     "chunk_id": "tender_GEM_2026_B_8002333_tender_GEM_2026_B_8002333_section_001_chunk_00010",
     "tender_id": "tender_GEM_2026_B_8002333",
     "bid_number": "GEM/2026/B/8002333",
@@ -2145,7 +1378,7 @@
     "word_count": 131
   },
   {
-    "vector_index": 165,
+    "vector_index": 106,
     "chunk_id": "tender_GEM_2026_B_8002333_tender_GEM_2026_B_8002333_section_001_chunk_00011",
     "tender_id": "tender_GEM_2026_B_8002333",
     "bid_number": "GEM/2026/B/8002333",
@@ -2158,7 +1391,7 @@
     "word_count": 237
   },
   {
-    "vector_index": 166,
+    "vector_index": 107,
     "chunk_id": "tender_GEM_2026_B_8002333_tender_GEM_2026_B_8002333_section_001_chunk_00012",
     "tender_id": "tender_GEM_2026_B_8002333",
     "bid_number": "GEM/2026/B/8002333",
@@ -2171,7 +1404,7 @@
     "word_count": 222
   },
   {
-    "vector_index": 167,
+    "vector_index": 108,
     "chunk_id": "tender_GEM_2026_B_8002333_tender_GEM_2026_B_8002333_section_001_chunk_00013",
     "tender_id": "tender_GEM_2026_B_8002333",
     "bid_number": "GEM/2026/B/8002333",
@@ -2184,7 +1417,7 @@
     "word_count": 185
   },
   {
-    "vector_index": 168,
+    "vector_index": 109,
     "chunk_id": "tender_GEM_2026_B_8002333_tender_GEM_2026_B_8002333_section_001_chunk_00014",
     "tender_id": "tender_GEM_2026_B_8002333",
     "bid_number": "GEM/2026/B/8002333",
@@ -2197,7 +1430,7 @@
     "word_count": 218
   },
   {
-    "vector_index": 169,
+    "vector_index": 110,
     "chunk_id": "tender_GEM_2026_B_8002333_tender_GEM_2026_B_8002333_section_001_chunk_00015",
     "tender_id": "tender_GEM_2026_B_8002333",
     "bid_number": "GEM/2026/B/8002333",
@@ -2210,7 +1443,7 @@
     "word_count": 64
   },
   {
-    "vector_index": 170,
+    "vector_index": 111,
     "chunk_id": "tender_GEM_2026_B_8002333_tender_GEM_2026_B_8002333_section_001_chunk_00016",
     "tender_id": "tender_GEM_2026_B_8002333",
     "bid_number": "GEM/2026/B/8002333",
@@ -2223,7 +1456,7 @@
     "word_count": 235
   },
   {
-    "vector_index": 171,
+    "vector_index": 112,
     "chunk_id": "tender_GEM_2026_B_8002333_tender_GEM_2026_B_8002333_section_001_chunk_00017",
     "tender_id": "tender_GEM_2026_B_8002333",
     "bid_number": "GEM/2026/B/8002333",
@@ -2236,7 +1469,7 @@
     "word_count": 100
   },
   {
-    "vector_index": 172,
+    "vector_index": 113,
     "chunk_id": "tender_GEM_2026_B_8002333_tender_GEM_2026_B_8002333_section_001_chunk_00018",
     "tender_id": "tender_GEM_2026_B_8002333",
     "bid_number": "GEM/2026/B/8002333",
@@ -2249,7 +1482,7 @@
     "word_count": 14
   },
   {
-    "vector_index": 173,
+    "vector_index": 114,
     "chunk_id": "tender_GEM_2026_B_8002333_tender_GEM_2026_B_8002333_section_001_chunk_00019",
     "tender_id": "tender_GEM_2026_B_8002333",
     "bid_number": "GEM/2026/B/8002333",
@@ -2262,7 +1495,7 @@
     "word_count": 193
   },
   {
-    "vector_index": 174,
+    "vector_index": 115,
     "chunk_id": "tender_GEM_2026_B_8002333_tender_GEM_2026_B_8002333_section_001_chunk_00020",
     "tender_id": "tender_GEM_2026_B_8002333",
     "bid_number": "GEM/2026/B/8002333",
@@ -2275,7 +1508,7 @@
     "word_count": 217
   },
   {
-    "vector_index": 175,
+    "vector_index": 116,
     "chunk_id": "tender_GEM_2026_B_8002333_tender_GEM_2026_B_8002333_section_001_chunk_00021",
     "tender_id": "tender_GEM_2026_B_8002333",
     "bid_number": "GEM/2026/B/8002333",
@@ -2288,7 +1521,7 @@
     "word_count": 136
   },
   {
-    "vector_index": 176,
+    "vector_index": 117,
     "chunk_id": "tender_GEM_2026_B_8002333_tender_GEM_2026_B_8002333_section_001_chunk_00022",
     "tender_id": "tender_GEM_2026_B_8002333",
     "bid_number": "GEM/2026/B/8002333",
@@ -2301,7 +1534,7 @@
     "word_count": 39
   },
   {
-    "vector_index": 177,
+    "vector_index": 118,
     "chunk_id": "tender_GEM_2026_B_8002333_tender_GEM_2026_B_8002333_section_001_chunk_00023",
     "tender_id": "tender_GEM_2026_B_8002333",
     "bid_number": "GEM/2026/B/8002333",
@@ -2314,7 +1547,7 @@
     "word_count": 32
   },
   {
-    "vector_index": 178,
+    "vector_index": 119,
     "chunk_id": "tender_GEM_2026_B_8002333_tender_GEM_2026_B_8002333_section_001_chunk_00024",
     "tender_id": "tender_GEM_2026_B_8002333",
     "bid_number": "GEM/2026/B/8002333",
@@ -2327,7 +1560,7 @@
     "word_count": 36
   },
   {
-    "vector_index": 179,
+    "vector_index": 120,
     "chunk_id": "tender_GEM_2026_B_8002333_tender_GEM_2026_B_8002333_section_001_chunk_00025",
     "tender_id": "tender_GEM_2026_B_8002333",
     "bid_number": "GEM/2026/B/8002333",
@@ -2340,7 +1573,7 @@
     "word_count": 91
   },
   {
-    "vector_index": 180,
+    "vector_index": 121,
     "chunk_id": "tender_GEM_2026_B_8002333_tender_GEM_2026_B_8002333_section_001_chunk_00026",
     "tender_id": "tender_GEM_2026_B_8002333",
     "bid_number": "GEM/2026/B/8002333",
@@ -2353,7 +1586,7 @@
     "word_count": 19
   },
   {
-    "vector_index": 181,
+    "vector_index": 122,
     "chunk_id": "tender_GEM_2026_B_8002333_tender_GEM_2026_B_8002333_section_001_chunk_00027",
     "tender_id": "tender_GEM_2026_B_8002333",
     "bid_number": "GEM/2026/B/8002333",
@@ -2366,7 +1599,7 @@
     "word_count": 224
   },
   {
-    "vector_index": 182,
+    "vector_index": 123,
     "chunk_id": "tender_GEM_2026_B_8002333_tender_GEM_2026_B_8002333_section_001_chunk_00028",
     "tender_id": "tender_GEM_2026_B_8002333",
     "bid_number": "GEM/2026/B/8002333",
@@ -2379,7 +1612,7 @@
     "word_count": 194
   },
   {
-    "vector_index": 183,
+    "vector_index": 124,
     "chunk_id": "tender_GEM_2026_B_8002333_tender_GEM_2026_B_8002333_section_001_chunk_00029",
     "tender_id": "tender_GEM_2026_B_8002333",
     "bid_number": "GEM/2026/B/8002333",
@@ -2392,7 +1625,7 @@
     "word_count": 196
   },
   {
-    "vector_index": 184,
+    "vector_index": 125,
     "chunk_id": "tender_GEM_2026_B_8002333_tender_GEM_2026_B_8002333_section_001_chunk_00030",
     "tender_id": "tender_GEM_2026_B_8002333",
     "bid_number": "GEM/2026/B/8002333",
@@ -2405,7 +1638,7 @@
     "word_count": 195
   },
   {
-    "vector_index": 185,
+    "vector_index": 126,
     "chunk_id": "tender_GEM_2026_B_8002333_tender_GEM_2026_B_8002333_section_001_chunk_00031",
     "tender_id": "tender_GEM_2026_B_8002333",
     "bid_number": "GEM/2026/B/8002333",
@@ -2418,7 +1651,7 @@
     "word_count": 184
   },
   {
-    "vector_index": 186,
+    "vector_index": 127,
     "chunk_id": "tender_GEM_2026_B_8002333_tender_GEM_2026_B_8002333_section_001_chunk_00032",
     "tender_id": "tender_GEM_2026_B_8002333",
     "bid_number": "GEM/2026/B/8002333",
@@ -2431,7 +1664,7 @@
     "word_count": 220
   },
   {
-    "vector_index": 187,
+    "vector_index": 128,
     "chunk_id": "tender_GEM_2026_B_8002333_tender_GEM_2026_B_8002333_section_001_chunk_00033",
     "tender_id": "tender_GEM_2026_B_8002333",
     "bid_number": "GEM/2026/B/8002333",
@@ -2444,7 +1677,7 @@
     "word_count": 207
   },
   {
-    "vector_index": 188,
+    "vector_index": 129,
     "chunk_id": "tender_GEM_2026_B_8002333_tender_GEM_2026_B_8002333_section_001_chunk_00034",
     "tender_id": "tender_GEM_2026_B_8002333",
     "bid_number": "GEM/2026/B/8002333",
@@ -2457,7 +1690,7 @@
     "word_count": 183
   },
   {
-    "vector_index": 189,
+    "vector_index": 130,
     "chunk_id": "tender_GEM_2026_B_8002333_tender_GEM_2026_B_8002333_section_001_chunk_00035",
     "tender_id": "tender_GEM_2026_B_8002333",
     "bid_number": "GEM/2026/B/8002333",
@@ -2470,7 +1703,7 @@
     "word_count": 182
   },
   {
-    "vector_index": 190,
+    "vector_index": 131,
     "chunk_id": "tender_GEM_2026_B_8002333_tender_GEM_2026_B_8002333_section_001_chunk_00036",
     "tender_id": "tender_GEM_2026_B_8002333",
     "bid_number": "GEM/2026/B/8002333",
