@@ -219,9 +219,11 @@ def get_notification_type(days_left):
     return None
 
 def check_and_create_notifications(user_id):
-    """
-    Check tender closing dates and create due notifications.
-    Duplicate notifications are prevented by the database.
+    """Create due reminders and return only notifications for active tenders.
+
+    Notifications are stored separately from tender records, so remove stale
+    notifications when their tender has been removed from the active tender
+    list or its closing date has passed.
     """
     logger.info("Checking tender notifications")
     from datetime import date, datetime
@@ -229,48 +231,62 @@ def check_and_create_notifications(user_id):
     conn = sqlite3.connect(AUTH_DB)
     cursor = conn.cursor()
 
+    # TENDERS is loaded from the production chunks file during core startup.
+    # Its keys are the GeM bid numbers that are still active in the system.
+    active_tender_ids = set(TENDERS.keys())
+
+    # Purge notifications whose tender no longer exists in the active set.
+    # If the active set is empty, avoid deleting everything blindly: it can
+    # also mean the production chunks file could not be loaded.
+    if active_tender_ids:
+        placeholders = ",".join("?" for _ in active_tender_ids)
+        cursor.execute(
+            f"DELETE FROM notifications WHERE tender_id NOT IN ({placeholders})",
+            tuple(active_tender_ids),
+        )
+
     cursor.execute("""
         SELECT tender_id, name, closing_date
         FROM tenders
         WHERE closing_date IS NOT NULL
           AND closing_date != ''
     """)
+    database_tenders = cursor.fetchall()
 
-    tenders = cursor.fetchall()
+    # Only create notifications for tenders that remain active.
+    tenders = [
+        row for row in database_tenders
+        if row[0] in active_tender_ids
+    ]
 
     today = date.today()
 
     for tender_id, tender_name, closing_date in tenders:
-
         try:
-            closing = datetime.strptime(
-                closing_date,
-                "%Y-%m-%d"
-            ).date()
-        except ValueError:
+            closing = datetime.strptime(str(closing_date).strip(), "%Y-%m-%d").date()
+        except (TypeError, ValueError):
             continue
 
         days_left = (closing - today).days
-        notification_type = get_notification_type(days_left)
 
+        # Remove all existing reminders for a tender whose closing date passed.
+        if days_left < 0:
+            cursor.execute(
+                "DELETE FROM notifications WHERE tender_id = ?",
+                (tender_id,),
+            )
+            continue
+
+        notification_type = get_notification_type(days_left)
         if notification_type is None:
             continue
 
         if days_left == 0:
-            message = (
-                f"🚨 {tender_id} — {tender_name} "
-                f"closes TODAY."
-            )
+            message = f"🚨 {tender_id} — {tender_name} closes TODAY."
         elif days_left == 1:
-            message = (
-                f"⚠️ {tender_id} — {tender_name} "
-                f"closes TOMORROW."
-            )
+            message = f"⚠️ {tender_id} — {tender_name} closes TOMORROW."
         else:
-            message = (
-                f"⚠️ {tender_id} — {tender_name} "
-                f"closes in {days_left} days."
-            )
+            message = f"⚠️ {tender_id} — {tender_name} closes in {days_left} days."
 
         cursor.execute("""
             INSERT OR IGNORE INTO notifications
@@ -290,6 +306,7 @@ def check_and_create_notifications(user_id):
             datetime.now().isoformat(timespec="seconds")
         ))
 
+    # Commit both new reminders and stale/expired notification deletions.
     conn.commit()
 
     cursor.execute("""
@@ -306,7 +323,6 @@ def check_and_create_notifications(user_id):
     """, (user_id,))
 
     notifications = cursor.fetchall()
-
     conn.close()
     logger.info("Tender notification check completed")
 
@@ -696,7 +712,6 @@ PRODUCTION_MAPPING = PROCESSED_DIR / "embeddings" / "chunk_mapping.json"
 
 PRODUCTION_EMBEDDINGS = PROCESSED_DIR / "embeddings" / "embeddings.npy"
 
-PRODUCTION_FAISS = PROCESSED_DIR / "vector_store" / "faiss.index"
 
 UPLOAD_WORK_DIR = PROCESSED_DIR / "upload_work"
 
@@ -897,85 +912,258 @@ def save_tender_records(records):
 
 
 def refresh_retriever_cache():
-    """Force the retriever to reload the newly committed artifacts."""
+    """Clear file-backed retriever caches after a ChromaDB ingestion."""
     try:
         import src.retrieval.retriever as retriever_module
 
         retriever_module._CHUNKS = None
+        retriever_module._CHUNKS_MTIME = None
         retriever_module._MAPPING = None
-        retriever_module._FAISS_INDEX = None
 
-        print(
-            "[DEBUG] Retriever cache cleared after tender indexing."
-        )
-
+        logger.info("Retriever caches cleared after ChromaDB tender indexing.")
     except Exception as exc:
         raise RuntimeError(
             f"Tender was indexed, but retriever refresh failed: {exc}"
         ) from exc
 
-def commit_incremental_artifacts(staging_dir):
-    """Back up and replace production artifacts only after validation succeeds."""
-    source_files = {
-        "chunks": staging_dir / "chunks.json",
-        "mapping": staging_dir / "chunk_mapping.json",
-        "embeddings": staging_dir / "embeddings.npy",
-        "faiss": staging_dir / "faiss.index",
-    }
 
-    missing = [str(path) for path in source_files.values() if not path.is_file()]
-    if missing:
+def _load_json_file(path):
+    with Path(path).open("r", encoding="utf-8") as handle:
+        return json.load(handle)
+
+
+def _save_json_file(path, data):
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("w", encoding="utf-8") as handle:
+        json.dump(data, handle, ensure_ascii=False, indent=2)
+        handle.flush()
+
+
+def _resolve_chunk_bid_number(chunk):
+    """Resolve the GeM bid number used by ChromaDB's metadata filter."""
+    for key in ("bid_number", "bid_id", "bid_no"):
+        value = str(chunk.get(key) or "").strip().upper()
+        if re.search(r"GEM\s*/\s*\d{4}\s*/\s*B\s*/\s*\d+", value, re.I):
+            match = re.search(r"GEM\s*/\s*\d{4}\s*/\s*B\s*/\s*\d+", value, re.I)
+            return re.sub(r"\s+", "", match.group(0)).upper()
+
+    text_value = " ".join(
+        str(chunk.get(key) or "") for key in ("text", "tender_id", "source")
+    )
+    match = re.search(r"GEM\s*/\s*\d{4}\s*/\s*B\s*/\s*\d+", text_value, re.I)
+    if match:
+        return re.sub(r"\s+", "", match.group(0)).upper()
+    return ""
+
+
+def _chroma_metadata(chunk, vector_index):
+    """Create Chroma-compatible scalar metadata for one tender chunk."""
+    metadata = {"vector_index": int(vector_index)}
+    for field in (
+        "tender_id", "bid_number", "section_id", "section_title",
+        "subsection_id", "subsection_title", "page_start", "page_end",
+        "word_count",
+    ):
+        value = chunk.get(field)
+        if isinstance(value, (str, int, float, bool)) and value is not None:
+            metadata[field] = value
+
+    bid_number = _resolve_chunk_bid_number(chunk)
+    if not bid_number:
+        raise ValueError(
+            f"Cannot determine GeM bid_number for chunk {chunk.get('chunk_id')!r}; "
+            "ChromaDB retrieval filters by bid_number."
+        )
+    metadata["bid_number"] = bid_number
+    return metadata
+
+
+def commit_chroma_artifacts(staging_dir, new_chunks, new_mapping, new_embeddings):
+    """Append new chunks to local ChromaDB and aligned source artifacts safely."""
+    import numpy as np
+    from src.vector_store.chroma_store import get_chroma_collection
+
+    for path in (PRODUCTION_CHUNKS, PRODUCTION_MAPPING, PRODUCTION_EMBEDDINGS):
+        if not path.is_file():
+            raise RuntimeError(f"Required production artifact is missing: {path}")
+
+    chunks_root = _load_json_file(PRODUCTION_CHUNKS)
+    existing_chunks = read_chunks_file(PRODUCTION_CHUNKS)
+    existing_mapping = _load_json_file(PRODUCTION_MAPPING)
+    existing_embeddings = np.load(PRODUCTION_EMBEDDINGS, allow_pickle=False).astype(
+        np.float32, copy=False
+    )
+    new_embeddings = np.asarray(new_embeddings, dtype=np.float32)
+
+    if not isinstance(existing_mapping, list) or len(existing_mapping) != len(existing_chunks):
+        raise RuntimeError("Production chunks.json and chunk_mapping.json are not aligned.")
+    if existing_embeddings.ndim != 2 or existing_embeddings.shape[0] != len(existing_chunks):
+        raise RuntimeError("Production chunks.json and embeddings.npy are not aligned.")
+    if new_embeddings.ndim != 2 or new_embeddings.shape[0] != len(new_chunks):
+        raise RuntimeError("New chunks and new embeddings are not aligned.")
+    if existing_embeddings.shape[1] != 768 or new_embeddings.shape[1] != 768:
         raise RuntimeError(
-            "Incremental pipeline completed without all expected artifacts:\n"
-            + "\n".join(missing)
+            "Embedding dimension must be 768 for the configured Jina model; "
+            f"existing={existing_embeddings.shape}, new={new_embeddings.shape}."
+        )
+    if not np.isfinite(new_embeddings).all():
+        raise RuntimeError("New embeddings contain NaN or infinity.")
+    if len(new_chunks) != len(new_mapping):
+        raise RuntimeError("New chunks and new chunk_mapping.json are not aligned.")
+
+    existing_ids = [str(c.get("chunk_id") or "").strip() for c in existing_chunks]
+    new_ids = [str(c.get("chunk_id") or "").strip() for c in new_chunks]
+    if any(not item for item in existing_ids + new_ids):
+        raise RuntimeError("A chunk is missing chunk_id; refusing to update ChromaDB.")
+    if len(existing_ids) != len(set(existing_ids)):
+        raise RuntimeError("Duplicate chunk IDs exist in production chunks.json.")
+    if len(new_ids) != len(set(new_ids)):
+        raise RuntimeError("Duplicate chunk IDs exist in the new tender chunks.")
+    collision = set(existing_ids).intersection(new_ids)
+    if collision:
+        raise RuntimeError(
+            "New tender contains chunk IDs already present in production: "
+            + ", ".join(sorted(collision)[:10])
         )
 
-    for path in (
-        PRODUCTION_CHUNKS,
-        PRODUCTION_MAPPING,
-        PRODUCTION_EMBEDDINGS,
-        PRODUCTION_FAISS,
-    ):
-        if not path.is_file():
-            raise RuntimeError(f"Production artifact is missing: {path}")
+    collection = get_chroma_collection()
+    if existing_ids:
+        # Ensure this local collection contains the active source chunks before appending.
+        found_ids = set()
+        batch_size = 500
+        for offset in range(0, len(existing_ids), batch_size):
+            result = collection.get(ids=existing_ids[offset:offset + batch_size], include=[])
+            found_ids.update(result.get("ids", []))
+        missing_ids = set(existing_ids) - found_ids
+        if missing_ids:
+            raise RuntimeError(
+                f"Local ChromaDB is missing {len(missing_ids)} existing chunk IDs. "
+                "No upload changes were committed. Verify the collection/database before retrying."
+            )
 
-    timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
-    backup_dir = BACKUP_DIR / timestamp
-    backup_dir.mkdir(parents=True, exist_ok=True)
+    already_in_chroma = set()
+    for offset in range(0, len(new_ids), 500):
+        result = collection.get(ids=new_ids[offset:offset + 500], include=[])
+        already_in_chroma.update(result.get("ids", []))
+    if already_in_chroma:
+        raise RuntimeError(
+            "Some new chunk IDs already exist in ChromaDB: "
+            + ", ".join(sorted(already_in_chroma)[:10])
+        )
 
-    for path in (
-        PRODUCTION_CHUNKS,
-        PRODUCTION_MAPPING,
-        PRODUCTION_EMBEDDINGS,
-        PRODUCTION_FAISS,
-    ):
+    offset = len(existing_chunks)
+    shifted_mapping = []
+    for index, item in enumerate(new_mapping):
+        if not isinstance(item, dict) or item.get("chunk_id") != new_ids[index]:
+            raise RuntimeError(f"New mapping/chunk ID mismatch at position {index}.")
+        shifted = dict(item)
+        shifted["vector_index"] = offset + index
+        shifted_mapping.append(shifted)
+
+    combined_chunks = list(existing_chunks) + [dict(chunk) for chunk in new_chunks]
+    combined_mapping = [dict(item) for item in existing_mapping] + shifted_mapping
+    combined_embeddings = np.concatenate(
+        [existing_embeddings, new_embeddings], axis=0
+    ).astype(np.float32, copy=False)
+
+    for index, chunk in enumerate(combined_chunks):
+        chunk["vector_index"] = index
+    for index, item in enumerate(combined_mapping):
+        item["vector_index"] = index
+
+    if not (len(combined_chunks) == len(combined_mapping) == combined_embeddings.shape[0]):
+        raise RuntimeError("Combined chunks, mappings, and embeddings are not aligned.")
+
+    ids, documents, metadatas = [], [], []
+    for index, chunk in enumerate(new_chunks):
+        chunk_id = new_ids[index]
+        document = chunk.get("text")
+        if not isinstance(document, str) or not document.strip():
+            raise RuntimeError(f"New chunk {chunk_id} has no searchable text.")
+        ids.append(chunk_id)
+        documents.append(document)
+        metadatas.append(_chroma_metadata(chunk, offset + index))
+
+    # Preserve any extra top-level keys in dictionary-form chunks.json.
+    if isinstance(chunks_root, dict):
+        combined_root = dict(chunks_root)
+        if isinstance(combined_root.get("chunks"), list):
+            combined_root["chunks"] = combined_chunks
+        elif isinstance(combined_root.get("data"), list):
+            combined_root["data"] = combined_chunks
+        else:
+            combined_root["chunks"] = combined_chunks
+    else:
+        combined_root = combined_chunks
+
+    timestamp = datetime.now().strftime("%Y%m%d_%H%M%S_%f")
+    backup_dir = BACKUP_DIR / f"chroma_upload_{timestamp}"
+    backup_dir.mkdir(parents=True, exist_ok=False)
+    for path in (PRODUCTION_CHUNKS, PRODUCTION_MAPPING, PRODUCTION_EMBEDDINGS):
         shutil.copy2(path, backup_dir / path.name)
 
-    replacements = [
-        (source_files["chunks"], PRODUCTION_CHUNKS),
-        (source_files["mapping"], PRODUCTION_MAPPING),
-        (source_files["embeddings"], PRODUCTION_EMBEDDINGS),
-        (source_files["faiss"], PRODUCTION_FAISS),
-    ]
-
+    temp_chunks = PRODUCTION_CHUNKS.with_name(PRODUCTION_CHUNKS.name + ".chroma.tmp")
+    temp_mapping = PRODUCTION_MAPPING.with_name(PRODUCTION_MAPPING.name + ".chroma.tmp")
+    temp_embeddings = PRODUCTION_EMBEDDINGS.with_name(PRODUCTION_EMBEDDINGS.name + ".chroma.tmp")
+    inserted_ids = []
     try:
-        for source, destination in replacements:
-            destination.parent.mkdir(parents=True, exist_ok=True)
-            shutil.copy2(source, destination)
+        _save_json_file(temp_chunks, combined_root)
+        _save_json_file(temp_mapping, combined_mapping)
+        with temp_embeddings.open("wb") as handle:
+            np.save(handle, combined_embeddings)
+            handle.flush()
+
+        # Upsert only new records. IDs are pre-validated as absent above.
+        for start in range(0, len(ids), 100):
+            end = min(start + 100, len(ids))
+            # Record the batch before the call so rollback also covers a partially
+            # completed upsert if ChromaDB raises during the operation.
+            inserted_ids.extend(ids[start:end])
+            collection.upsert(
+                ids=ids[start:end],
+                documents=documents[start:end],
+                metadatas=metadatas[start:end],
+                embeddings=new_embeddings[start:end].tolist(),
+            )
+
+        # Verify every new ID is persisted before publishing the aligned files.
+        persisted = set()
+        for start in range(0, len(ids), 500):
+            result = collection.get(ids=ids[start:start + 500], include=[])
+            persisted.update(result.get("ids", []))
+        if persisted != set(ids):
+            raise RuntimeError("ChromaDB verification failed after inserting new chunks.")
+        expected_collection_count = len(combined_chunks)
+        actual_collection_count = collection.count()
+        if actual_collection_count != expected_collection_count:
+            raise RuntimeError(
+                "ChromaDB/source artifact count mismatch after insertion: "
+                f"collection={actual_collection_count}, source_chunks={expected_collection_count}."
+            )
+
+        temp_chunks.replace(PRODUCTION_CHUNKS)
+        temp_mapping.replace(PRODUCTION_MAPPING)
+        temp_embeddings.replace(PRODUCTION_EMBEDDINGS)
     except Exception:
-        # Restore the previous production state if the commit itself fails.
-        for path in (
-            PRODUCTION_CHUNKS,
-            PRODUCTION_MAPPING,
-            PRODUCTION_EMBEDDINGS,
-            PRODUCTION_FAISS,
-        ):
+        # Best-effort rollback of the newly inserted Chroma records and source files.
+        if inserted_ids:
+            try:
+                collection.delete(ids=inserted_ids)
+            except Exception:
+                logger.exception("Could not roll back newly inserted ChromaDB IDs")
+        for path in (PRODUCTION_CHUNKS, PRODUCTION_MAPPING, PRODUCTION_EMBEDDINGS):
             backup = backup_dir / path.name
             if backup.exists():
                 shutil.copy2(backup, path)
+        for temp_path in (temp_chunks, temp_mapping, temp_embeddings):
+            try:
+                temp_path.unlink(missing_ok=True)
+            except OSError:
+                pass
         raise
 
-    return backup_dir
+    return backup_dir, len(combined_chunks), collection.count()
 
 def process_uploaded_tender(pdf_path):
     """
@@ -998,17 +1186,12 @@ def process_uploaded_tender(pdf_path):
 
     staging_root.mkdir(parents=True, exist_ok=True)
 
-    # Verify all production inputs before starting.
-    required_production = [
-        PRODUCTION_CHUNKS,
-        PRODUCTION_MAPPING,
-        PRODUCTION_EMBEDDINGS,
-        PRODUCTION_FAISS,
-    ]
-    missing = [str(p) for p in required_production if not p.is_file()]
+    # Verify the source artifacts required to keep retrieval data aligned.
+    required_production = [PRODUCTION_CHUNKS, PRODUCTION_MAPPING, PRODUCTION_EMBEDDINGS]
+    missing = [str(path) for path in required_production if not path.is_file()]
     if missing:
         raise RuntimeError(
-            "Cannot perform incremental indexing because these production "
+            "Cannot perform ChromaDB incremental indexing because these source "
             "artifacts are missing:\n" + "\n".join(missing)
         )
 
@@ -1028,7 +1211,7 @@ def process_uploaded_tender(pdf_path):
         if not layout_file.is_file():
             raise RuntimeError(f"Layout output was not created: {layout_file}")
 
-        # 2. Section detection -- creates stable tender_GEM_... IDs.
+        # 2. Section detection.
         run_pipeline_command(
             [
                 sys.executable,
@@ -1039,7 +1222,7 @@ def process_uploaded_tender(pdf_path):
             "Section detection",
         )
 
-        # 3. GLiNER.
+        # 3. GLiNER entity extraction.
         run_pipeline_command(
             [
                 sys.executable,
@@ -1050,7 +1233,7 @@ def process_uploaded_tender(pdf_path):
             "Entity extraction",
         )
 
-        # 4. Metadata.
+        # 4. Metadata generation.
         run_pipeline_command(
             [
                 sys.executable,
@@ -1087,89 +1270,52 @@ def process_uploaded_tender(pdf_path):
             "Embedding generation",
         )
 
-        # 7. Incrementally append to the existing production index.
-        incremental_dir.mkdir(parents=True, exist_ok=True)
-        output_chunks = incremental_dir / "chunks.json"
-        output_mapping = incremental_dir / "chunk_mapping.json"
-        output_embeddings = incremental_dir / "embeddings.npy"
-        output_faiss = incremental_dir / "faiss.index"
-
-        run_pipeline_command(
-            [
-                sys.executable,
-                str(PIPELINE_SCRIPTS["incremental"]),
-                "--existing-chunks", str(PRODUCTION_CHUNKS),
-                "--existing-mapping", str(PRODUCTION_MAPPING),
-                "--existing-embeddings", str(PRODUCTION_EMBEDDINGS),
-                "--existing-faiss", str(PRODUCTION_FAISS),
-                "--new-chunks", str(chunks_file),
-                "--new-mapping", str(new_mapping_file),
-                "--new-embeddings", str(new_embeddings_file),
-                "--output-chunks", str(output_chunks),
-                "--output-mapping", str(output_mapping),
-                "--output-embeddings", str(output_embeddings),
-                "--output-faiss", str(output_faiss),
-            ],
-            "Incremental FAISS update",
-        )
-
-        # 8. Validate the generated combined artifacts before committing.
-        final_chunks = read_chunks_file(output_chunks)
-        if not final_chunks:
-            raise RuntimeError("Final incremental chunks.json is empty.")
-
-        import numpy as np
-        import faiss
-
-        final_embeddings = np.load(output_embeddings)
-        final_index = faiss.read_index(str(output_faiss))
-
-        if len(final_chunks) != len(final_embeddings):
-            raise RuntimeError(
-                f"Final count mismatch: {len(final_chunks)} chunks vs "
-                f"{len(final_embeddings)} embeddings."
-            )
-
-        if len(final_chunks) != final_index.ntotal:
-            raise RuntimeError(
-                f"Final count mismatch: {len(final_chunks)} chunks vs "
-                f"{final_index.ntotal} FAISS vectors."
-            )
-
-        # 9. Validate records from the NEW chunks before changing production.
-        # This prevents a missing/unrecognized bid ID from committing FAISS files.
         new_chunks = read_chunks_file(chunks_file)
+        new_mapping = _load_json_file(new_mapping_file)
+        import numpy as np
+        new_embeddings = np.load(new_embeddings_file, allow_pickle=False).astype(
+            np.float32, copy=False
+        )
+        if not new_chunks:
+            raise RuntimeError("The uploaded PDF produced no chunks.")
+        if not isinstance(new_mapping, list):
+            raise RuntimeError("New chunk_mapping.json must contain a list.")
+        if len(new_chunks) != len(new_mapping) or len(new_chunks) != new_embeddings.shape[0]:
+            raise RuntimeError(
+                "New chunks, mappings, and embeddings have different counts: "
+                f"{len(new_chunks)}, {len(new_mapping)}, {new_embeddings.shape[0]}."
+            )
+
+        # Validate the new tender's bid number before touching production data.
         records = extract_tender_records_from_chunks(new_chunks)
         if not records:
-            # Keep the staged run for diagnosis; production artifacts are untouched.
             raise RuntimeError(
-                "No GeM bid number could be extracted from the newly generated "
-                f"chunks at {chunks_file}. Production artifacts were not changed. "
-                "Inspect this staged chunks.json and confirm the bid number is "
-                "present in the PDF text or chunk metadata."
+                "No GeM bid number could be extracted from the newly generated chunks. "
+                f"Inspect {chunks_file} and confirm the bid number is present."
             )
-
         for record in records:
             record["pdf_path"] = str(pdf_path)
 
-        # 10. Commit only after the combined index AND the tender record validate.
-        backup_dir = commit_incremental_artifacts(incremental_dir)
+        # Append the new records to local ChromaDB and aligned source artifacts.
+        backup_dir, final_chunk_count, chroma_count = commit_chroma_artifacts(
+            staging_root, new_chunks, new_mapping, new_embeddings
+        )
 
-        # 11. Update the existing tender database from the validated new records.
         save_tender_records(records)
         refresh_retriever_cache()
         logger.info(
-            "Uploaded tender processing completed: %d tender record(s), "
-            "%d new chunk(s), %d total chunk(s), %d FAISS vector(s)",
-            len(records), len(read_chunks_file(chunks_file)),
-            len(final_chunks), int(final_index.ntotal)
+            "Uploaded tender processing completed using local ChromaDB: "
+            "%d tender record(s), %d new chunk(s), %d total source chunk(s), "
+            "%d ChromaDB record(s)",
+            len(records), len(new_chunks), final_chunk_count, chroma_count,
         )
 
         return {
             "records": records,
-            "new_chunks": len(read_chunks_file(chunks_file)),
-            "final_chunks": len(final_chunks),
-            "final_vectors": int(final_index.ntotal),
+            "new_chunks": len(new_chunks),
+            "final_chunks": final_chunk_count,
+            "final_vectors": chroma_count,
+            "vector_store": "local_chromadb",
             "backup_dir": str(backup_dir),
             "staging_dir": str(staging_root),
         }

@@ -1,22 +1,16 @@
 """
-Remove expired tenders from the shared TenderIQ dataset, with strict alignment checks.
+Remove expired tenders from the local ChromaDB collection and aligned source artifacts.
 
-A tender is considered expired when its Bid End Date/Time is earlier than
-the current machine-local time. The script removes every chunk belonging to
-that bid from:
-    data/processed/chunks/chunks.json
-    data/processed/embeddings/chunk_mapping.json
-    data/processed/embeddings/embeddings.npy
-    data/processed/vector_store/faiss.index
+A tender is expired when its Bid End Date/Time is earlier than the machine-local time.
+This script removes matching chunk IDs from:
+  - data/vector_db/chroma (collection: tender_chunks)
+  - data/processed/chunks/chunks.json
+  - data/processed/embeddings/chunk_mapping.json
+  - data/processed/embeddings/embeddings.npy
 
-Before modifying production files, it creates a timestamped backup of all
-four artifacts under data/processed/backups/expired_cleanup_<timestamp>/.
-
-Run from the project root:
-    python src/pipeline/cleanup_expired_tenders.py
-
-Dry-run (reports what would be removed, without changing files):
-    python src/pipeline/cleanup_expired_tenders.py --dry-run
+Run from project root:
+  python src/pipeline/cleanup_expired_tenders.py --dry-run
+  python src/pipeline/cleanup_expired_tenders.py
 """
 
 from __future__ import annotations
@@ -30,27 +24,23 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any
 
-import faiss
 import numpy as np
 
-
-# This file is expected to be located at <project-root>/src/pipeline/.
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
+if str(PROJECT_ROOT) not in sys.path:
+    sys.path.insert(0, str(PROJECT_ROOT))
 
 CHUNKS_FILE = PROJECT_ROOT / "data/processed/chunks/chunks.json"
 MAPPING_FILE = PROJECT_ROOT / "data/processed/embeddings/chunk_mapping.json"
 EMBEDDINGS_FILE = PROJECT_ROOT / "data/processed/embeddings/embeddings.npy"
-FAISS_FILE = PROJECT_ROOT / "data/processed/vector_store/faiss.index"
 BACKUP_ROOT = PROJECT_ROOT / "data/processed/backups"
-
 EXPECTED_DIMENSION = 768
 BID_END_FIELD_NAMES = {
-    "bid end date time",
     "bid end date",
+    "bid end date time",
     "bid closing date",
     "bid closing date time",
 }
-
 
 def normalize_field_name(value: Any) -> str:
     """Normalize field names so small punctuation/capitalization differences match."""
@@ -267,25 +257,27 @@ def create_backup(paths: list[Path]) -> Path:
     return backup_dir
 
 
+
 def cleanup_expired_tenders(
     *,
     dry_run: bool = False,
     chunks_path: Path = CHUNKS_FILE,
     mapping_path: Path = MAPPING_FILE,
     embeddings_path: Path = EMBEDDINGS_FILE,
-    faiss_path: Path = FAISS_FILE,
 ) -> dict:
-    """Remove expired tender records from all four aligned production artifacts."""
-    paths = [chunks_path, mapping_path, embeddings_path, faiss_path]
+    """Remove expired tender chunks from ChromaDB and aligned source artifacts."""
+    from src.vector_store.chroma_store import get_chroma_collection
+
+    paths = [chunks_path, mapping_path, embeddings_path]
     missing = [str(path) for path in paths if not path.is_file()]
     if missing:
         raise FileNotFoundError(
-            "Cannot clean expired tenders because required artifacts are missing:\n"
-            + "\n".join(missing)
+            "Cannot clean expired tenders because required artifacts are missing:\\n"
+            + "\\n".join(missing)
         )
 
     print("=" * 78)
-    print("TENDERIQ EXPIRED-TENDER CLEANUP")
+    print("TENDERIQ CHROMADB EXPIRED-TENDER CLEANUP")
     print("=" * 78)
     now = datetime.now()
     print(f"Current local time: {now:%Y-%m-%d %H:%M:%S}")
@@ -303,183 +295,88 @@ def cleanup_expired_tenders(
             f"Expected {EXPECTED_DIMENSION}-dimensional embeddings; got {embeddings.shape[1]}."
         )
 
-    index = faiss.read_index(str(faiss_path))
-
-    # Never risk editing an inconsistent dataset.
     if len(chunks) != len(mapping):
-        raise ValueError(
-            f"Chunk/mapping count mismatch: {len(chunks)} chunks vs {len(mapping)} mappings."
-        )
+        raise ValueError(f"Chunk/mapping count mismatch: {len(chunks)} vs {len(mapping)}.")
     if len(chunks) != embeddings.shape[0]:
-        raise ValueError(
-            f"Chunk/embedding count mismatch: {len(chunks)} chunks vs {embeddings.shape[0]} rows."
-        )
-    if len(chunks) != index.ntotal:
-        raise ValueError(
-            f"Chunk/FAISS count mismatch: {len(chunks)} chunks vs {index.ntotal} vectors."
-        )
-    if index.d != embeddings.shape[1]:
-        raise ValueError(
-            f"FAISS/embedding dimension mismatch: {index.d} vs {embeddings.shape[1]}."
-        )
+        raise ValueError(f"Chunk/embedding count mismatch: {len(chunks)} vs {embeddings.shape[0]}.")
 
-    # Verify that FAISS row i is the same vector as embeddings.npy row i.
-    # Counts and dimensions alone cannot guarantee row alignment.
-    try:
-        indexed_vectors = index.reconstruct_n(0, index.ntotal)
-    except Exception as exc:
-        raise ValueError(
-            "Cannot verify FAISS vector order/content; refusing to modify the dataset."
-        ) from exc
-
-    expected_vectors = np.asarray(embeddings, dtype=np.float32)
-    if indexed_vectors.shape != expected_vectors.shape or not np.allclose(
-        indexed_vectors, expected_vectors, rtol=1e-4, atol=1e-5
-    ):
-        raise ValueError(
-            "FAISS vectors do not match embeddings.npy row-by-row. "
-            "No files were changed; verify/rebuild the index before cleanup."
-        )
-
-    # Ensure mapping rows identify the vector rows and every vector index exists once.
-    mapping_by_index: dict[int, dict] = {}
-    for item in mapping:
-        try:
-            vector_index = int(item["vector_index"])
-        except (KeyError, TypeError, ValueError):
-            raise ValueError(f"Invalid vector_index in mapping record: {item!r}")
-        if vector_index in mapping_by_index:
-            raise ValueError(f"Duplicate vector_index in mapping: {vector_index}")
-        mapping_by_index[vector_index] = item
-
-    expected_indices = set(range(len(mapping)))
-    if set(mapping_by_index) != expected_indices:
-        raise ValueError("chunk_mapping.json vector_index values must be exactly 0..N-1.")
-
+    # Validate unique IDs and exact chunk/mapping alignment before touching ChromaDB.
     chunk_by_id: dict[str, dict] = {}
     for chunk in chunks:
         chunk_id = str(chunk.get("chunk_id") or "").strip()
         if not chunk_id:
-            raise ValueError("A chunk is missing chunk_id; refusing to risk deleting wrong vectors.")
+            raise ValueError("A chunk is missing chunk_id; refusing cleanup.")
         if chunk_id in chunk_by_id:
             raise ValueError(f"Duplicate chunk_id in chunks.json: {chunk_id}")
         chunk_by_id[chunk_id] = chunk
 
-    mapping_chunk_ids = [
-        str(item.get("chunk_id") or "").strip() for item in mapping
-    ]
-    if any(not chunk_id for chunk_id in mapping_chunk_ids):
-        raise ValueError("A mapping entry is missing chunk_id; refusing cleanup.")
-    if len(set(mapping_chunk_ids)) != len(mapping_chunk_ids):
-        raise ValueError("Duplicate chunk_id in chunk_mapping.json; refusing cleanup.")
-    if set(mapping_chunk_ids) != set(chunk_by_id):
-        raise ValueError(
-            "The chunk IDs in chunks.json and chunk_mapping.json do not match "
-            "exactly; no files were changed."
-        )
+    mapping_by_index: dict[int, dict] = {}
+    mapping_ids = []
+    for item in mapping:
+        try:
+            idx = int(item["vector_index"])
+        except (KeyError, TypeError, ValueError) as exc:
+            raise ValueError(f"Invalid vector_index in mapping record: {item!r}") from exc
+        if idx in mapping_by_index:
+            raise ValueError(f"Duplicate vector_index in mapping: {idx}")
+        mapping_by_index[idx] = item
+        chunk_id = str(item.get("chunk_id") or "").strip()
+        if not chunk_id:
+            raise ValueError("A mapping entry is missing chunk_id.")
+        mapping_ids.append(chunk_id)
 
-    # Map each tender to its bid end date. Missing dates are not treated as expired.
+    if set(mapping_by_index) != set(range(len(mapping))):
+        raise ValueError("Mapping vector_index values must be exactly 0..N-1.")
+    if len(set(mapping_ids)) != len(mapping_ids) or set(mapping_ids) != set(chunk_by_id):
+        raise ValueError("Chunk IDs in chunks.json and chunk_mapping.json do not match exactly.")
+
     expiry_by_tender, expired_keys = build_expiry_map(chunks, now)
-
-    print(f"Total chunks before cleanup : {len(chunks)}")
+    print(f"Chunks before cleanup       : {len(chunks)}")
     print(f"Tenders with readable dates : {len(expiry_by_tender)}")
-    print(f"Expired tenders detected   : {len(expired_keys)}")
-
+    print(f"Expired tenders detected    : {len(expired_keys)}")
     for key in sorted(expiry_by_tender):
         expiry = expiry_by_tender[key]
         status = "EXPIRED" if key in expired_keys else "ACTIVE"
         print(f"  [{status}] {key} — bid end: {expiry:%Y-%m-%d %H:%M:%S}")
 
     if not expired_keys:
-        print("No expired tenders found. The four main files were not changed.")
+        print("No expired tenders found. No data was changed.")
         return {
-            "expired_tenders": [],
-            "removed_chunks": 0,
-            "remaining_chunks": len(chunks),
-            "dry_run": dry_run,
-            "backup_dir": None,
+            "expired_tenders": [], "removed_chunks": 0,
+            "remaining_chunks": len(chunks), "dry_run": dry_run, "backup_dir": None,
         }
 
-    # Associate every vector/mapping with the corresponding chunk, then preserve
-    # the vector order. This avoids accidentally deleting the wrong embedding.
-    retained_mapping: list[dict] = []
-    retained_chunks: list[dict] = []
-    retained_row_indices: list[int] = []
-    removed_chunk_ids: set[str] = set()
-
+    retained_chunks, retained_mapping, retained_rows = [], [], []
+    removed_ids = set()
     for old_index in range(len(mapping)):
         item = mapping_by_index[old_index]
         chunk_id = str(item.get("chunk_id") or "").strip()
-        chunk = chunk_by_id.get(chunk_id)
-        if chunk is None:
-            raise ValueError(
-                f"Mapping references chunk_id {chunk_id!r}, which is missing from chunks.json."
-            )
-
-        key = chunk_tender_key(chunk) or chunk_tender_key(item)
-        if key in expired_keys:
-            removed_chunk_ids.add(chunk_id)
+        chunk = chunk_by_id[chunk_id]
+        tender_key = chunk_tender_key(chunk) or chunk_tender_key(item)
+        if tender_key in expired_keys:
+            removed_ids.add(chunk_id)
             continue
-
-        retained_row_indices.append(old_index)
         retained_chunks.append(chunk)
         retained_mapping.append(dict(item))
+        retained_rows.append(old_index)
 
     removed_count = len(chunks) - len(retained_chunks)
-    if removed_count == 0:
-        print(
-            "Expired bids were detected, but no mapping rows matched them. "
-            "No files were changed; check bid_number/source.document fields."
-        )
+    if not removed_count:
+        print("Expired bids were detected but no matching mapping rows were found. No data changed.")
         return {
-            "expired_tenders": sorted(expired_keys),
-            "removed_chunks": 0,
-            "remaining_chunks": len(chunks),
-            "dry_run": dry_run,
-            "backup_dir": None,
+            "expired_tenders": sorted(expired_keys), "removed_chunks": 0,
+            "remaining_chunks": len(chunks), "dry_run": dry_run, "backup_dir": None,
         }
 
-    # Keep embeddings in the exact same order as the retained mapping rows.
-    if retained_row_indices:
-        retained_embeddings = np.asarray(
-            embeddings[retained_row_indices], dtype=np.float32
-        )
-    else:
-        retained_embeddings = np.empty((0, embeddings.shape[1]), dtype=np.float32)
-
-    # The project indexer uses IndexFlatIP over normalized 768-d BGE embeddings.
-    # Rebuild rather than relying on remove_ids support or stale internal IDs.
-    rebuilt_index = faiss.IndexFlatIP(embeddings.shape[1])
-    if len(retained_embeddings):
-        rebuilt_index.add(np.ascontiguousarray(retained_embeddings, dtype=np.float32))
-
-    # Reassign indices consistently in both JSON files.
+    retained_embeddings = (
+        np.asarray(embeddings[retained_rows], dtype=np.float32)
+        if retained_rows else np.empty((0, embeddings.shape[1]), dtype=np.float32)
+    )
     for new_index, item in enumerate(retained_mapping):
         item["vector_index"] = new_index
     for new_index, chunk in enumerate(retained_chunks):
         chunk["vector_index"] = new_index
 
-    if len(retained_chunks) != len(retained_mapping):
-        raise RuntimeError("Internal cleanup error: retained chunk/mapping counts differ.")
-    if len(retained_chunks) != retained_embeddings.shape[0]:
-        raise RuntimeError("Internal cleanup error: retained chunk/embedding counts differ.")
-    if len(retained_chunks) != rebuilt_index.ntotal:
-        raise RuntimeError("Internal cleanup error: retained chunk/FAISS counts differ.")
-
-    if dry_run:
-        print()
-        print(f"DRY RUN: would remove {removed_count} chunks.")
-        print(f"Chunks remaining: {len(retained_chunks)}")
-        print("No files were changed.")
-        return {
-            "expired_tenders": sorted(expired_keys),
-            "removed_chunks": removed_count,
-            "remaining_chunks": len(retained_chunks),
-            "dry_run": True,
-            "backup_dir": None,
-        }
-
-    # Preserve any extra top-level fields in a dictionary-form chunks.json.
     if isinstance(chunks_root, dict):
         new_chunks_root = dict(chunks_root)
         if "chunks" in new_chunks_root:
@@ -491,39 +388,109 @@ def cleanup_expired_tenders(
     else:
         new_chunks_root = retained_chunks
 
-    backup_dir = create_backup(paths)
-    print(f"Backup created: {backup_dir}")
+    collection = get_chroma_collection()
+    if collection.name != "tender_chunks":
+        raise RuntimeError(f"Unexpected ChromaDB collection: {collection.name!r}")
 
-    # Write to temporary files first, then replace. Restore backups on failure.
+    # Require exact ID agreement; avoids deleting from the wrong/stale database.
+    all_chroma_ids = set()
+    total = collection.count()
+    batch_size = 500
+    for offset in range(0, total, batch_size):
+        result = collection.get(limit=batch_size, offset=offset, include=[])
+        all_chroma_ids.update(result.get("ids", []))
+    source_ids = set(chunk_by_id)
+    if all_chroma_ids != source_ids:
+        missing_ids = source_ids - all_chroma_ids
+        extra_ids = all_chroma_ids - source_ids
+        raise RuntimeError(
+            "ChromaDB/source chunk ID mismatch; refusing cleanup. "
+            f"Missing in ChromaDB={len(missing_ids)}, extra in ChromaDB={len(extra_ids)}. "
+            "Verify the configured local database and collection before retrying."
+        )
+
+    print(f"ChromaDB records before    : {total}")
+    print(f"Chunks to remove           : {removed_count}")
+    print(f"Chunks remaining           : {len(retained_chunks)}")
+    if dry_run:
+        print("DRY RUN: no files or ChromaDB records were changed.")
+        return {
+            "expired_tenders": sorted(expired_keys), "removed_chunks": removed_count,
+            "remaining_chunks": len(retained_chunks), "dry_run": True, "backup_dir": None,
+        }
+
+    # Back up source artifacts and the exact Chroma records (including embeddings)
+    # so a failed write can be rolled back without losing vector data.
+    backup_dir = create_backup(paths)
+    backup_records = collection.get(
+        ids=sorted(removed_ids), include=["documents", "metadatas", "embeddings"]
+    )
+    with (backup_dir / "chroma_removed_records.json").open("w", encoding="utf-8") as handle:
+        records = {
+            "ids": backup_records.get("ids", []),
+            "documents": backup_records.get("documents", []),
+            "metadatas": backup_records.get("metadatas", []),
+            "embeddings": (
+                np.asarray(backup_records["embeddings"]).tolist()
+                if backup_records.get("embeddings") is not None else []
+            ),
+        }
+        json.dump(records, handle, ensure_ascii=False)
+
     chunks_tmp = chunks_path.with_name(chunks_path.name + ".cleanup.tmp")
     mapping_tmp = mapping_path.with_name(mapping_path.name + ".cleanup.tmp")
     embeddings_tmp = embeddings_path.with_name(embeddings_path.name + ".cleanup.tmp")
-    faiss_tmp = faiss_path.with_name(faiss_path.name + ".cleanup.tmp")
-    temp_paths = [chunks_tmp, mapping_tmp, embeddings_tmp, faiss_tmp]
-
+    temp_paths = [chunks_tmp, mapping_tmp, embeddings_tmp]
+    deleted_from_chroma = False
     try:
         with chunks_tmp.open("w", encoding="utf-8") as handle:
             json.dump(new_chunks_root, handle, ensure_ascii=False, indent=2)
             handle.flush()
-
         with mapping_tmp.open("w", encoding="utf-8") as handle:
             json.dump(retained_mapping, handle, ensure_ascii=False, indent=2)
             handle.flush()
-
         with embeddings_tmp.open("wb") as handle:
             np.save(handle, retained_embeddings)
 
-        faiss.write_index(rebuilt_index, str(faiss_tmp))
+        # Delete the expired IDs from ChromaDB and verify the result.
+        collection.delete(ids=sorted(removed_ids))
+        deleted_from_chroma = True
+        still_present = set()
+        for offset in range(0, len(removed_ids), batch_size):
+            batch = sorted(removed_ids)[offset:offset + batch_size]
+            still_present.update(collection.get(ids=batch, include=[]).get("ids", []))
+        if still_present:
+            raise RuntimeError(f"ChromaDB still contains {len(still_present)} expired chunk IDs.")
 
+        # Publish aligned artifacts only after Chroma deletion has been verified.
         for temp_path, destination in zip(temp_paths, paths):
             temp_path.replace(destination)
 
+        if collection.count() != len(retained_chunks):
+            raise RuntimeError(
+                f"Post-cleanup count mismatch: ChromaDB={collection.count()}, "
+                f"source chunks={len(retained_chunks)}."
+            )
     except Exception:
-        # Restore every production file from the backup if a replacement fails.
+        # Best-effort rollback of source files and deleted Chroma records.
         for path in paths:
             backup_file = backup_dir / path.name
             if backup_file.is_file():
                 shutil.copy2(backup_file, path)
+        if deleted_from_chroma and records.get("ids"):
+            try:
+                collection.upsert(
+                    ids=records["ids"],
+                    documents=records["documents"],
+                    metadatas=records["metadatas"],
+                    embeddings=records["embeddings"],
+                )
+            except Exception as rollback_exc:
+                print(
+                    f"CRITICAL: ChromaDB rollback failed: {rollback_exc}. "
+                    f"Removed-record backup is at {backup_dir / 'chroma_removed_records.json'}",
+                    file=sys.stderr,
+                )
         for temp_path in temp_paths:
             try:
                 temp_path.unlink(missing_ok=True)
@@ -532,37 +499,32 @@ def cleanup_expired_tenders(
         raise
 
     print()
-    print(f"Expired tenders removed : {len(expired_keys)}")
-    print(f"Chunks removed          : {removed_count}")
-    print(f"Chunks remaining        : {len(retained_chunks)}")
-    print(f"Embeddings remaining    : {retained_embeddings.shape}")
-    print(f"FAISS vectors remaining : {rebuilt_index.ntotal}")
+    print(f"Expired tenders removed    : {len(expired_keys)}")
+    print(f"Chunks removed             : {removed_count}")
+    print(f"Chunks remaining           : {len(retained_chunks)}")
+    print(f"ChromaDB records remaining : {collection.count()}")
+    print(f"Backup created             : {backup_dir}")
     print("Cleanup completed successfully.")
-
     return {
-        "expired_tenders": sorted(expired_keys),
-        "removed_chunks": removed_count,
-        "remaining_chunks": len(retained_chunks),
-        "dry_run": False,
+        "expired_tenders": sorted(expired_keys), "removed_chunks": removed_count,
+        "remaining_chunks": len(retained_chunks), "dry_run": False,
         "backup_dir": str(backup_dir),
     }
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(
-        description="Remove expired tenders from the four shared TenderIQ artifacts."
+        description="Remove expired tenders from local ChromaDB and aligned source artifacts."
     )
     parser.add_argument(
-        "--dry-run",
-        action="store_true",
-        help="Only report expired tenders; do not change any files.",
+        "--dry-run", action="store_true",
+        help="Only report expired tenders; do not change any files or ChromaDB records.",
     )
     args = parser.parse_args()
-
     try:
         cleanup_expired_tenders(dry_run=args.dry_run)
     except Exception as exc:
-        print(f"\nERROR: expired-tender cleanup failed: {exc}", file=sys.stderr)
+        print(f"\\nERROR: expired-tender cleanup failed: {exc}", file=sys.stderr)
         return 1
     return 0
 

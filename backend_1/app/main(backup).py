@@ -767,12 +767,15 @@ def refresh_tenders():
 
 
 def _is_specification_request(question: str) -> bool:
-    """Identify questions that ask for specification document contents."""
+    """Return True only when the user requests the full specification document."""
+
     patterns = [
-        r"\bspecification\b",
-        r"\bspecifications\b",
-        r"\bspec document\b",
-        r"\btechnical specs?\b",
+        r"\bspecification\s+document\b",
+        r"\bspecifications?\b",
+        r"\btechnical\s+specs?\b",
+        r"\bshow\s+(?:me\s+)?(?:the\s+)?(?:full|complete|entire)\s+spec",
+        r"\b(?:give|show|display|provide|fetch|read)\s+(?:me\s+)?(?:the\s+)?(?:full|complete|entire)\s+spec",
+        r"\b(?:give|show|display|provide)\s+(?:me\s+)?information\s+about\s+(?:the\s+)?spec",
     ]
 
     return any(
@@ -782,75 +785,70 @@ def _is_specification_request(question: str) -> bool:
 
 
 def _read_specification_text(tender_id: str) -> str:
-    """Return all extracted specification text for one selected tender."""
+    """Return all specification text for the selected tender without using RAG."""
 
-    safe_bid = re.sub(
-        r"[^A-Za-z0-9_.-]+",
-        "_",
-        tender_id,
-    ).strip("._")
-
+    safe_bid = re.sub(r"[^A-Za-z0-9_.-]+", "_", tender_id).strip("._")
     if not safe_bid:
         return "The selected tender number is invalid."
 
-    specifications_dir = (
-        core.PROJECT_ROOT
-        / "data"
-        / "processed"
-        / "specifications"
-        / safe_bid
-    )
-
-    if not specifications_dir.is_dir():
-        return (
-            "No extracted specification text was found for this tender. "
-            "Please check whether its specification PDFs have been "
-            "downloaded and processed."
-        )
+    # Download helper stores PDFs beside the processed tender data.
+    raw_dir = core.PROJECT_ROOT / "data" / "processed" / "specifications" / safe_bid
+    # Extractor output is stored here.
+    extracted_dir = core.PROJECT_ROOT / "data" / "processed" / "specifications" / safe_bid
 
     text_files = sorted(
-        path
-        for path in specifications_dir.rglob("*")
-        if path.is_file() and path.suffix.lower() == ".txt"
-    )
-
-    if not text_files:
-        return (
-            "No extracted specification text is available for this tender."
-        )
+        path for path in extracted_dir.rglob("*.txt")
+        if path.is_file()
+    ) if extracted_dir.is_dir() else []
 
     sections = []
-
     for text_file in text_files:
         try:
-            document_text = text_file.read_text(
-                encoding="utf-8"
-            ).strip()
+            document_text = text_file.read_text(encoding="utf-8").strip()
         except OSError:
-            logger.exception(
-                "Could not read specification text: %s",
-                text_file,
-            )
+            logger.exception("Could not read specification text: %s", text_file)
             continue
-
         if document_text:
-            sections.append(
-                f"Specification Document: {text_file.name}\n\n"
-                f"{document_text}"
-            )
+            sections.append(f"Specification Document: {text_file.name}\n\n{document_text}")
+
+    # If the extraction script has not been run yet, read the downloaded PDFs
+    # directly as a safe fallback. This still bypasses LLM/RAG/embeddings.
+    if not sections and raw_dir.is_dir():
+        pdf_files = sorted(
+            path for path in raw_dir.rglob("*.pdf")
+            if path.is_file()
+        )
+        for pdf_file in pdf_files:
+            try:
+                import fitz
+                with fitz.open(pdf_file) as document:
+                    page_texts = [
+                        f"--- Page {index} ---\n{page.get_text('text').strip()}"
+                        for index, page in enumerate(document, start=1)
+                        if page.get_text("text").strip()
+                    ]
+                document_text = "\n\n".join(page_texts).strip()
+            except Exception:
+                logger.exception("Could not extract text from specification PDF: %s", pdf_file)
+                continue
+            if document_text:
+                sections.append(
+                    f"Specification Document: {pdf_file.name}\n\n{document_text}"
+                )
 
     if not sections:
         return (
-            "Specification files were found, but their extracted text "
-            "could not be read or was empty."
+            "No specification text was found for this tender. Please confirm "
+            "that the specification PDF was downloaded and run "
+            "src/document_specification_pipeline/extract_specification_text.py. "
+            "Scanned PDFs may require OCR."
         )
 
+    separator = "\n\n" + ("=" * 60) + "\n\n"
     return (
-        f"Specification Information\n"
-        f"Tender Number: {tender_id}\n\n"
-        + "\n\n" + ("=" * 60) + "\n\n".join(sections)
+        f"Specification Information\nTender Number: {tender_id}\n\n"
+        + separator.join(sections)
     )
-
 
 # ============================================================
 

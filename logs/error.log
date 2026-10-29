@@ -1704,3 +1704,50 @@ Traceback (most recent call last):
   File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\google\genai\errors.py", line 202, in raise_error
     raise ClientError(status_code, response_json, response)
 google.genai.errors.ClientError: 429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://ai.google.dev/gemini-api/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. \n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 20, model: gemini-3.6-flash\nPlease retry in 21h23m55.371629498s.', 'status': 'RESOURCE_EXHAUSTED', 'details': [{'@type': 'type.googleapis.com/google.rpc.Help', 'links': [{'description': 'Learn more about Gemini API quotas', 'url': 'https://ai.google.dev/gemini-api/docs/rate-limits'}]}, {'@type': 'type.googleapis.com/google.rpc.QuotaFailure', 'violations': [{'quotaMetric': 'generativelanguage.googleapis.com/generate_content_free_tier_requests', 'quotaId': 'GenerateRequestsPerDayPerProjectPerModel-FreeTier', 'quotaDimensions': {'location': 'global', 'model': 'gemini-3.6-flash'}, 'quotaValue': '20'}]}, {'@type': 'type.googleapis.com/google.rpc.RetryInfo', 'retryDelay': '77035s'}]}}
+2026-10-27 15:11:52,891 | ERROR | tenderiq | Semantic retrieval failed for bid=GEM/2026/B/8065590 query_type=warranty
+Traceback (most recent call last):
+  File "D:\Internship\tender-document-qa\src\retrieval\retriever.py", line 2351, in retrieve
+    results = semantic_search(
+        query=query,
+        all_chunks=chunks,
+        bid_chunks=bid_chunks,
+    )
+  File "D:\Internship\tender-document-qa\src\retrieval\retriever.py", line 1935, in semantic_search
+    matching_count = collection.count(where=where_filter)
+TypeError: Collection.count() got an unexpected keyword argument 'where'
+2026-10-29 18:23:03,986 | ERROR | tenderiq | Expired-tender cleanup dry-run failed
+Traceback (most recent call last):
+  File "D:\Internship\tender-document-qa\backend_1\app\main.py", line 190, in lifespan
+    preview = subprocess.run(
+    
+    ...<17 lines>...
+    
+    )
+  File "C:\Python314\Lib\subprocess.py", line 577, in run
+    raise CalledProcessError(retcode, process.args,
+                             output=stdout, stderr=stderr)
+subprocess.CalledProcessError: Command '['D:\\Internship\\tender-document-qa\\.venv\\Scripts\\python.exe', 'D:\\Internship\\tender-document-qa\\src\\pipeline\\cleanup_expired_tenders.py', '--dry-run']' returned non-zero exit status 3221225786.
+2026-10-29 19:08:35,238 | ERROR | tenderiq | Expired-tender cleanup dry-run failed
+Traceback (most recent call last):
+  File "D:\Internship\tender-document-qa\backend_1\app\main.py", line 190, in lifespan
+    preview = subprocess.run(
+    
+    ...<17 lines>...
+    
+    )
+  File "C:\Python314\Lib\subprocess.py", line 577, in run
+    raise CalledProcessError(retcode, process.args,
+                             output=stdout, stderr=stderr)
+subprocess.CalledProcessError: Command '['D:\\Internship\\tender-document-qa\\.venv\\Scripts\\python.exe', 'D:\\Internship\\tender-document-qa\\src\\pipeline\\cleanup_expired_tenders.py', '--dry-run']' returned non-zero exit status 3221225786.
+2026-10-29 19:08:40,541 | ERROR | tenderiq | Expired-tender cleanup dry-run failed
+Traceback (most recent call last):
+  File "D:\Internship\tender-document-qa\backend_1\app\main.py", line 190, in lifespan
+    preview = subprocess.run(
+    
+    ...<17 lines>...
+    
+    )
+  File "C:\Python314\Lib\subprocess.py", line 577, in run
+    raise CalledProcessError(retcode, process.args,
+                             output=stdout, stderr=stderr)
+subprocess.CalledProcessError: Command '['D:\\Internship\\tender-document-qa\\.venv\\Scripts\\python.exe', 'D:\\Internship\\tender-document-qa\\src\\pipeline\\cleanup_expired_tenders.py', '--dry-run']' returned non-zero exit status 3221225786.

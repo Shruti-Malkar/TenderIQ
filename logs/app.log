@@ -10288,3 +10288,1511 @@ smtplib.SMTPServerDisconnected: Connection unexpectedly closed
 2026-10-27 12:23:07,924 | INFO | tenderiq | Tender question processing completed: chat_id=22
 2026-10-27 12:23:07,936 | INFO | tenderiq | Assistant response saved: chat_id=22
 2026-10-27 12:24:05,181 | INFO | tenderiq | TenderIQ backend shutting down
+2026-10-27 12:42:20,587 | INFO | tenderiq | TenderIQ backend startup initiated
+2026-10-27 12:42:20,588 | INFO | tenderiq | Project root: D:\Internship\tender-document-qa
+2026-10-27 12:42:20,588 | INFO | tenderiq | Expired-tender cleanup script: D:\Internship\tender-document-qa\src\pipeline\cleanup_expired_tenders.py
+2026-10-27 12:42:21,456 | INFO | tenderiq | Cleanup preview completed: expired_tenders=0, total_chunks=132
+2026-10-27 12:42:21,456 | INFO | tenderiq | No expired tenders found; cleanup not required
+2026-10-27 12:42:21,456 | INFO | tenderiq | Loading TenderIQ core module
+2026-10-27 12:42:23,288 | INFO | tenderiq | Starting TenderIQ core initialization
+2026-10-27 12:42:23,289 | INFO | tenderiq | Initializing authentication database
+2026-10-27 12:42:23,300 | INFO | tenderiq | Authentication database initialized
+2026-10-27 12:42:23,300 | INFO | tenderiq | Initializing notification database
+2026-10-27 12:42:23,301 | INFO | tenderiq | Notification database initialized
+2026-10-27 12:42:23,342 | INFO | tenderiq | Closing-date source: D:\Internship\tender-document-qa\data\processed\chunks\chunks.json
+2026-10-27 12:42:23,343 | INFO | tenderiq | Updated closing date for tender GEM/2026/B/8065590
+2026-10-27 12:42:23,343 | INFO | tenderiq | Updated closing date for tender GEM/2026/B/8065620
+2026-10-27 12:42:23,343 | INFO | tenderiq | Updated closing date for tender GEM/2026/B/8065629
+2026-10-27 12:42:23,343 | INFO | tenderiq | Updated closing date for tender GEM/2026/B/7967202
+2026-10-27 12:42:23,343 | INFO | tenderiq | Updated closing date for tender GEM/2026/B/8002333
+2026-10-27 12:42:23,374 | INFO | tenderiq | Tender selector loaded 5 active/documented tenders from D:\Internship\tender-document-qa\data\processed\chunks\chunks.json; excluded 17 stale database rows.
+2026-10-27 12:42:23,375 | INFO | tenderiq | TenderIQ core initialization completed
+2026-10-27 12:42:23,376 | INFO | tenderiq | TenderIQ core module loaded successfully
+2026-10-27 12:42:23,376 | INFO | tenderiq | TenderIQ backend startup completed; API is ready
+2026-10-27 12:42:28,531 | INFO | tenderiq | TenderIQ backend shutting down
+2026-10-27 12:42:32,487 | INFO | tenderiq | TenderIQ backend startup initiated
+2026-10-27 12:42:32,487 | INFO | tenderiq | Project root: D:\Internship\tender-document-qa
+2026-10-27 12:42:32,487 | INFO | tenderiq | Expired-tender cleanup script: D:\Internship\tender-document-qa\src\pipeline\cleanup_expired_tenders.py
+2026-10-27 12:42:33,021 | INFO | tenderiq | Cleanup preview completed: expired_tenders=0, total_chunks=132
+2026-10-27 12:42:33,022 | INFO | tenderiq | No expired tenders found; cleanup not required
+2026-10-27 12:42:33,023 | INFO | tenderiq | Loading TenderIQ core module
+2026-10-27 12:42:34,196 | INFO | tenderiq | Starting TenderIQ core initialization
+2026-10-27 12:42:34,196 | INFO | tenderiq | Initializing authentication database
+2026-10-27 12:42:34,196 | INFO | tenderiq | Authentication database initialized
+2026-10-27 12:42:34,196 | INFO | tenderiq | Initializing notification database
+2026-10-27 12:42:34,197 | INFO | tenderiq | Notification database initialized
+2026-10-27 12:42:34,227 | INFO | tenderiq | Closing-date source: D:\Internship\tender-document-qa\data\processed\chunks\chunks.json
+2026-10-27 12:42:34,227 | INFO | tenderiq | Updated closing date for tender GEM/2026/B/8065590
+2026-10-27 12:42:34,227 | INFO | tenderiq | Updated closing date for tender GEM/2026/B/8065620
+2026-10-27 12:42:34,227 | INFO | tenderiq | Updated closing date for tender GEM/2026/B/8065629
+2026-10-27 12:42:34,227 | INFO | tenderiq | Updated closing date for tender GEM/2026/B/7967202
+2026-10-27 12:42:34,227 | INFO | tenderiq | Updated closing date for tender GEM/2026/B/8002333
+2026-10-27 12:42:34,253 | INFO | tenderiq | Tender selector loaded 5 active/documented tenders from D:\Internship\tender-document-qa\data\processed\chunks\chunks.json; excluded 17 stale database rows.
+2026-10-27 12:42:34,253 | INFO | tenderiq | TenderIQ core initialization completed
+2026-10-27 12:42:34,254 | INFO | tenderiq | TenderIQ core module loaded successfully
+2026-10-27 12:42:34,254 | INFO | tenderiq | TenderIQ backend startup completed; API is ready
+2026-10-27 12:43:05,420 | INFO | tenderiq | Login attempt received
+2026-10-27 12:43:05,487 | INFO | tenderiq | User authentication successful
+2026-10-27 12:43:05,487 | INFO | tenderiq | Login successful; session created
+2026-10-27 12:43:05,573 | INFO | tenderiq | Notification list requested
+2026-10-27 12:43:05,573 | INFO | tenderiq | Checking tender notifications
+2026-10-27 12:43:05,636 | INFO | tenderiq | Tender selector loaded 5 active/documented tenders from D:\Internship\tender-document-qa\data\processed\chunks\chunks.json; excluded 17 stale database rows.
+2026-10-27 12:43:05,638 | INFO | tenderiq | Tender list requested; tender_count=5
+2026-10-27 12:43:05,636 | INFO | tenderiq | Tender notification check completed
+2026-10-27 12:43:05,639 | INFO | tenderiq | Notifications prepared; count=0
+2026-10-27 12:43:07,669 | INFO | tenderiq | Chat request received: user_id=3
+2026-10-27 12:43:07,753 | INFO | tenderiq | Tender selector loaded 5 active/documented tenders from D:\Internship\tender-document-qa\data\processed\chunks\chunks.json; excluded 17 stale database rows.
+2026-10-27 12:43:07,762 | INFO | tenderiq | Tender question processing started: chat_id=23
+2026-10-27 12:43:07,766 | INFO | tenderiq | Processing tender question
+2026-10-27 12:43:07,766 | INFO | tenderiq | Starting retrieval | query_type=start_date | bid_number=GEM/2026/B/8065590
+2026-10-27 12:43:07,767 | INFO | tenderiq | Detected bid=GEM/2026/B/8065590 query_type=start_date
+2026-10-27 12:43:07,768 | INFO | tenderiq | Loading tender chunks from D:\Internship\tender-document-qa\data\processed\chunks\chunks.json
+2026-10-27 12:43:07,838 | INFO | tenderiq | Loaded 132 valid chunks from D:\Internship\tender-document-qa\data\processed\chunks\chunks.json
+2026-10-27 12:43:07,839 | INFO | tenderiq | Filtering chunks | requested_bid=GEM/2026/B/8065590 | input_chunks=132 | requested_bid_present=True | unique_bids=5
+2026-10-27 12:43:07,840 | INFO | tenderiq | Bid filtering complete | bid=GEM/2026/B/8065590 | matched_chunks=16
+2026-10-27 12:43:07,840 | INFO | tenderiq | Found 16 chunks for bid GEM/2026/B/8065590
+2026-10-27 12:43:07,842 | INFO | tenderiq | Retrieval completed | initial_result_count=1
+2026-10-27 12:43:07,843 | INFO | tenderiq | Tender question processing completed: chat_id=23
+2026-10-27 12:43:07,854 | INFO | tenderiq | Assistant response saved: chat_id=23
+2026-10-27 12:43:12,965 | INFO | tenderiq | Chat request received: user_id=3
+2026-10-27 12:43:13,038 | INFO | tenderiq | Tender selector loaded 5 active/documented tenders from D:\Internship\tender-document-qa\data\processed\chunks\chunks.json; excluded 17 stale database rows.
+2026-10-27 12:43:13,045 | INFO | tenderiq | Tender question processing started: chat_id=24
+2026-10-27 12:43:13,046 | INFO | tenderiq | Processing tender question
+2026-10-27 12:43:13,047 | INFO | tenderiq | Starting retrieval | query_type=eligibility | bid_number=GEM/2026/B/8002333
+2026-10-27 12:43:13,048 | INFO | tenderiq | Detected bid=GEM/2026/B/8002333 query_type=eligibility
+2026-10-27 12:43:13,048 | INFO | tenderiq | Filtering chunks | requested_bid=GEM/2026/B/8002333 | input_chunks=132 | requested_bid_present=True | unique_bids=5
+2026-10-27 12:43:13,049 | INFO | tenderiq | Bid filtering complete | bid=GEM/2026/B/8002333 | matched_chunks=37
+2026-10-27 12:43:13,049 | INFO | tenderiq | Found 37 chunks for bid GEM/2026/B/8002333
+2026-10-27 12:43:13,067 | INFO | tenderiq | Eligibility retrieval returned 21 results for bid GEM/2026/B/8002333
+2026-10-27 12:43:13,071 | INFO | tenderiq | Retrieval completed | initial_result_count=21
+2026-10-27 12:43:13,173 | INFO | tenderiq | Tender question processing completed: chat_id=24
+2026-10-27 12:43:13,181 | INFO | tenderiq | Assistant response saved: chat_id=24
+2026-10-27 12:43:15,121 | INFO | tenderiq | Chat request received: user_id=3
+2026-10-27 12:43:15,194 | INFO | tenderiq | Tender selector loaded 5 active/documented tenders from D:\Internship\tender-document-qa\data\processed\chunks\chunks.json; excluded 17 stale database rows.
+2026-10-27 12:43:15,207 | INFO | tenderiq | Tender question processing started: chat_id=24
+2026-10-27 12:43:15,208 | INFO | tenderiq | Processing tender question
+2026-10-27 12:43:15,209 | INFO | tenderiq | Starting retrieval | query_type=documents_required | bid_number=GEM/2026/B/8002333
+2026-10-27 12:43:15,209 | INFO | tenderiq | Detected bid=GEM/2026/B/8002333 query_type=documents_required
+2026-10-27 12:43:15,210 | INFO | tenderiq | Filtering chunks | requested_bid=GEM/2026/B/8002333 | input_chunks=132 | requested_bid_present=True | unique_bids=5
+2026-10-27 12:43:15,211 | INFO | tenderiq | Bid filtering complete | bid=GEM/2026/B/8002333 | matched_chunks=37
+2026-10-27 12:43:15,211 | INFO | tenderiq | Found 37 chunks for bid GEM/2026/B/8002333
+2026-10-27 12:43:15,221 | INFO | tenderiq | Exact structured retrieval returned 1 results (query_type=documents_required, bid=GEM/2026/B/8002333)
+2026-10-27 12:43:15,222 | INFO | tenderiq | Retrieval completed | initial_result_count=1
+2026-10-27 12:43:15,223 | INFO | tenderiq | Tender question processing completed: chat_id=24
+2026-10-27 12:43:15,240 | INFO | tenderiq | Assistant response saved: chat_id=24
+2026-10-27 12:43:29,219 | INFO | tenderiq | Chat request received: user_id=3
+2026-10-27 12:43:29,286 | INFO | tenderiq | Tender selector loaded 5 active/documented tenders from D:\Internship\tender-document-qa\data\processed\chunks\chunks.json; excluded 17 stale database rows.
+2026-10-27 12:43:29,301 | INFO | tenderiq | Tender question processing started: chat_id=24
+2026-10-27 12:43:29,450 | INFO | tenderiq | Direct specification response generated: chat_id=24, tender_id=GEM/2026/B/8002333
+2026-10-27 12:43:29,450 | INFO | tenderiq | Tender question processing completed: chat_id=24
+2026-10-27 12:43:29,464 | INFO | tenderiq | Assistant response saved: chat_id=24
+2026-10-27 12:43:32,507 | INFO | tenderiq | Chat request received: user_id=3
+2026-10-27 12:43:32,584 | INFO | tenderiq | Tender selector loaded 5 active/documented tenders from D:\Internship\tender-document-qa\data\processed\chunks\chunks.json; excluded 17 stale database rows.
+2026-10-27 12:43:32,595 | INFO | tenderiq | Tender question processing started: chat_id=24
+2026-10-27 12:43:32,596 | INFO | tenderiq | Processing tender question
+2026-10-27 12:43:32,596 | INFO | tenderiq | Starting retrieval | query_type=emd | bid_number=GEM/2026/B/8002333
+2026-10-27 12:43:32,596 | INFO | tenderiq | Detected bid=GEM/2026/B/8002333 query_type=emd
+2026-10-27 12:43:32,597 | INFO | tenderiq | Filtering chunks | requested_bid=GEM/2026/B/8002333 | input_chunks=132 | requested_bid_present=True | unique_bids=5
+2026-10-27 12:43:32,597 | INFO | tenderiq | Bid filtering complete | bid=GEM/2026/B/8002333 | matched_chunks=37
+2026-10-27 12:43:32,598 | INFO | tenderiq | Found 37 chunks for bid GEM/2026/B/8002333
+2026-10-27 12:43:32,605 | INFO | tenderiq | Exact structured retrieval returned 2 results (query_type=emd, bid=GEM/2026/B/8002333)
+2026-10-27 12:43:32,605 | INFO | tenderiq | Retrieval completed | initial_result_count=2
+2026-10-27 12:43:32,606 | INFO | tenderiq | Tender question processing completed: chat_id=24
+2026-10-27 12:43:32,623 | INFO | tenderiq | Assistant response saved: chat_id=24
+2026-10-27 12:43:34,267 | INFO | tenderiq | Chat request received: user_id=3
+2026-10-27 12:43:34,331 | INFO | tenderiq | Tender selector loaded 5 active/documented tenders from D:\Internship\tender-document-qa\data\processed\chunks\chunks.json; excluded 17 stale database rows.
+2026-10-27 12:43:34,340 | INFO | tenderiq | Tender question processing started: chat_id=24
+2026-10-27 12:43:34,342 | INFO | tenderiq | Processing tender question
+2026-10-27 12:43:34,342 | INFO | tenderiq | Starting retrieval | query_type=bid_end | bid_number=GEM/2026/B/8002333
+2026-10-27 12:43:34,343 | INFO | tenderiq | Detected bid=GEM/2026/B/8002333 query_type=bid_end
+2026-10-27 12:43:34,345 | INFO | tenderiq | Filtering chunks | requested_bid=GEM/2026/B/8002333 | input_chunks=132 | requested_bid_present=True | unique_bids=5
+2026-10-27 12:43:34,346 | INFO | tenderiq | Bid filtering complete | bid=GEM/2026/B/8002333 | matched_chunks=37
+2026-10-27 12:43:34,346 | INFO | tenderiq | Found 37 chunks for bid GEM/2026/B/8002333
+2026-10-27 12:43:34,354 | INFO | tenderiq | Exact structured retrieval returned 1 results (query_type=bid_end, bid=GEM/2026/B/8002333)
+2026-10-27 12:43:34,354 | INFO | tenderiq | Retrieval completed | initial_result_count=1
+2026-10-27 12:43:34,355 | INFO | tenderiq | Tender question processing completed: chat_id=24
+2026-10-27 12:43:34,377 | INFO | tenderiq | Assistant response saved: chat_id=24
+2026-10-27 12:43:39,401 | INFO | tenderiq | Chat request received: user_id=3
+2026-10-27 12:43:39,473 | INFO | tenderiq | Tender selector loaded 5 active/documented tenders from D:\Internship\tender-document-qa\data\processed\chunks\chunks.json; excluded 17 stale database rows.
+2026-10-27 12:43:39,489 | INFO | tenderiq | Tender question processing started: chat_id=24
+2026-10-27 12:43:39,491 | INFO | tenderiq | Processing tender question
+2026-10-27 12:43:39,492 | INFO | tenderiq | Starting retrieval | query_type=start_date | bid_number=GEM/2026/B/8002333
+2026-10-27 12:43:39,493 | INFO | tenderiq | Detected bid=GEM/2026/B/8002333 query_type=start_date
+2026-10-27 12:43:39,495 | INFO | tenderiq | Filtering chunks | requested_bid=GEM/2026/B/8002333 | input_chunks=132 | requested_bid_present=True | unique_bids=5
+2026-10-27 12:43:39,495 | INFO | tenderiq | Bid filtering complete | bid=GEM/2026/B/8002333 | matched_chunks=37
+2026-10-27 12:43:39,496 | INFO | tenderiq | Found 37 chunks for bid GEM/2026/B/8002333
+2026-10-27 12:43:39,498 | INFO | tenderiq | Retrieval completed | initial_result_count=1
+2026-10-27 12:43:39,499 | INFO | tenderiq | Tender question processing completed: chat_id=24
+2026-10-27 12:43:39,510 | INFO | tenderiq | Assistant response saved: chat_id=24
+2026-10-27 12:43:47,305 | INFO | tenderiq | Chat request received: user_id=3
+2026-10-27 12:43:47,379 | INFO | tenderiq | Tender selector loaded 5 active/documented tenders from D:\Internship\tender-document-qa\data\processed\chunks\chunks.json; excluded 17 stale database rows.
+2026-10-27 12:43:47,392 | INFO | tenderiq | Tender question processing started: chat_id=24
+2026-10-27 12:43:47,393 | INFO | tenderiq | Processing tender question
+2026-10-27 12:43:47,393 | INFO | tenderiq | Starting retrieval | query_type=bid_opening | bid_number=GEM/2026/B/8002333
+2026-10-27 12:43:47,394 | INFO | tenderiq | Detected bid=GEM/2026/B/8002333 query_type=bid_opening
+2026-10-27 12:43:47,395 | INFO | tenderiq | Filtering chunks | requested_bid=GEM/2026/B/8002333 | input_chunks=132 | requested_bid_present=True | unique_bids=5
+2026-10-27 12:43:47,396 | INFO | tenderiq | Bid filtering complete | bid=GEM/2026/B/8002333 | matched_chunks=37
+2026-10-27 12:43:47,396 | INFO | tenderiq | Found 37 chunks for bid GEM/2026/B/8002333
+2026-10-27 12:43:47,404 | INFO | tenderiq | Exact structured retrieval returned 1 results (query_type=bid_opening, bid=GEM/2026/B/8002333)
+2026-10-27 12:43:47,405 | INFO | tenderiq | Retrieval completed | initial_result_count=1
+2026-10-27 12:43:47,407 | INFO | tenderiq | Tender question processing completed: chat_id=24
+2026-10-27 12:43:47,423 | INFO | tenderiq | Assistant response saved: chat_id=24
+2026-10-27 12:44:48,748 | INFO | tenderiq | Chat request received: user_id=3
+2026-10-27 12:44:48,831 | INFO | tenderiq | Tender selector loaded 5 active/documented tenders from D:\Internship\tender-document-qa\data\processed\chunks\chunks.json; excluded 17 stale database rows.
+2026-10-27 12:44:48,840 | INFO | tenderiq | Tender question processing started: chat_id=22
+2026-10-27 12:44:48,841 | INFO | tenderiq | Processing tender question
+2026-10-27 12:44:48,841 | INFO | tenderiq | Question classified as unrelated to tender documents
+2026-10-27 12:44:48,844 | INFO | tenderiq | General question processing completed
+2026-10-27 12:44:48,845 | INFO | tenderiq | Tender question processing completed: chat_id=22
+2026-10-27 12:44:48,855 | INFO | tenderiq | Assistant response saved: chat_id=22
+2026-10-27 12:44:52,332 | INFO | tenderiq | Chat request received: user_id=3
+2026-10-27 12:44:52,409 | INFO | tenderiq | Tender selector loaded 5 active/documented tenders from D:\Internship\tender-document-qa\data\processed\chunks\chunks.json; excluded 17 stale database rows.
+2026-10-27 12:44:52,423 | INFO | tenderiq | Tender question processing started: chat_id=22
+2026-10-27 12:44:52,423 | INFO | tenderiq | Processing tender question
+2026-10-27 12:44:52,424 | INFO | tenderiq | Starting retrieval | query_type=documents_required | bid_number=GEM/2026/B/8065590
+2026-10-27 12:44:52,425 | INFO | tenderiq | Detected bid=GEM/2026/B/8065590 query_type=documents_required
+2026-10-27 12:44:52,426 | INFO | tenderiq | Filtering chunks | requested_bid=GEM/2026/B/8065590 | input_chunks=132 | requested_bid_present=True | unique_bids=5
+2026-10-27 12:44:52,426 | INFO | tenderiq | Bid filtering complete | bid=GEM/2026/B/8065590 | matched_chunks=16
+2026-10-27 12:44:52,427 | INFO | tenderiq | Found 16 chunks for bid GEM/2026/B/8065590
+2026-10-27 12:44:52,433 | INFO | tenderiq | Exact structured retrieval returned 1 results (query_type=documents_required, bid=GEM/2026/B/8065590)
+2026-10-27 12:44:52,433 | INFO | tenderiq | Retrieval completed | initial_result_count=1
+2026-10-27 12:44:52,433 | INFO | tenderiq | Tender question processing completed: chat_id=22
+2026-10-27 12:44:52,449 | INFO | tenderiq | Assistant response saved: chat_id=22
+2026-10-27 12:44:54,393 | INFO | tenderiq | Chat request received: user_id=3
+2026-10-27 12:44:54,472 | INFO | tenderiq | Tender selector loaded 5 active/documented tenders from D:\Internship\tender-document-qa\data\processed\chunks\chunks.json; excluded 17 stale database rows.
+2026-10-27 12:44:54,481 | INFO | tenderiq | Tender question processing started: chat_id=22
+2026-10-27 12:44:54,483 | INFO | tenderiq | Processing tender question
+2026-10-27 12:44:54,483 | INFO | tenderiq | Starting retrieval | query_type=eligibility | bid_number=GEM/2026/B/8065590
+2026-10-27 12:44:54,483 | INFO | tenderiq | Detected bid=GEM/2026/B/8065590 query_type=eligibility
+2026-10-27 12:44:54,484 | INFO | tenderiq | Filtering chunks | requested_bid=GEM/2026/B/8065590 | input_chunks=132 | requested_bid_present=True | unique_bids=5
+2026-10-27 12:44:54,484 | INFO | tenderiq | Bid filtering complete | bid=GEM/2026/B/8065590 | matched_chunks=16
+2026-10-27 12:44:54,484 | INFO | tenderiq | Found 16 chunks for bid GEM/2026/B/8065590
+2026-10-27 12:44:54,491 | INFO | tenderiq | Eligibility retrieval returned 11 results for bid GEM/2026/B/8065590
+2026-10-27 12:44:54,493 | INFO | tenderiq | Retrieval completed | initial_result_count=11
+2026-10-27 12:44:54,558 | INFO | tenderiq | Tender question processing completed: chat_id=22
+2026-10-27 12:44:54,572 | INFO | tenderiq | Assistant response saved: chat_id=22
+2026-10-27 12:44:58,718 | INFO | tenderiq | Chat request received: user_id=3
+2026-10-27 12:44:58,789 | INFO | tenderiq | Tender selector loaded 5 active/documented tenders from D:\Internship\tender-document-qa\data\processed\chunks\chunks.json; excluded 17 stale database rows.
+2026-10-27 12:44:58,804 | INFO | tenderiq | Tender question processing started: chat_id=22
+2026-10-27 12:44:58,805 | INFO | tenderiq | Processing tender question
+2026-10-27 12:44:58,805 | INFO | tenderiq | Question classified as unrelated to tender documents
+2026-10-27 12:44:58,806 | INFO | tenderiq | General question processing completed
+2026-10-27 12:44:58,807 | INFO | tenderiq | Tender question processing completed: chat_id=22
+2026-10-27 12:44:58,820 | INFO | tenderiq | Assistant response saved: chat_id=22
+2026-10-27 12:45:04,729 | INFO | tenderiq | Chat request received: user_id=3
+2026-10-27 12:45:04,812 | INFO | tenderiq | Tender selector loaded 5 active/documented tenders from D:\Internship\tender-document-qa\data\processed\chunks\chunks.json; excluded 17 stale database rows.
+2026-10-27 12:45:04,827 | INFO | tenderiq | Tender question processing started: chat_id=22
+2026-10-27 12:45:04,829 | INFO | tenderiq | Processing tender question
+2026-10-27 12:45:04,829 | INFO | tenderiq | Question classified as unrelated to tender documents
+2026-10-27 12:45:13,438 | INFO | tenderiq | General question processing completed
+2026-10-27 12:45:13,439 | INFO | tenderiq | Tender question processing completed: chat_id=22
+2026-10-27 12:45:13,448 | INFO | tenderiq | Assistant response saved: chat_id=22
+2026-10-27 15:11:52,289 | INFO | tenderiq | Detected bid=GEM/2026/B/8065590 query_type=warranty
+2026-10-27 15:11:52,291 | INFO | tenderiq | Loading tender chunks from D:\Internship\tender-document-qa\data\processed\chunks\chunks.json
+2026-10-27 15:11:52,317 | INFO | tenderiq | Loaded 132 valid chunks from D:\Internship\tender-document-qa\data\processed\chunks\chunks.json
+2026-10-27 15:11:52,317 | INFO | tenderiq | Filtering chunks | requested_bid=GEM/2026/B/8065590 | input_chunks=132 | requested_bid_present=True | unique_bids=5
+2026-10-27 15:11:52,318 | INFO | tenderiq | Bid filtering complete | bid=GEM/2026/B/8065590 | matched_chunks=16
+2026-10-27 15:11:52,318 | INFO | tenderiq | Found 16 chunks for bid GEM/2026/B/8065590
+2026-10-27 15:11:52,320 | INFO | tenderiq | Using semantic retrieval for bid=GEM/2026/B/8065590 query_type=warranty
+2026-10-27 15:11:52,891 | ERROR | tenderiq | Semantic retrieval failed for bid=GEM/2026/B/8065590 query_type=warranty
+Traceback (most recent call last):
+  File "D:\Internship\tender-document-qa\src\retrieval\retriever.py", line 2351, in retrieve
+    results = semantic_search(
+        query=query,
+        all_chunks=chunks,
+        bid_chunks=bid_chunks,
+    )
+  File "D:\Internship\tender-document-qa\src\retrieval\retriever.py", line 1935, in semantic_search
+    matching_count = collection.count(where=where_filter)
+TypeError: Collection.count() got an unexpected keyword argument 'where'
+2026-10-27 15:14:03,555 | INFO | tenderiq | Detected bid=GEM/2026/B/8065590 query_type=start_date
+2026-10-27 15:14:03,559 | INFO | tenderiq | Loading tender chunks from D:\Internship\tender-document-qa\data\processed\chunks\chunks.json
+2026-10-27 15:14:03,580 | INFO | tenderiq | Loaded 132 valid chunks from D:\Internship\tender-document-qa\data\processed\chunks\chunks.json
+2026-10-27 15:14:03,581 | INFO | tenderiq | Filtering chunks | requested_bid=GEM/2026/B/8065590 | input_chunks=132 | requested_bid_present=True | unique_bids=5
+2026-10-27 15:14:03,582 | INFO | tenderiq | Bid filtering complete | bid=GEM/2026/B/8065590 | matched_chunks=16
+2026-10-27 15:14:03,583 | INFO | tenderiq | Found 16 chunks for bid GEM/2026/B/8065590
+2026-10-27 15:16:29,643 | INFO | tenderiq | Detected bid=GEM/2026/B/8065590 query_type=None
+2026-10-27 15:16:29,644 | INFO | tenderiq | Loading tender chunks from D:\Internship\tender-document-qa\data\processed\chunks\chunks.json
+2026-10-27 15:16:29,672 | INFO | tenderiq | Loaded 132 valid chunks from D:\Internship\tender-document-qa\data\processed\chunks\chunks.json
+2026-10-27 15:16:29,675 | INFO | tenderiq | Filtering chunks | requested_bid=GEM/2026/B/8065590 | input_chunks=132 | requested_bid_present=True | unique_bids=5
+2026-10-27 15:16:29,675 | INFO | tenderiq | Bid filtering complete | bid=GEM/2026/B/8065590 | matched_chunks=16
+2026-10-27 15:16:29,675 | INFO | tenderiq | Found 16 chunks for bid GEM/2026/B/8065590
+2026-10-27 15:16:29,676 | INFO | tenderiq | Using semantic retrieval for bid=GEM/2026/B/8065590 query_type=None
+2026-10-27 15:16:39,021 | INFO | tenderiq | ChromaDB semantic search | bid=GEM/2026/B/8065590 | matching_records=16 | results=8
+2026-10-27 15:16:39,021 | INFO | tenderiq | Semantic retrieval completed with 8 results for bid GEM/2026/B/8065590
+2026-10-27 15:19:16,632 | INFO | tenderiq | TenderIQ backend startup initiated
+2026-10-27 15:19:16,633 | INFO | tenderiq | Project root: D:\Internship\tender-document-qa
+2026-10-27 15:19:16,633 | INFO | tenderiq | Expired-tender cleanup script: D:\Internship\tender-document-qa\src\pipeline\cleanup_expired_tenders.py
+2026-10-27 15:19:17,255 | INFO | tenderiq | Cleanup preview completed: expired_tenders=0, total_chunks=132
+2026-10-27 15:19:17,256 | INFO | tenderiq | No expired tenders found; cleanup not required
+2026-10-27 15:19:17,256 | INFO | tenderiq | Loading TenderIQ core module
+2026-10-27 15:19:18,722 | INFO | tenderiq | Starting TenderIQ core initialization
+2026-10-27 15:19:18,722 | INFO | tenderiq | Initializing authentication database
+2026-10-27 15:19:18,731 | INFO | tenderiq | Authentication database initialized
+2026-10-27 15:19:18,732 | INFO | tenderiq | Initializing notification database
+2026-10-27 15:19:18,732 | INFO | tenderiq | Notification database initialized
+2026-10-27 15:19:18,772 | INFO | tenderiq | Closing-date source: D:\Internship\tender-document-qa\data\processed\chunks\chunks.json
+2026-10-27 15:19:18,772 | INFO | tenderiq | Updated closing date for tender GEM/2026/B/8065590
+2026-10-27 15:19:18,772 | INFO | tenderiq | Updated closing date for tender GEM/2026/B/8065620
+2026-10-27 15:19:18,772 | INFO | tenderiq | Updated closing date for tender GEM/2026/B/8065629
+2026-10-27 15:19:18,772 | INFO | tenderiq | Updated closing date for tender GEM/2026/B/7967202
+2026-10-27 15:19:18,772 | INFO | tenderiq | Updated closing date for tender GEM/2026/B/8002333
+2026-10-27 15:19:18,811 | INFO | tenderiq | Tender selector loaded 5 active/documented tenders from D:\Internship\tender-document-qa\data\processed\chunks\chunks.json; excluded 17 stale database rows.
+2026-10-27 15:19:18,812 | INFO | tenderiq | TenderIQ core initialization completed
+2026-10-27 15:19:18,812 | INFO | tenderiq | TenderIQ core module loaded successfully
+2026-10-27 15:19:18,812 | INFO | tenderiq | TenderIQ backend startup completed; API is ready
+2026-10-27 15:21:50,124 | WARNING | tenderiq | Login failed: invalid credentials
+2026-10-27 15:21:50,129 | WARNING | tenderiq | Login failed: invalid credentials
+2026-10-27 15:21:56,794 | INFO | tenderiq | Login attempt received
+2026-10-27 15:21:56,959 | INFO | tenderiq | User authentication successful
+2026-10-27 15:21:56,959 | INFO | tenderiq | Login successful; session created
+2026-10-27 15:21:57,022 | INFO | tenderiq | Notification list requested
+2026-10-27 15:21:57,022 | INFO | tenderiq | Checking tender notifications
+2026-10-27 15:21:57,084 | INFO | tenderiq | Tender notification check completed
+2026-10-27 15:21:57,084 | INFO | tenderiq | Notifications prepared; count=0
+2026-10-27 15:21:57,149 | INFO | tenderiq | Tender selector loaded 5 active/documented tenders from D:\Internship\tender-document-qa\data\processed\chunks\chunks.json; excluded 17 stale database rows.
+2026-10-27 15:21:57,151 | INFO | tenderiq | Tender list requested; tender_count=5
+2026-10-27 15:22:17,512 | INFO | tenderiq | Chat request received: user_id=3
+2026-10-27 15:22:17,624 | INFO | tenderiq | Tender selector loaded 5 active/documented tenders from D:\Internship\tender-document-qa\data\processed\chunks\chunks.json; excluded 17 stale database rows.
+2026-10-27 15:22:17,636 | INFO | tenderiq | Tender question processing started: chat_id=25
+2026-10-27 15:22:17,641 | INFO | tenderiq | Direct specification response generated: chat_id=25, tender_id=GEM/2026/B/8002333
+2026-10-27 15:22:17,641 | INFO | tenderiq | Tender question processing completed: chat_id=25
+2026-10-27 15:22:17,651 | INFO | tenderiq | Assistant response saved: chat_id=25
+2026-10-27 15:23:17,917 | INFO | tenderiq | Chat request received: user_id=3
+2026-10-27 15:23:18,175 | INFO | tenderiq | Tender selector loaded 5 active/documented tenders from D:\Internship\tender-document-qa\data\processed\chunks\chunks.json; excluded 17 stale database rows.
+2026-10-27 15:23:18,191 | INFO | tenderiq | Tender question processing started: chat_id=25
+2026-10-27 15:23:18,196 | INFO | tenderiq | Processing tender question
+2026-10-27 15:23:18,199 | INFO | tenderiq | Question classified as unrelated to tender documents
+2026-10-27 15:23:31,303 | INFO | tenderiq | General question processing completed
+2026-10-27 15:23:31,305 | INFO | tenderiq | Tender question processing completed: chat_id=25
+2026-10-27 15:23:31,317 | INFO | tenderiq | Assistant response saved: chat_id=25
+2026-10-27 15:24:19,277 | INFO | tenderiq | Chat request received: user_id=3
+2026-10-27 15:24:19,401 | INFO | tenderiq | Tender selector loaded 5 active/documented tenders from D:\Internship\tender-document-qa\data\processed\chunks\chunks.json; excluded 17 stale database rows.
+2026-10-27 15:24:19,418 | INFO | tenderiq | Tender question processing started: chat_id=25
+2026-10-27 15:24:19,419 | INFO | tenderiq | Processing tender question
+2026-10-27 15:24:19,420 | INFO | tenderiq | Starting retrieval | query_type=bid_end | bid_number=GEM/2026/B/8002333
+2026-10-27 15:24:19,421 | INFO | tenderiq | Detected bid=GEM/2026/B/8002333 query_type=bid_end
+2026-10-27 15:24:19,422 | INFO | tenderiq | Loading tender chunks from D:\Internship\tender-document-qa\data\processed\chunks\chunks.json
+2026-10-27 15:24:19,477 | INFO | tenderiq | Loaded 132 valid chunks from D:\Internship\tender-document-qa\data\processed\chunks\chunks.json
+2026-10-27 15:24:19,479 | INFO | tenderiq | Filtering chunks | requested_bid=GEM/2026/B/8002333 | input_chunks=132 | requested_bid_present=True | unique_bids=5
+2026-10-27 15:24:19,479 | INFO | tenderiq | Bid filtering complete | bid=GEM/2026/B/8002333 | matched_chunks=37
+2026-10-27 15:24:19,480 | INFO | tenderiq | Found 37 chunks for bid GEM/2026/B/8002333
+2026-10-27 15:24:19,501 | INFO | tenderiq | Exact structured retrieval returned 1 results (query_type=bid_end, bid=GEM/2026/B/8002333)
+2026-10-27 15:24:19,501 | INFO | tenderiq | Retrieval completed | initial_result_count=1
+2026-10-27 15:24:19,503 | INFO | tenderiq | Tender question processing completed: chat_id=25
+2026-10-27 15:24:19,520 | INFO | tenderiq | Assistant response saved: chat_id=25
+2026-10-27 15:25:34,607 | INFO | tenderiq | Chat request received: user_id=3
+2026-10-27 15:25:34,722 | INFO | tenderiq | Tender selector loaded 5 active/documented tenders from D:\Internship\tender-document-qa\data\processed\chunks\chunks.json; excluded 17 stale database rows.
+2026-10-27 15:25:34,734 | INFO | tenderiq | Tender question processing started: chat_id=26
+2026-10-27 15:25:34,736 | INFO | tenderiq | Processing tender question
+2026-10-27 15:25:34,737 | INFO | tenderiq | Question classified as unrelated to tender documents
+2026-10-27 15:25:44,884 | INFO | tenderiq | General question processing completed
+2026-10-27 15:25:44,885 | INFO | tenderiq | Tender question processing completed: chat_id=26
+2026-10-27 15:25:44,899 | INFO | tenderiq | Assistant response saved: chat_id=26
+2026-10-27 15:31:40,006 | INFO | tenderiq | Chat request received: user_id=3
+2026-10-27 15:31:40,174 | INFO | tenderiq | Tender selector loaded 5 active/documented tenders from D:\Internship\tender-document-qa\data\processed\chunks\chunks.json; excluded 17 stale database rows.
+2026-10-27 15:31:40,191 | INFO | tenderiq | Tender question processing started: chat_id=27
+2026-10-27 15:31:40,195 | INFO | tenderiq | Processing tender question
+2026-10-27 15:31:40,198 | INFO | tenderiq | Starting retrieval | query_type=eligibility | bid_number=GEM/2026/B/7967202
+2026-10-27 15:31:40,202 | INFO | tenderiq | Detected bid=GEM/2026/B/7967202 query_type=eligibility
+2026-10-27 15:31:40,208 | INFO | tenderiq | Filtering chunks | requested_bid=GEM/2026/B/7967202 | input_chunks=132 | requested_bid_present=True | unique_bids=5
+2026-10-27 15:31:40,209 | INFO | tenderiq | Bid filtering complete | bid=GEM/2026/B/7967202 | matched_chunks=31
+2026-10-27 15:31:40,212 | INFO | tenderiq | Found 31 chunks for bid GEM/2026/B/7967202
+2026-10-27 15:31:40,273 | INFO | tenderiq | Eligibility retrieval returned 18 results for bid GEM/2026/B/7967202
+2026-10-27 15:31:40,288 | INFO | tenderiq | Retrieval completed | initial_result_count=18
+2026-10-27 15:31:40,462 | INFO | tenderiq | Tender question processing completed: chat_id=27
+2026-10-27 15:31:40,473 | INFO | tenderiq | Assistant response saved: chat_id=27
+2026-10-27 15:39:18,303 | INFO | tenderiq | Chat request received: user_id=3
+2026-10-27 15:39:18,698 | INFO | tenderiq | Tender selector loaded 5 active/documented tenders from D:\Internship\tender-document-qa\data\processed\chunks\chunks.json; excluded 17 stale database rows.
+2026-10-27 15:39:18,715 | INFO | tenderiq | Tender question processing started: chat_id=28
+2026-10-27 15:39:18,718 | INFO | tenderiq | Processing tender question
+2026-10-27 15:39:18,720 | INFO | tenderiq | Starting retrieval | query_type=eligibility | bid_number=GEM/2026/B/8065620
+2026-10-27 15:39:18,721 | INFO | tenderiq | Detected bid=GEM/2026/B/8065620 query_type=eligibility
+2026-10-27 15:39:18,726 | INFO | tenderiq | Filtering chunks | requested_bid=GEM/2026/B/8065620 | input_chunks=132 | requested_bid_present=True | unique_bids=5
+2026-10-27 15:39:18,727 | INFO | tenderiq | Bid filtering complete | bid=GEM/2026/B/8065620 | matched_chunks=29
+2026-10-27 15:39:18,728 | INFO | tenderiq | Found 29 chunks for bid GEM/2026/B/8065620
+2026-10-27 15:39:18,770 | INFO | tenderiq | Eligibility retrieval returned 20 results for bid GEM/2026/B/8065620
+2026-10-27 15:39:18,781 | INFO | tenderiq | Retrieval completed | initial_result_count=20
+2026-10-27 15:39:18,924 | INFO | tenderiq | Tender question processing completed: chat_id=28
+2026-10-27 15:39:18,936 | INFO | tenderiq | Assistant response saved: chat_id=28
+2026-10-27 15:39:26,038 | INFO | tenderiq | Chat request received: user_id=3
+2026-10-27 15:39:26,162 | INFO | tenderiq | Tender selector loaded 5 active/documented tenders from D:\Internship\tender-document-qa\data\processed\chunks\chunks.json; excluded 17 stale database rows.
+2026-10-27 15:39:26,176 | INFO | tenderiq | Tender question processing started: chat_id=29
+2026-10-27 15:39:26,177 | INFO | tenderiq | Processing tender question
+2026-10-27 15:39:26,177 | INFO | tenderiq | Starting retrieval | query_type=eligibility | bid_number=GEM/2026/B/8065590
+2026-10-27 15:39:26,178 | INFO | tenderiq | Detected bid=GEM/2026/B/8065590 query_type=eligibility
+2026-10-27 15:39:26,179 | INFO | tenderiq | Filtering chunks | requested_bid=GEM/2026/B/8065590 | input_chunks=132 | requested_bid_present=True | unique_bids=5
+2026-10-27 15:39:26,179 | INFO | tenderiq | Bid filtering complete | bid=GEM/2026/B/8065590 | matched_chunks=16
+2026-10-27 15:39:26,179 | INFO | tenderiq | Found 16 chunks for bid GEM/2026/B/8065590
+2026-10-27 15:39:26,204 | INFO | tenderiq | Eligibility retrieval returned 11 results for bid GEM/2026/B/8065590
+2026-10-27 15:39:26,214 | INFO | tenderiq | Retrieval completed | initial_result_count=11
+2026-10-27 15:39:26,317 | INFO | tenderiq | Tender question processing completed: chat_id=29
+2026-10-27 15:39:26,329 | INFO | tenderiq | Assistant response saved: chat_id=29
+2026-10-27 15:39:35,611 | INFO | tenderiq | Chat request received: user_id=3
+2026-10-27 15:39:35,727 | INFO | tenderiq | Tender selector loaded 5 active/documented tenders from D:\Internship\tender-document-qa\data\processed\chunks\chunks.json; excluded 17 stale database rows.
+2026-10-27 15:39:35,740 | INFO | tenderiq | Tender question processing started: chat_id=30
+2026-10-27 15:39:35,741 | INFO | tenderiq | Processing tender question
+2026-10-27 15:39:35,742 | INFO | tenderiq | Starting retrieval | query_type=eligibility | bid_number=GEM/2026/B/8002333
+2026-10-27 15:39:35,742 | INFO | tenderiq | Detected bid=GEM/2026/B/8002333 query_type=eligibility
+2026-10-27 15:39:35,743 | INFO | tenderiq | Filtering chunks | requested_bid=GEM/2026/B/8002333 | input_chunks=132 | requested_bid_present=True | unique_bids=5
+2026-10-27 15:39:35,743 | INFO | tenderiq | Bid filtering complete | bid=GEM/2026/B/8002333 | matched_chunks=37
+2026-10-27 15:39:35,744 | INFO | tenderiq | Found 37 chunks for bid GEM/2026/B/8002333
+2026-10-27 15:39:35,799 | INFO | tenderiq | Eligibility retrieval returned 21 results for bid GEM/2026/B/8002333
+2026-10-27 15:39:35,820 | INFO | tenderiq | Retrieval completed | initial_result_count=21
+2026-10-27 15:39:35,961 | INFO | tenderiq | Tender question processing completed: chat_id=30
+2026-10-27 15:39:35,973 | INFO | tenderiq | Assistant response saved: chat_id=30
+2026-10-27 15:45:04,479 | INFO | tenderiq | Chat request received: user_id=3
+2026-10-27 15:45:04,614 | INFO | tenderiq | Tender selector loaded 5 active/documented tenders from D:\Internship\tender-document-qa\data\processed\chunks\chunks.json; excluded 17 stale database rows.
+2026-10-27 15:45:04,641 | INFO | tenderiq | Tender question processing started: chat_id=31
+2026-10-27 15:45:04,643 | INFO | tenderiq | Processing tender question
+2026-10-27 15:45:04,643 | INFO | tenderiq | Starting retrieval | query_type=eligibility | bid_number=GEM/2026/B/8065629
+2026-10-27 15:45:04,644 | INFO | tenderiq | Detected bid=GEM/2026/B/8065629 query_type=eligibility
+2026-10-27 15:45:04,646 | INFO | tenderiq | Filtering chunks | requested_bid=GEM/2026/B/8065629 | input_chunks=132 | requested_bid_present=True | unique_bids=5
+2026-10-27 15:45:04,646 | INFO | tenderiq | Bid filtering complete | bid=GEM/2026/B/8065629 | matched_chunks=19
+2026-10-27 15:45:04,647 | INFO | tenderiq | Found 19 chunks for bid GEM/2026/B/8065629
+2026-10-27 15:45:04,674 | INFO | tenderiq | Eligibility retrieval returned 14 results for bid GEM/2026/B/8065629
+2026-10-27 15:45:04,677 | INFO | tenderiq | Retrieval completed | initial_result_count=14
+2026-10-27 15:45:04,802 | INFO | tenderiq | Tender question processing completed: chat_id=31
+2026-10-27 15:45:04,822 | INFO | tenderiq | Assistant response saved: chat_id=31
+2026-10-27 15:45:17,584 | INFO | tenderiq | Chat request received: user_id=3
+2026-10-27 15:45:17,690 | INFO | tenderiq | Tender selector loaded 5 active/documented tenders from D:\Internship\tender-document-qa\data\processed\chunks\chunks.json; excluded 17 stale database rows.
+2026-10-27 15:45:17,703 | INFO | tenderiq | Tender question processing started: chat_id=32
+2026-10-27 15:45:17,704 | INFO | tenderiq | Processing tender question
+2026-10-27 15:45:17,705 | INFO | tenderiq | Starting retrieval | query_type=eligibility | bid_number=GEM/2026/B/7967202
+2026-10-27 15:45:17,706 | INFO | tenderiq | Detected bid=GEM/2026/B/7967202 query_type=eligibility
+2026-10-27 15:45:17,708 | INFO | tenderiq | Filtering chunks | requested_bid=GEM/2026/B/7967202 | input_chunks=132 | requested_bid_present=True | unique_bids=5
+2026-10-27 15:45:17,708 | INFO | tenderiq | Bid filtering complete | bid=GEM/2026/B/7967202 | matched_chunks=31
+2026-10-27 15:45:17,709 | INFO | tenderiq | Found 31 chunks for bid GEM/2026/B/7967202
+2026-10-27 15:45:17,754 | INFO | tenderiq | Eligibility retrieval returned 18 results for bid GEM/2026/B/7967202
+2026-10-27 15:45:17,758 | INFO | tenderiq | Retrieval completed | initial_result_count=18
+2026-10-27 15:45:17,888 | INFO | tenderiq | Tender question processing completed: chat_id=32
+2026-10-27 15:45:17,901 | INFO | tenderiq | Assistant response saved: chat_id=32
+2026-10-27 16:16:39,279 | INFO | tenderiq | TenderIQ backend shutting down
+2026-10-27 16:16:43,279 | INFO | tenderiq | TenderIQ backend startup initiated
+2026-10-27 16:16:43,280 | INFO | tenderiq | Project root: D:\Internship\tender-document-qa
+2026-10-27 16:16:43,280 | INFO | tenderiq | Expired-tender cleanup script: D:\Internship\tender-document-qa\src\pipeline\cleanup_expired_tenders.py
+2026-10-27 16:16:44,180 | INFO | tenderiq | Cleanup preview completed: expired_tenders=0, total_chunks=132
+2026-10-27 16:16:44,181 | INFO | tenderiq | No expired tenders found; cleanup not required
+2026-10-27 16:16:44,182 | INFO | tenderiq | Loading TenderIQ core module
+2026-10-27 16:16:49,956 | INFO | tenderiq | Starting TenderIQ core initialization
+2026-10-27 16:16:49,956 | INFO | tenderiq | Initializing authentication database
+2026-10-27 16:16:49,971 | INFO | tenderiq | Authentication database initialized
+2026-10-27 16:16:49,971 | INFO | tenderiq | Initializing notification database
+2026-10-27 16:16:49,972 | INFO | tenderiq | Notification database initialized
+2026-10-27 16:16:50,052 | INFO | tenderiq | Closing-date source: D:\Internship\tender-document-qa\data\processed\chunks\chunks.json
+2026-10-27 16:16:50,052 | INFO | tenderiq | Updated closing date for tender GEM/2026/B/8065590
+2026-10-27 16:16:50,052 | INFO | tenderiq | Updated closing date for tender GEM/2026/B/8065620
+2026-10-27 16:16:50,052 | INFO | tenderiq | Updated closing date for tender GEM/2026/B/8065629
+2026-10-27 16:16:50,054 | INFO | tenderiq | Updated closing date for tender GEM/2026/B/7967202
+2026-10-27 16:16:50,054 | INFO | tenderiq | Updated closing date for tender GEM/2026/B/8002333
+2026-10-27 16:16:50,137 | INFO | tenderiq | Tender selector loaded 5 active/documented tenders from D:\Internship\tender-document-qa\data\processed\chunks\chunks.json; excluded 17 stale database rows.
+2026-10-27 16:16:50,139 | INFO | tenderiq | TenderIQ core initialization completed
+2026-10-27 16:16:50,140 | INFO | tenderiq | TenderIQ core module loaded successfully
+2026-10-27 16:16:50,144 | INFO | tenderiq | TenderIQ backend startup completed; API is ready
+2026-10-27 16:16:50,266 | INFO | tenderiq | TenderIQ backend shutting down
+2026-10-27 16:16:52,707 | INFO | tenderiq | TenderIQ backend startup initiated
+2026-10-27 16:16:52,707 | INFO | tenderiq | Project root: D:\Internship\tender-document-qa
+2026-10-27 16:16:52,707 | INFO | tenderiq | Expired-tender cleanup script: D:\Internship\tender-document-qa\src\pipeline\cleanup_expired_tenders.py
+2026-10-27 16:16:53,526 | INFO | tenderiq | Cleanup preview completed: expired_tenders=0, total_chunks=132
+2026-10-27 16:16:53,527 | INFO | tenderiq | No expired tenders found; cleanup not required
+2026-10-27 16:16:53,528 | INFO | tenderiq | Loading TenderIQ core module
+2026-10-27 16:16:56,704 | INFO | tenderiq | Starting TenderIQ core initialization
+2026-10-27 16:16:56,704 | INFO | tenderiq | Initializing authentication database
+2026-10-27 16:16:56,705 | INFO | tenderiq | Authentication database initialized
+2026-10-27 16:16:56,705 | INFO | tenderiq | Initializing notification database
+2026-10-27 16:16:56,706 | INFO | tenderiq | Notification database initialized
+2026-10-27 16:16:56,745 | INFO | tenderiq | Closing-date source: D:\Internship\tender-document-qa\data\processed\chunks\chunks.json
+2026-10-27 16:16:56,746 | INFO | tenderiq | Updated closing date for tender GEM/2026/B/8065590
+2026-10-27 16:16:56,746 | INFO | tenderiq | Updated closing date for tender GEM/2026/B/8065620
+2026-10-27 16:16:56,746 | INFO | tenderiq | Updated closing date for tender GEM/2026/B/8065629
+2026-10-27 16:16:56,746 | INFO | tenderiq | Updated closing date for tender GEM/2026/B/7967202
+2026-10-27 16:16:56,746 | INFO | tenderiq | Updated closing date for tender GEM/2026/B/8002333
+2026-10-27 16:16:56,787 | INFO | tenderiq | Tender selector loaded 5 active/documented tenders from D:\Internship\tender-document-qa\data\processed\chunks\chunks.json; excluded 17 stale database rows.
+2026-10-27 16:16:56,789 | INFO | tenderiq | TenderIQ core initialization completed
+2026-10-27 16:16:56,789 | INFO | tenderiq | TenderIQ core module loaded successfully
+2026-10-27 16:16:56,789 | INFO | tenderiq | TenderIQ backend startup completed; API is ready
+2026-10-29 17:40:54,059 | INFO | tenderiq | TenderIQ backend startup initiated
+2026-10-29 17:40:54,061 | INFO | tenderiq | Project root: D:\Internship\tender-document-qa
+2026-10-29 17:40:54,061 | INFO | tenderiq | Expired-tender cleanup script: D:\Internship\tender-document-qa\src\pipeline\cleanup_expired_tenders.py
+2026-10-29 17:40:57,330 | INFO | tenderiq | Cleanup preview completed: expired_tenders=0, total_chunks=132
+2026-10-29 17:40:57,331 | INFO | tenderiq | No expired tenders found; cleanup not required
+2026-10-29 17:40:57,332 | INFO | tenderiq | Loading TenderIQ core module
+2026-10-29 17:41:03,406 | INFO | tenderiq | Starting TenderIQ core initialization
+2026-10-29 17:41:03,407 | INFO | tenderiq | Initializing authentication database
+2026-10-29 17:41:03,421 | INFO | tenderiq | Authentication database initialized
+2026-10-29 17:41:03,421 | INFO | tenderiq | Initializing notification database
+2026-10-29 17:41:03,422 | INFO | tenderiq | Notification database initialized
+2026-10-29 17:41:03,464 | INFO | tenderiq | Closing-date source: D:\Internship\tender-document-qa\data\processed\chunks\chunks.json
+2026-10-29 17:41:03,464 | INFO | tenderiq | Updated closing date for tender GEM/2026/B/8065590
+2026-10-29 17:41:03,464 | INFO | tenderiq | Updated closing date for tender GEM/2026/B/8065620
+2026-10-29 17:41:03,464 | INFO | tenderiq | Updated closing date for tender GEM/2026/B/8065629
+2026-10-29 17:41:03,464 | INFO | tenderiq | Updated closing date for tender GEM/2026/B/7967202
+2026-10-29 17:41:03,464 | INFO | tenderiq | Updated closing date for tender GEM/2026/B/8002333
+2026-10-29 17:41:03,494 | INFO | tenderiq | Tender selector loaded 5 active/documented tenders from D:\Internship\tender-document-qa\data\processed\chunks\chunks.json; excluded 17 stale database rows.
+2026-10-29 17:41:03,495 | INFO | tenderiq | TenderIQ core initialization completed
+2026-10-29 17:41:03,496 | INFO | tenderiq | TenderIQ core module loaded successfully
+2026-10-29 17:41:03,496 | INFO | tenderiq | TenderIQ backend startup completed; API is ready
+2026-10-29 17:41:54,780 | WARNING | tenderiq | Login failed: invalid credentials
+2026-10-29 17:41:54,804 | WARNING | tenderiq | Login failed: invalid credentials
+2026-10-29 17:42:07,270 | INFO | tenderiq | Login attempt received
+2026-10-29 17:42:07,429 | INFO | tenderiq | User authentication successful
+2026-10-29 17:42:07,431 | INFO | tenderiq | Login successful; session created
+2026-10-29 17:42:07,631 | INFO | tenderiq | Tender selector loaded 5 active/documented tenders from D:\Internship\tender-document-qa\data\processed\chunks\chunks.json; excluded 17 stale database rows.
+2026-10-29 17:42:07,633 | INFO | tenderiq | Tender list requested; tender_count=5
+2026-10-29 17:42:07,655 | INFO | tenderiq | Notification list requested
+2026-10-29 17:42:07,655 | INFO | tenderiq | Checking tender notifications
+2026-10-29 17:42:07,662 | INFO | tenderiq | Tender notification check completed
+2026-10-29 17:42:07,662 | INFO | tenderiq | Notifications prepared; count=0
+2026-10-29 17:42:18,104 | INFO | tenderiq | Chat request received: user_id=3
+2026-10-29 17:42:18,218 | INFO | tenderiq | Tender selector loaded 5 active/documented tenders from D:\Internship\tender-document-qa\data\processed\chunks\chunks.json; excluded 17 stale database rows.
+2026-10-29 17:42:18,230 | INFO | tenderiq | Tender question processing started: chat_id=33
+2026-10-29 17:42:18,235 | INFO | tenderiq | Processing tender question
+2026-10-29 17:42:18,236 | INFO | tenderiq | Starting retrieval | query_type=bid_to_ra | bid_number=GEM/2026/B/8065590
+2026-10-29 17:42:18,237 | INFO | tenderiq | Detected bid=GEM/2026/B/8065590 query_type=bid_to_ra
+2026-10-29 17:42:18,240 | INFO | tenderiq | Loading tender chunks from D:\Internship\tender-document-qa\data\processed\chunks\chunks.json
+2026-10-29 17:42:18,283 | INFO | tenderiq | Loaded 132 valid chunks from D:\Internship\tender-document-qa\data\processed\chunks\chunks.json
+2026-10-29 17:42:18,285 | INFO | tenderiq | Filtering chunks | requested_bid=GEM/2026/B/8065590 | input_chunks=132 | requested_bid_present=True | unique_bids=5
+2026-10-29 17:42:18,285 | INFO | tenderiq | Bid filtering complete | bid=GEM/2026/B/8065590 | matched_chunks=16
+2026-10-29 17:42:18,286 | INFO | tenderiq | Found 16 chunks for bid GEM/2026/B/8065590
+2026-10-29 17:42:18,298 | INFO | tenderiq | Exact structured retrieval returned 1 results (query_type=bid_to_ra, bid=GEM/2026/B/8065590)
+2026-10-29 17:42:18,299 | INFO | tenderiq | Retrieval completed | initial_result_count=1
+2026-10-29 17:42:18,302 | INFO | tenderiq | Tender question processing completed: chat_id=33
+2026-10-29 17:42:18,319 | INFO | tenderiq | Assistant response saved: chat_id=33
+2026-10-29 17:42:21,128 | INFO | tenderiq | Chat request received: user_id=3
+2026-10-29 17:42:21,268 | INFO | tenderiq | Tender selector loaded 5 active/documented tenders from D:\Internship\tender-document-qa\data\processed\chunks\chunks.json; excluded 17 stale database rows.
+2026-10-29 17:42:21,280 | INFO | tenderiq | Tender question processing started: chat_id=33
+2026-10-29 17:42:21,281 | INFO | tenderiq | Processing tender question
+2026-10-29 17:42:21,283 | INFO | tenderiq | Starting retrieval | query_type=bid_end | bid_number=GEM/2026/B/8065590
+2026-10-29 17:42:21,285 | INFO | tenderiq | Detected bid=GEM/2026/B/8065590 query_type=bid_end
+2026-10-29 17:42:21,286 | INFO | tenderiq | Filtering chunks | requested_bid=GEM/2026/B/8065590 | input_chunks=132 | requested_bid_present=True | unique_bids=5
+2026-10-29 17:42:21,287 | INFO | tenderiq | Bid filtering complete | bid=GEM/2026/B/8065590 | matched_chunks=16
+2026-10-29 17:42:21,287 | INFO | tenderiq | Found 16 chunks for bid GEM/2026/B/8065590
+2026-10-29 17:42:21,295 | INFO | tenderiq | Exact structured retrieval returned 1 results (query_type=bid_end, bid=GEM/2026/B/8065590)
+2026-10-29 17:42:21,296 | INFO | tenderiq | Retrieval completed | initial_result_count=1
+2026-10-29 17:42:21,298 | INFO | tenderiq | Tender question processing completed: chat_id=33
+2026-10-29 17:42:21,311 | INFO | tenderiq | Assistant response saved: chat_id=33
+2026-10-29 17:42:24,286 | INFO | tenderiq | Chat request received: user_id=3
+2026-10-29 17:42:24,398 | INFO | tenderiq | Tender selector loaded 5 active/documented tenders from D:\Internship\tender-document-qa\data\processed\chunks\chunks.json; excluded 17 stale database rows.
+2026-10-29 17:42:24,414 | INFO | tenderiq | Tender question processing started: chat_id=33
+2026-10-29 17:42:24,415 | INFO | tenderiq | Processing tender question
+2026-10-29 17:42:24,416 | INFO | tenderiq | Starting retrieval | query_type=eligibility | bid_number=GEM/2026/B/8065590
+2026-10-29 17:42:24,417 | INFO | tenderiq | Detected bid=GEM/2026/B/8065590 query_type=eligibility
+2026-10-29 17:42:24,420 | INFO | tenderiq | Filtering chunks | requested_bid=GEM/2026/B/8065590 | input_chunks=132 | requested_bid_present=True | unique_bids=5
+2026-10-29 17:42:24,421 | INFO | tenderiq | Bid filtering complete | bid=GEM/2026/B/8065590 | matched_chunks=16
+2026-10-29 17:42:24,422 | INFO | tenderiq | Found 16 chunks for bid GEM/2026/B/8065590
+2026-10-29 17:42:24,444 | INFO | tenderiq | Eligibility retrieval returned 11 results for bid GEM/2026/B/8065590
+2026-10-29 17:42:24,464 | INFO | tenderiq | Retrieval completed | initial_result_count=11
+2026-10-29 17:42:24,575 | INFO | tenderiq | Tender question processing completed: chat_id=33
+2026-10-29 17:42:24,586 | INFO | tenderiq | Assistant response saved: chat_id=33
+2026-10-29 17:42:27,988 | INFO | tenderiq | Chat request received: user_id=3
+2026-10-29 17:42:28,096 | INFO | tenderiq | Tender selector loaded 5 active/documented tenders from D:\Internship\tender-document-qa\data\processed\chunks\chunks.json; excluded 17 stale database rows.
+2026-10-29 17:42:28,113 | INFO | tenderiq | Tender question processing started: chat_id=33
+2026-10-29 17:42:28,114 | INFO | tenderiq | Processing tender question
+2026-10-29 17:42:28,114 | INFO | tenderiq | Starting retrieval | query_type=past_experience | bid_number=GEM/2026/B/8065590
+2026-10-29 17:42:28,115 | INFO | tenderiq | Detected bid=GEM/2026/B/8065590 query_type=past_experience
+2026-10-29 17:42:28,117 | INFO | tenderiq | Filtering chunks | requested_bid=GEM/2026/B/8065590 | input_chunks=132 | requested_bid_present=True | unique_bids=5
+2026-10-29 17:42:28,118 | INFO | tenderiq | Bid filtering complete | bid=GEM/2026/B/8065590 | matched_chunks=16
+2026-10-29 17:42:28,119 | INFO | tenderiq | Found 16 chunks for bid GEM/2026/B/8065590
+2026-10-29 17:42:28,134 | INFO | tenderiq | Exact structured retrieval returned 3 results (query_type=past_experience, bid=GEM/2026/B/8065590)
+2026-10-29 17:42:28,136 | INFO | tenderiq | Retrieval completed | initial_result_count=3
+2026-10-29 17:42:28,137 | INFO | tenderiq | Tender question processing completed: chat_id=33
+2026-10-29 17:42:28,152 | INFO | tenderiq | Assistant response saved: chat_id=33
+2026-10-29 17:53:32,923 | INFO | tenderiq | Chat request received: user_id=3
+2026-10-29 17:53:33,124 | INFO | tenderiq | Tender selector loaded 5 active/documented tenders from D:\Internship\tender-document-qa\data\processed\chunks\chunks.json; excluded 17 stale database rows.
+2026-10-29 17:53:33,143 | INFO | tenderiq | Tender question processing started: chat_id=34
+2026-10-29 17:53:33,147 | INFO | tenderiq | Processing tender question
+2026-10-29 17:53:33,151 | INFO | tenderiq | Starting retrieval | query_type=eligibility | bid_number=GEM/2026/B/7967202
+2026-10-29 17:53:33,153 | INFO | tenderiq | Detected bid=GEM/2026/B/7967202 query_type=eligibility
+2026-10-29 17:53:33,164 | INFO | tenderiq | Filtering chunks | requested_bid=GEM/2026/B/7967202 | input_chunks=132 | requested_bid_present=True | unique_bids=5
+2026-10-29 17:53:33,165 | INFO | tenderiq | Bid filtering complete | bid=GEM/2026/B/7967202 | matched_chunks=31
+2026-10-29 17:53:33,165 | INFO | tenderiq | Found 31 chunks for bid GEM/2026/B/7967202
+2026-10-29 17:53:33,196 | INFO | tenderiq | Eligibility retrieval returned 18 results for bid GEM/2026/B/7967202
+2026-10-29 17:53:33,202 | INFO | tenderiq | Retrieval completed | initial_result_count=18
+2026-10-29 17:53:33,287 | INFO | tenderiq | Tender question processing completed: chat_id=34
+2026-10-29 17:53:33,297 | INFO | tenderiq | Assistant response saved: chat_id=34
+2026-10-29 17:58:02,069 | INFO | tenderiq | TenderIQ backend shutting down
+2026-10-29 17:58:06,179 | INFO | tenderiq | TenderIQ backend startup initiated
+2026-10-29 17:58:06,179 | INFO | tenderiq | Project root: D:\Internship\tender-document-qa
+2026-10-29 17:58:06,180 | INFO | tenderiq | Expired-tender cleanup script: D:\Internship\tender-document-qa\src\pipeline\cleanup_expired_tenders.py
+2026-10-29 17:58:06,926 | INFO | tenderiq | Cleanup preview completed: expired_tenders=0, total_chunks=132
+2026-10-29 17:58:06,926 | INFO | tenderiq | No expired tenders found; cleanup not required
+2026-10-29 17:58:06,926 | INFO | tenderiq | Loading TenderIQ core module
+2026-10-29 17:58:11,728 | INFO | tenderiq | Starting TenderIQ core initialization
+2026-10-29 17:58:11,728 | INFO | tenderiq | Initializing authentication database
+2026-10-29 17:58:11,739 | INFO | tenderiq | Authentication database initialized
+2026-10-29 17:58:11,739 | INFO | tenderiq | Initializing notification database
+2026-10-29 17:58:11,740 | INFO | tenderiq | Notification database initialized
+2026-10-29 17:58:11,794 | INFO | tenderiq | Closing-date source: D:\Internship\tender-document-qa\data\processed\chunks\chunks.json
+2026-10-29 17:58:11,794 | INFO | tenderiq | Updated closing date for tender GEM/2026/B/8065590
+2026-10-29 17:58:11,795 | INFO | tenderiq | Updated closing date for tender GEM/2026/B/8065620
+2026-10-29 17:58:11,795 | INFO | tenderiq | Updated closing date for tender GEM/2026/B/8065629
+2026-10-29 17:58:11,795 | INFO | tenderiq | Updated closing date for tender GEM/2026/B/7967202
+2026-10-29 17:58:11,795 | INFO | tenderiq | Updated closing date for tender GEM/2026/B/8002333
+2026-10-29 17:58:11,857 | INFO | tenderiq | Tender selector loaded 5 active/documented tenders from D:\Internship\tender-document-qa\data\processed\chunks\chunks.json; excluded 17 stale database rows.
+2026-10-29 17:58:11,858 | INFO | tenderiq | TenderIQ core initialization completed
+2026-10-29 17:58:11,858 | INFO | tenderiq | TenderIQ core module loaded successfully
+2026-10-29 17:58:11,859 | INFO | tenderiq | TenderIQ backend startup completed; API is ready
+2026-10-29 17:58:11,969 | INFO | tenderiq | TenderIQ backend shutting down
+2026-10-29 17:58:13,658 | INFO | tenderiq | TenderIQ backend startup initiated
+2026-10-29 17:58:13,658 | INFO | tenderiq | Project root: D:\Internship\tender-document-qa
+2026-10-29 17:58:13,658 | INFO | tenderiq | Expired-tender cleanup script: D:\Internship\tender-document-qa\src\pipeline\cleanup_expired_tenders.py
+2026-10-29 17:58:14,256 | INFO | tenderiq | Cleanup preview completed: expired_tenders=0, total_chunks=132
+2026-10-29 17:58:14,256 | INFO | tenderiq | No expired tenders found; cleanup not required
+2026-10-29 17:58:14,256 | INFO | tenderiq | Loading TenderIQ core module
+2026-10-29 17:58:22,797 | INFO | tenderiq | TenderIQ backend startup initiated
+2026-10-29 17:58:22,798 | INFO | tenderiq | Project root: D:\Internship\tender-document-qa
+2026-10-29 17:58:22,798 | INFO | tenderiq | Expired-tender cleanup script: D:\Internship\tender-document-qa\src\pipeline\cleanup_expired_tenders.py
+2026-10-29 17:58:23,480 | INFO | tenderiq | Cleanup preview completed: expired_tenders=0, total_chunks=132
+2026-10-29 17:58:23,482 | INFO | tenderiq | No expired tenders found; cleanup not required
+2026-10-29 17:58:23,482 | INFO | tenderiq | Loading TenderIQ core module
+2026-10-29 17:58:29,365 | INFO | tenderiq | TenderIQ backend startup initiated
+2026-10-29 17:58:29,365 | INFO | tenderiq | Project root: D:\Internship\tender-document-qa
+2026-10-29 17:58:29,365 | INFO | tenderiq | Expired-tender cleanup script: D:\Internship\tender-document-qa\src\pipeline\cleanup_expired_tenders.py
+2026-10-29 17:58:29,953 | INFO | tenderiq | Cleanup preview completed: expired_tenders=0, total_chunks=132
+2026-10-29 17:58:29,953 | INFO | tenderiq | No expired tenders found; cleanup not required
+2026-10-29 17:58:29,954 | INFO | tenderiq | Loading TenderIQ core module
+2026-10-29 17:58:34,407 | INFO | tenderiq | Starting TenderIQ core initialization
+2026-10-29 17:58:34,407 | INFO | tenderiq | Initializing authentication database
+2026-10-29 17:58:34,418 | INFO | tenderiq | Authentication database initialized
+2026-10-29 17:58:34,418 | INFO | tenderiq | Initializing notification database
+2026-10-29 17:58:34,419 | INFO | tenderiq | Notification database initialized
+2026-10-29 17:58:34,496 | INFO | tenderiq | Closing-date source: D:\Internship\tender-document-qa\data\processed\chunks\chunks.json
+2026-10-29 17:58:34,496 | INFO | tenderiq | Updated closing date for tender GEM/2026/B/8065590
+2026-10-29 17:58:34,496 | INFO | tenderiq | Updated closing date for tender GEM/2026/B/8065620
+2026-10-29 17:58:34,498 | INFO | tenderiq | Updated closing date for tender GEM/2026/B/8065629
+2026-10-29 17:58:34,498 | INFO | tenderiq | Updated closing date for tender GEM/2026/B/7967202
+2026-10-29 17:58:34,499 | INFO | tenderiq | Updated closing date for tender GEM/2026/B/8002333
+2026-10-29 17:58:34,562 | INFO | tenderiq | Tender selector loaded 5 active/documented tenders from D:\Internship\tender-document-qa\data\processed\chunks\chunks.json; excluded 17 stale database rows.
+2026-10-29 17:58:34,571 | INFO | tenderiq | TenderIQ core initialization completed
+2026-10-29 17:58:34,571 | INFO | tenderiq | TenderIQ core module loaded successfully
+2026-10-29 17:58:34,572 | INFO | tenderiq | TenderIQ backend startup completed; API is ready
+2026-10-29 17:58:37,864 | INFO | tenderiq | TenderIQ backend shutting down
+2026-10-29 17:58:53,324 | INFO | tenderiq | TenderIQ backend startup initiated
+2026-10-29 17:58:53,324 | INFO | tenderiq | Project root: D:\Internship\tender-document-qa
+2026-10-29 17:58:53,324 | INFO | tenderiq | Expired-tender cleanup script: D:\Internship\tender-document-qa\src\pipeline\cleanup_expired_tenders.py
+2026-10-29 17:58:54,119 | INFO | tenderiq | Cleanup preview completed: expired_tenders=0, total_chunks=132
+2026-10-29 17:58:54,120 | INFO | tenderiq | No expired tenders found; cleanup not required
+2026-10-29 17:58:54,120 | INFO | tenderiq | Loading TenderIQ core module
+2026-10-29 17:58:56,100 | INFO | tenderiq | Starting TenderIQ core initialization
+2026-10-29 17:58:56,100 | INFO | tenderiq | Initializing authentication database
+2026-10-29 17:58:56,101 | INFO | tenderiq | Authentication database initialized
+2026-10-29 17:58:56,102 | INFO | tenderiq | Initializing notification database
+2026-10-29 17:58:56,102 | INFO | tenderiq | Notification database initialized
+2026-10-29 17:58:56,128 | INFO | tenderiq | Closing-date source: D:\Internship\tender-document-qa\data\processed\chunks\chunks.json
+2026-10-29 17:58:56,128 | INFO | tenderiq | Updated closing date for tender GEM/2026/B/8065590
+2026-10-29 17:58:56,128 | INFO | tenderiq | Updated closing date for tender GEM/2026/B/8065620
+2026-10-29 17:58:56,128 | INFO | tenderiq | Updated closing date for tender GEM/2026/B/8065629
+2026-10-29 17:58:56,128 | INFO | tenderiq | Updated closing date for tender GEM/2026/B/7967202
+2026-10-29 17:58:56,128 | INFO | tenderiq | Updated closing date for tender GEM/2026/B/8002333
+2026-10-29 17:58:56,151 | INFO | tenderiq | Tender selector loaded 5 active/documented tenders from D:\Internship\tender-document-qa\data\processed\chunks\chunks.json; excluded 17 stale database rows.
+2026-10-29 17:58:56,152 | INFO | tenderiq | TenderIQ core initialization completed
+2026-10-29 17:58:56,152 | INFO | tenderiq | TenderIQ core module loaded successfully
+2026-10-29 17:58:56,152 | INFO | tenderiq | TenderIQ backend startup completed; API is ready
+2026-10-29 17:59:08,960 | WARNING | tenderiq | Login failed: invalid credentials
+2026-10-29 17:59:08,968 | WARNING | tenderiq | Login failed: invalid credentials
+2026-10-29 17:59:16,457 | INFO | tenderiq | Login attempt received
+2026-10-29 17:59:16,583 | INFO | tenderiq | User authentication successful
+2026-10-29 17:59:16,584 | INFO | tenderiq | Login successful; session created
+2026-10-29 17:59:16,624 | INFO | tenderiq | Notification list requested
+2026-10-29 17:59:16,624 | INFO | tenderiq | Checking tender notifications
+2026-10-29 17:59:16,630 | INFO | tenderiq | Tender notification check completed
+2026-10-29 17:59:16,655 | INFO | tenderiq | Notifications prepared; count=0
+2026-10-29 17:59:16,702 | INFO | tenderiq | Tender selector loaded 5 active/documented tenders from D:\Internship\tender-document-qa\data\processed\chunks\chunks.json; excluded 17 stale database rows.
+2026-10-29 17:59:16,704 | INFO | tenderiq | Tender list requested; tender_count=5
+2026-10-29 17:59:25,055 | INFO | tenderiq | Chat request received: user_id=3
+2026-10-29 17:59:25,132 | INFO | tenderiq | Tender selector loaded 5 active/documented tenders from D:\Internship\tender-document-qa\data\processed\chunks\chunks.json; excluded 17 stale database rows.
+2026-10-29 17:59:25,141 | INFO | tenderiq | Tender question processing started: chat_id=35
+2026-10-29 17:59:25,144 | INFO | tenderiq | Processing tender question
+2026-10-29 17:59:25,145 | INFO | tenderiq | Starting retrieval | query_type=eligibility | bid_number=GEM/2026/B/7967202
+2026-10-29 17:59:25,146 | INFO | tenderiq | Detected bid=GEM/2026/B/7967202 query_type=eligibility
+2026-10-29 17:59:25,148 | INFO | tenderiq | Loading tender chunks from D:\Internship\tender-document-qa\data\processed\chunks\chunks.json
+2026-10-29 17:59:25,183 | INFO | tenderiq | Loaded 132 valid chunks from D:\Internship\tender-document-qa\data\processed\chunks\chunks.json
+2026-10-29 17:59:25,184 | INFO | tenderiq | Filtering chunks | requested_bid=GEM/2026/B/7967202 | input_chunks=132 | requested_bid_present=True | unique_bids=5
+2026-10-29 17:59:25,185 | INFO | tenderiq | Bid filtering complete | bid=GEM/2026/B/7967202 | matched_chunks=31
+2026-10-29 17:59:25,185 | INFO | tenderiq | Found 31 chunks for bid GEM/2026/B/7967202
+2026-10-29 17:59:25,204 | INFO | tenderiq | Eligibility retrieval returned 18 results for bid GEM/2026/B/7967202
+2026-10-29 17:59:25,209 | INFO | tenderiq | Retrieval completed | initial_result_count=18
+2026-10-29 17:59:25,283 | INFO | tenderiq | Tender question processing completed: chat_id=35
+2026-10-29 17:59:25,294 | INFO | tenderiq | Assistant response saved: chat_id=35
+2026-10-29 18:02:27,825 | INFO | tenderiq | Chat request received: user_id=3
+2026-10-29 18:02:27,911 | INFO | tenderiq | Tender selector loaded 5 active/documented tenders from D:\Internship\tender-document-qa\data\processed\chunks\chunks.json; excluded 17 stale database rows.
+2026-10-29 18:02:27,932 | INFO | tenderiq | Tender question processing started: chat_id=35
+2026-10-29 18:02:27,933 | INFO | tenderiq | Processing tender question
+2026-10-29 18:02:27,934 | INFO | tenderiq | Starting retrieval | query_type=documents_required | bid_number=GEM/2026/B/7967202
+2026-10-29 18:02:27,935 | INFO | tenderiq | Detected bid=GEM/2026/B/7967202 query_type=documents_required
+2026-10-29 18:02:27,943 | INFO | tenderiq | Filtering chunks | requested_bid=GEM/2026/B/7967202 | input_chunks=132 | requested_bid_present=True | unique_bids=5
+2026-10-29 18:02:27,944 | INFO | tenderiq | Bid filtering complete | bid=GEM/2026/B/7967202 | matched_chunks=31
+2026-10-29 18:02:27,947 | INFO | tenderiq | Found 31 chunks for bid GEM/2026/B/7967202
+2026-10-29 18:02:27,964 | INFO | tenderiq | Exact structured retrieval returned 1 results (query_type=documents_required, bid=GEM/2026/B/7967202)
+2026-10-29 18:02:27,967 | INFO | tenderiq | Retrieval completed | initial_result_count=1
+2026-10-29 18:02:27,968 | INFO | tenderiq | Tender question processing completed: chat_id=35
+2026-10-29 18:02:27,983 | INFO | tenderiq | Assistant response saved: chat_id=35
+2026-10-29 18:04:09,806 | INFO | tenderiq | TenderIQ backend shutting down
+2026-10-29 18:04:14,817 | INFO | tenderiq | TenderIQ backend startup initiated
+2026-10-29 18:04:14,818 | INFO | tenderiq | Project root: D:\Internship\tender-document-qa
+2026-10-29 18:04:14,818 | INFO | tenderiq | Expired-tender cleanup script: D:\Internship\tender-document-qa\src\pipeline\cleanup_expired_tenders.py
+2026-10-29 18:04:15,548 | INFO | tenderiq | Cleanup preview completed: expired_tenders=0, total_chunks=132
+2026-10-29 18:04:15,548 | INFO | tenderiq | No expired tenders found; cleanup not required
+2026-10-29 18:04:15,549 | INFO | tenderiq | Loading TenderIQ core module
+2026-10-29 18:04:26,875 | INFO | tenderiq | TenderIQ backend startup initiated
+2026-10-29 18:04:26,875 | INFO | tenderiq | Project root: D:\Internship\tender-document-qa
+2026-10-29 18:04:26,876 | INFO | tenderiq | Expired-tender cleanup script: D:\Internship\tender-document-qa\src\pipeline\cleanup_expired_tenders.py
+2026-10-29 18:04:27,728 | INFO | tenderiq | Cleanup preview completed: expired_tenders=0, total_chunks=132
+2026-10-29 18:04:27,729 | INFO | tenderiq | No expired tenders found; cleanup not required
+2026-10-29 18:04:27,731 | INFO | tenderiq | Loading TenderIQ core module
+2026-10-29 18:04:32,850 | INFO | tenderiq | TenderIQ backend startup initiated
+2026-10-29 18:04:32,850 | INFO | tenderiq | Project root: D:\Internship\tender-document-qa
+2026-10-29 18:04:32,850 | INFO | tenderiq | Expired-tender cleanup script: D:\Internship\tender-document-qa\src\pipeline\cleanup_expired_tenders.py
+2026-10-29 18:04:33,402 | INFO | tenderiq | Cleanup preview completed: expired_tenders=0, total_chunks=132
+2026-10-29 18:04:33,402 | INFO | tenderiq | No expired tenders found; cleanup not required
+2026-10-29 18:04:33,403 | INFO | tenderiq | Loading TenderIQ core module
+2026-10-29 18:04:37,962 | INFO | tenderiq | Starting TenderIQ core initialization
+2026-10-29 18:04:37,963 | INFO | tenderiq | Initializing authentication database
+2026-10-29 18:04:37,975 | INFO | tenderiq | Authentication database initialized
+2026-10-29 18:04:37,975 | INFO | tenderiq | Initializing notification database
+2026-10-29 18:04:37,976 | INFO | tenderiq | Notification database initialized
+2026-10-29 18:04:38,032 | INFO | tenderiq | Closing-date source: D:\Internship\tender-document-qa\data\processed\chunks\chunks.json
+2026-10-29 18:04:38,033 | INFO | tenderiq | Updated closing date for tender GEM/2026/B/8065590
+2026-10-29 18:04:38,033 | INFO | tenderiq | Updated closing date for tender GEM/2026/B/8065620
+2026-10-29 18:04:38,033 | INFO | tenderiq | Updated closing date for tender GEM/2026/B/8065629
+2026-10-29 18:04:38,034 | INFO | tenderiq | Updated closing date for tender GEM/2026/B/7967202
+2026-10-29 18:04:38,034 | INFO | tenderiq | Updated closing date for tender GEM/2026/B/8002333
+2026-10-29 18:04:38,088 | INFO | tenderiq | Tender selector loaded 5 active/documented tenders from D:\Internship\tender-document-qa\data\processed\chunks\chunks.json; excluded 17 stale database rows.
+2026-10-29 18:04:38,090 | INFO | tenderiq | TenderIQ core initialization completed
+2026-10-29 18:04:38,090 | INFO | tenderiq | TenderIQ core module loaded successfully
+2026-10-29 18:04:38,090 | INFO | tenderiq | TenderIQ backend startup completed; API is ready
+2026-10-29 18:04:42,685 | INFO | tenderiq | TenderIQ backend shutting down
+2026-10-29 18:04:51,947 | INFO | tenderiq | TenderIQ backend startup initiated
+2026-10-29 18:04:51,947 | INFO | tenderiq | Project root: D:\Internship\tender-document-qa
+2026-10-29 18:04:51,947 | INFO | tenderiq | Expired-tender cleanup script: D:\Internship\tender-document-qa\src\pipeline\cleanup_expired_tenders.py
+2026-10-29 18:04:52,648 | INFO | tenderiq | Cleanup preview completed: expired_tenders=0, total_chunks=132
+2026-10-29 18:04:52,649 | INFO | tenderiq | No expired tenders found; cleanup not required
+2026-10-29 18:04:52,649 | INFO | tenderiq | Loading TenderIQ core module
+2026-10-29 18:04:54,498 | INFO | tenderiq | Starting TenderIQ core initialization
+2026-10-29 18:04:54,498 | INFO | tenderiq | Initializing authentication database
+2026-10-29 18:04:54,505 | INFO | tenderiq | Authentication database initialized
+2026-10-29 18:04:54,505 | INFO | tenderiq | Initializing notification database
+2026-10-29 18:04:54,505 | INFO | tenderiq | Notification database initialized
+2026-10-29 18:04:54,530 | INFO | tenderiq | Closing-date source: D:\Internship\tender-document-qa\data\processed\chunks\chunks.json
+2026-10-29 18:04:54,531 | INFO | tenderiq | Updated closing date for tender GEM/2026/B/8065590
+2026-10-29 18:04:54,531 | INFO | tenderiq | Updated closing date for tender GEM/2026/B/8065620
+2026-10-29 18:04:54,531 | INFO | tenderiq | Updated closing date for tender GEM/2026/B/8065629
+2026-10-29 18:04:54,531 | INFO | tenderiq | Updated closing date for tender GEM/2026/B/7967202
+2026-10-29 18:04:54,531 | INFO | tenderiq | Updated closing date for tender GEM/2026/B/8002333
+2026-10-29 18:04:54,552 | INFO | tenderiq | Tender selector loaded 5 active/documented tenders from D:\Internship\tender-document-qa\data\processed\chunks\chunks.json; excluded 17 stale database rows.
+2026-10-29 18:04:54,553 | INFO | tenderiq | TenderIQ core initialization completed
+2026-10-29 18:04:54,553 | INFO | tenderiq | TenderIQ core module loaded successfully
+2026-10-29 18:04:54,553 | INFO | tenderiq | TenderIQ backend startup completed; API is ready
+2026-10-29 18:05:11,971 | WARNING | tenderiq | Login failed: invalid credentials
+2026-10-29 18:05:11,979 | WARNING | tenderiq | Login failed: invalid credentials
+2026-10-29 18:05:20,049 | INFO | tenderiq | Login attempt received
+2026-10-29 18:05:20,180 | INFO | tenderiq | User authentication successful
+2026-10-29 18:05:20,181 | INFO | tenderiq | Login successful; session created
+2026-10-29 18:05:20,223 | INFO | tenderiq | Notification list requested
+2026-10-29 18:05:20,223 | INFO | tenderiq | Checking tender notifications
+2026-10-29 18:05:20,295 | INFO | tenderiq | Tender selector loaded 5 active/documented tenders from D:\Internship\tender-document-qa\data\processed\chunks\chunks.json; excluded 17 stale database rows.
+2026-10-29 18:05:20,296 | INFO | tenderiq | Tender list requested; tender_count=5
+2026-10-29 18:05:20,298 | INFO | tenderiq | Tender notification check completed
+2026-10-29 18:05:20,298 | INFO | tenderiq | Notifications prepared; count=0
+2026-10-29 18:05:28,272 | INFO | tenderiq | Chat request received: user_id=3
+2026-10-29 18:05:28,355 | INFO | tenderiq | Tender selector loaded 5 active/documented tenders from D:\Internship\tender-document-qa\data\processed\chunks\chunks.json; excluded 17 stale database rows.
+2026-10-29 18:05:28,375 | INFO | tenderiq | Tender question processing started: chat_id=36
+2026-10-29 18:05:28,378 | INFO | tenderiq | Processing tender question
+2026-10-29 18:05:28,380 | INFO | tenderiq | Starting retrieval | query_type=eligibility | bid_number=GEM/2026/B/8065590
+2026-10-29 18:05:28,380 | INFO | tenderiq | Detected bid=GEM/2026/B/8065590 query_type=eligibility
+2026-10-29 18:05:28,382 | INFO | tenderiq | Loading tender chunks from D:\Internship\tender-document-qa\data\processed\chunks\chunks.json
+2026-10-29 18:05:28,421 | INFO | tenderiq | Loaded 132 valid chunks from D:\Internship\tender-document-qa\data\processed\chunks\chunks.json
+2026-10-29 18:05:28,422 | INFO | tenderiq | Filtering chunks | requested_bid=GEM/2026/B/8065590 | input_chunks=132 | requested_bid_present=True | unique_bids=5
+2026-10-29 18:05:28,422 | INFO | tenderiq | Bid filtering complete | bid=GEM/2026/B/8065590 | matched_chunks=16
+2026-10-29 18:05:28,422 | INFO | tenderiq | Found 16 chunks for bid GEM/2026/B/8065590
+2026-10-29 18:05:28,508 | INFO | tenderiq | Eligibility retrieval returned 11 results for bid GEM/2026/B/8065590
+2026-10-29 18:05:28,513 | INFO | tenderiq | Retrieval completed | initial_result_count=11
+2026-10-29 18:05:28,589 | INFO | tenderiq | Tender question processing completed: chat_id=36
+2026-10-29 18:05:28,601 | INFO | tenderiq | Assistant response saved: chat_id=36
+2026-10-29 18:05:46,440 | INFO | tenderiq | Chat request received: user_id=3
+2026-10-29 18:05:46,514 | INFO | tenderiq | Tender selector loaded 5 active/documented tenders from D:\Internship\tender-document-qa\data\processed\chunks\chunks.json; excluded 17 stale database rows.
+2026-10-29 18:05:46,523 | INFO | tenderiq | Tender question processing started: chat_id=37
+2026-10-29 18:05:46,524 | INFO | tenderiq | Processing tender question
+2026-10-29 18:05:46,524 | INFO | tenderiq | Starting retrieval | query_type=eligibility | bid_number=GEM/2026/B/7967202
+2026-10-29 18:05:46,525 | INFO | tenderiq | Detected bid=GEM/2026/B/7967202 query_type=eligibility
+2026-10-29 18:05:46,526 | INFO | tenderiq | Filtering chunks | requested_bid=GEM/2026/B/7967202 | input_chunks=132 | requested_bid_present=True | unique_bids=5
+2026-10-29 18:05:46,527 | INFO | tenderiq | Bid filtering complete | bid=GEM/2026/B/7967202 | matched_chunks=31
+2026-10-29 18:05:46,527 | INFO | tenderiq | Found 31 chunks for bid GEM/2026/B/7967202
+2026-10-29 18:05:46,547 | INFO | tenderiq | Eligibility retrieval returned 18 results for bid GEM/2026/B/7967202
+2026-10-29 18:05:46,550 | INFO | tenderiq | Retrieval completed | initial_result_count=18
+2026-10-29 18:05:46,627 | INFO | tenderiq | Tender question processing completed: chat_id=37
+2026-10-29 18:05:46,635 | INFO | tenderiq | Assistant response saved: chat_id=37
+2026-10-29 18:22:58,332 | INFO | tenderiq | TenderIQ backend shutting down
+2026-10-29 18:23:03,201 | INFO | tenderiq | TenderIQ backend startup initiated
+2026-10-29 18:23:03,201 | INFO | tenderiq | Project root: D:\Internship\tender-document-qa
+2026-10-29 18:23:03,201 | INFO | tenderiq | Expired-tender cleanup script: D:\Internship\tender-document-qa\src\pipeline\cleanup_expired_tenders.py
+2026-10-29 18:23:03,986 | ERROR | tenderiq | Expired-tender cleanup dry-run failed
+Traceback (most recent call last):
+  File "D:\Internship\tender-document-qa\backend_1\app\main.py", line 190, in lifespan
+    preview = subprocess.run(
+    
+    ...<17 lines>...
+    
+    )
+  File "C:\Python314\Lib\subprocess.py", line 577, in run
+    raise CalledProcessError(retcode, process.args,
+                             output=stdout, stderr=stderr)
+subprocess.CalledProcessError: Command '['D:\\Internship\\tender-document-qa\\.venv\\Scripts\\python.exe', 'D:\\Internship\\tender-document-qa\\src\\pipeline\\cleanup_expired_tenders.py', '--dry-run']' returned non-zero exit status 3221225786.
+2026-10-29 18:23:05,512 | INFO | tenderiq | TenderIQ backend startup initiated
+2026-10-29 18:23:05,512 | INFO | tenderiq | Project root: D:\Internship\tender-document-qa
+2026-10-29 18:23:05,513 | INFO | tenderiq | Expired-tender cleanup script: D:\Internship\tender-document-qa\src\pipeline\cleanup_expired_tenders.py
+2026-10-29 18:23:07,569 | INFO | tenderiq | Cleanup preview completed: expired_tenders=0, total_chunks=132
+2026-10-29 18:23:07,569 | INFO | tenderiq | No expired tenders found; cleanup not required
+2026-10-29 18:23:07,570 | INFO | tenderiq | Loading TenderIQ core module
+2026-10-29 18:23:15,707 | INFO | tenderiq | TenderIQ backend startup initiated
+2026-10-29 18:23:15,708 | INFO | tenderiq | Project root: D:\Internship\tender-document-qa
+2026-10-29 18:23:15,708 | INFO | tenderiq | Expired-tender cleanup script: D:\Internship\tender-document-qa\src\pipeline\cleanup_expired_tenders.py
+2026-10-29 18:23:16,877 | INFO | tenderiq | Cleanup preview completed: expired_tenders=0, total_chunks=132
+2026-10-29 18:23:16,880 | INFO | tenderiq | No expired tenders found; cleanup not required
+2026-10-29 18:23:16,884 | INFO | tenderiq | Loading TenderIQ core module
+2026-10-29 18:48:11,614 | INFO | tenderiq | TenderIQ backend startup initiated
+2026-10-29 18:48:11,614 | INFO | tenderiq | Project root: D:\Internship\tender-document-qa
+2026-10-29 18:48:11,615 | INFO | tenderiq | Expired-tender cleanup script: D:\Internship\tender-document-qa\src\pipeline\cleanup_expired_tenders.py
+2026-10-29 18:48:14,684 | INFO | tenderiq | Cleanup preview completed: expired_tenders=0, total_chunks=132
+2026-10-29 18:48:14,685 | INFO | tenderiq | No expired tenders found; cleanup not required
+2026-10-29 18:48:14,685 | INFO | tenderiq | Loading TenderIQ core module
+2026-10-29 18:48:18,601 | INFO | tenderiq | Starting TenderIQ core initialization
+2026-10-29 18:48:18,601 | INFO | tenderiq | Initializing authentication database
+2026-10-29 18:48:18,613 | INFO | tenderiq | Authentication database initialized
+2026-10-29 18:48:18,613 | INFO | tenderiq | Initializing notification database
+2026-10-29 18:48:18,614 | INFO | tenderiq | Notification database initialized
+2026-10-29 18:48:18,647 | INFO | tenderiq | Closing-date source: D:\Internship\tender-document-qa\data\processed\chunks\chunks.json
+2026-10-29 18:48:18,648 | INFO | tenderiq | Updated closing date for tender GEM/2026/B/8065590
+2026-10-29 18:48:18,648 | INFO | tenderiq | Updated closing date for tender GEM/2026/B/8065620
+2026-10-29 18:48:18,648 | INFO | tenderiq | Updated closing date for tender GEM/2026/B/8065629
+2026-10-29 18:48:18,648 | INFO | tenderiq | Updated closing date for tender GEM/2026/B/7967202
+2026-10-29 18:48:18,648 | INFO | tenderiq | Updated closing date for tender GEM/2026/B/8002333
+2026-10-29 18:48:18,676 | INFO | tenderiq | Tender selector loaded 5 active/documented tenders from D:\Internship\tender-document-qa\data\processed\chunks\chunks.json; excluded 17 stale database rows.
+2026-10-29 18:48:18,677 | INFO | tenderiq | TenderIQ core initialization completed
+2026-10-29 18:48:18,677 | INFO | tenderiq | TenderIQ core module loaded successfully
+2026-10-29 18:48:18,678 | INFO | tenderiq | TenderIQ backend startup completed; API is ready
+2026-10-29 18:48:49,165 | WARNING | tenderiq | Login failed: invalid credentials
+2026-10-29 18:48:49,180 | WARNING | tenderiq | Login failed: invalid credentials
+2026-10-29 18:48:56,236 | INFO | tenderiq | Login attempt received
+2026-10-29 18:48:56,402 | INFO | tenderiq | User authentication successful
+2026-10-29 18:48:56,403 | INFO | tenderiq | Login successful; session created
+2026-10-29 18:48:56,475 | INFO | tenderiq | Notification list requested
+2026-10-29 18:48:56,475 | INFO | tenderiq | Checking tender notifications
+2026-10-29 18:48:56,539 | INFO | tenderiq | Tender notification check completed
+2026-10-29 18:48:56,555 | INFO | tenderiq | Notifications prepared; count=0
+2026-10-29 18:48:56,573 | INFO | tenderiq | Tender selector loaded 5 active/documented tenders from D:\Internship\tender-document-qa\data\processed\chunks\chunks.json; excluded 17 stale database rows.
+2026-10-29 18:48:56,575 | INFO | tenderiq | Tender list requested; tender_count=5
+2026-10-29 18:49:00,926 | INFO | tenderiq | Chat request received: user_id=3
+2026-10-29 18:49:01,058 | INFO | tenderiq | Tender selector loaded 5 active/documented tenders from D:\Internship\tender-document-qa\data\processed\chunks\chunks.json; excluded 17 stale database rows.
+2026-10-29 18:49:01,070 | INFO | tenderiq | Tender question processing started: chat_id=38
+2026-10-29 18:49:01,074 | INFO | tenderiq | Processing tender question
+2026-10-29 18:49:01,075 | INFO | tenderiq | Starting retrieval | query_type=start_date | bid_number=GEM/2026/B/8065590
+2026-10-29 18:49:01,076 | INFO | tenderiq | Detected bid=GEM/2026/B/8065590 query_type=start_date
+2026-10-29 18:49:01,077 | INFO | tenderiq | Loading tender chunks from D:\Internship\tender-document-qa\data\processed\chunks\chunks.json
+2026-10-29 18:49:01,137 | INFO | tenderiq | Loaded 132 valid chunks from D:\Internship\tender-document-qa\data\processed\chunks\chunks.json
+2026-10-29 18:49:01,139 | INFO | tenderiq | Filtering chunks | requested_bid=GEM/2026/B/8065590 | input_chunks=132 | requested_bid_present=True | unique_bids=5
+2026-10-29 18:49:01,139 | INFO | tenderiq | Bid filtering complete | bid=GEM/2026/B/8065590 | matched_chunks=16
+2026-10-29 18:49:01,140 | INFO | tenderiq | Found 16 chunks for bid GEM/2026/B/8065590
+2026-10-29 18:49:01,142 | INFO | tenderiq | Retrieval completed | initial_result_count=1
+2026-10-29 18:49:01,144 | INFO | tenderiq | Tender question processing completed: chat_id=38
+2026-10-29 18:49:01,159 | INFO | tenderiq | Assistant response saved: chat_id=38
+2026-10-29 18:49:03,109 | INFO | tenderiq | Chat request received: user_id=3
+2026-10-29 18:49:03,229 | INFO | tenderiq | Tender selector loaded 5 active/documented tenders from D:\Internship\tender-document-qa\data\processed\chunks\chunks.json; excluded 17 stale database rows.
+2026-10-29 18:49:03,244 | INFO | tenderiq | Tender question processing started: chat_id=38
+2026-10-29 18:49:03,245 | INFO | tenderiq | Processing tender question
+2026-10-29 18:49:03,247 | INFO | tenderiq | Starting retrieval | query_type=bid_end | bid_number=GEM/2026/B/8065590
+2026-10-29 18:49:03,249 | INFO | tenderiq | Detected bid=GEM/2026/B/8065590 query_type=bid_end
+2026-10-29 18:49:03,251 | INFO | tenderiq | Filtering chunks | requested_bid=GEM/2026/B/8065590 | input_chunks=132 | requested_bid_present=True | unique_bids=5
+2026-10-29 18:49:03,251 | INFO | tenderiq | Bid filtering complete | bid=GEM/2026/B/8065590 | matched_chunks=16
+2026-10-29 18:49:03,251 | INFO | tenderiq | Found 16 chunks for bid GEM/2026/B/8065590
+2026-10-29 18:49:03,261 | INFO | tenderiq | Exact structured retrieval returned 1 results (query_type=bid_end, bid=GEM/2026/B/8065590)
+2026-10-29 18:49:03,261 | INFO | tenderiq | Retrieval completed | initial_result_count=1
+2026-10-29 18:49:03,263 | INFO | tenderiq | Tender question processing completed: chat_id=38
+2026-10-29 18:49:03,276 | INFO | tenderiq | Assistant response saved: chat_id=38
+2026-10-29 18:49:04,291 | INFO | tenderiq | Chat request received: user_id=3
+2026-10-29 18:49:04,391 | INFO | tenderiq | Tender selector loaded 5 active/documented tenders from D:\Internship\tender-document-qa\data\processed\chunks\chunks.json; excluded 17 stale database rows.
+2026-10-29 18:49:04,410 | INFO | tenderiq | Tender question processing started: chat_id=38
+2026-10-29 18:49:04,411 | INFO | tenderiq | Processing tender question
+2026-10-29 18:49:04,412 | INFO | tenderiq | Starting retrieval | query_type=emd | bid_number=GEM/2026/B/8065590
+2026-10-29 18:49:04,412 | INFO | tenderiq | Detected bid=GEM/2026/B/8065590 query_type=emd
+2026-10-29 18:49:04,414 | INFO | tenderiq | Filtering chunks | requested_bid=GEM/2026/B/8065590 | input_chunks=132 | requested_bid_present=True | unique_bids=5
+2026-10-29 18:49:04,415 | INFO | tenderiq | Bid filtering complete | bid=GEM/2026/B/8065590 | matched_chunks=16
+2026-10-29 18:49:04,417 | INFO | tenderiq | Found 16 chunks for bid GEM/2026/B/8065590
+2026-10-29 18:49:04,428 | INFO | tenderiq | Using semantic retrieval for bid=GEM/2026/B/8065590 query_type=emd
+2026-10-29 18:49:10,841 | INFO | tenderiq | ChromaDB semantic search | bid=GEM/2026/B/8065590 | matching_records=16 | results=8
+2026-10-29 18:49:10,841 | INFO | tenderiq | Semantic retrieval completed with 8 results for bid GEM/2026/B/8065590
+2026-10-29 18:49:10,841 | INFO | tenderiq | Retrieval completed | initial_result_count=8
+2026-10-29 18:49:10,843 | INFO | tenderiq | Starting LLM answer generation | context_chars=10337
+2026-10-29 18:49:19,987 | INFO | tenderiq | LLM answer generation completed successfully
+2026-10-29 18:49:19,987 | INFO | tenderiq | Question processing completed | query_type=emd | result_count=8
+2026-10-29 18:49:19,988 | INFO | tenderiq | Tender question processing completed: chat_id=38
+2026-10-29 18:49:20,001 | INFO | tenderiq | Assistant response saved: chat_id=38
+2026-10-29 18:49:22,465 | INFO | tenderiq | Chat request received: user_id=3
+2026-10-29 18:49:22,573 | INFO | tenderiq | Tender selector loaded 5 active/documented tenders from D:\Internship\tender-document-qa\data\processed\chunks\chunks.json; excluded 17 stale database rows.
+2026-10-29 18:49:22,588 | INFO | tenderiq | Tender question processing started: chat_id=38
+2026-10-29 18:49:22,589 | INFO | tenderiq | Processing tender question
+2026-10-29 18:49:22,590 | INFO | tenderiq | Starting retrieval | query_type=eligibility | bid_number=GEM/2026/B/8065590
+2026-10-29 18:49:22,591 | INFO | tenderiq | Detected bid=GEM/2026/B/8065590 query_type=eligibility
+2026-10-29 18:49:22,592 | INFO | tenderiq | Filtering chunks | requested_bid=GEM/2026/B/8065590 | input_chunks=132 | requested_bid_present=True | unique_bids=5
+2026-10-29 18:49:22,593 | INFO | tenderiq | Bid filtering complete | bid=GEM/2026/B/8065590 | matched_chunks=16
+2026-10-29 18:49:22,593 | INFO | tenderiq | Found 16 chunks for bid GEM/2026/B/8065590
+2026-10-29 18:49:22,611 | INFO | tenderiq | Eligibility retrieval returned 11 results for bid GEM/2026/B/8065590
+2026-10-29 18:49:22,615 | INFO | tenderiq | Retrieval completed | initial_result_count=11
+2026-10-29 18:49:22,725 | INFO | tenderiq | Tender question processing completed: chat_id=38
+2026-10-29 18:49:22,739 | INFO | tenderiq | Assistant response saved: chat_id=38
+2026-10-29 18:49:23,946 | INFO | tenderiq | Chat request received: user_id=3
+2026-10-29 18:49:24,027 | INFO | tenderiq | Tender selector loaded 5 active/documented tenders from D:\Internship\tender-document-qa\data\processed\chunks\chunks.json; excluded 17 stale database rows.
+2026-10-29 18:49:24,044 | INFO | tenderiq | Tender question processing started: chat_id=38
+2026-10-29 18:49:24,046 | INFO | tenderiq | Processing tender question
+2026-10-29 18:49:24,046 | INFO | tenderiq | Starting retrieval | query_type=documents_required | bid_number=GEM/2026/B/8065590
+2026-10-29 18:49:24,047 | INFO | tenderiq | Detected bid=GEM/2026/B/8065590 query_type=documents_required
+2026-10-29 18:49:24,047 | INFO | tenderiq | Filtering chunks | requested_bid=GEM/2026/B/8065590 | input_chunks=132 | requested_bid_present=True | unique_bids=5
+2026-10-29 18:49:24,048 | INFO | tenderiq | Bid filtering complete | bid=GEM/2026/B/8065590 | matched_chunks=16
+2026-10-29 18:49:24,048 | INFO | tenderiq | Found 16 chunks for bid GEM/2026/B/8065590
+2026-10-29 18:49:24,052 | INFO | tenderiq | Exact structured retrieval returned 1 results (query_type=documents_required, bid=GEM/2026/B/8065590)
+2026-10-29 18:49:24,053 | INFO | tenderiq | Retrieval completed | initial_result_count=1
+2026-10-29 18:49:24,056 | INFO | tenderiq | Tender question processing completed: chat_id=38
+2026-10-29 18:49:24,070 | INFO | tenderiq | Assistant response saved: chat_id=38
+2026-10-29 18:49:25,837 | INFO | tenderiq | Chat request received: user_id=3
+2026-10-29 18:49:25,904 | INFO | tenderiq | Tender selector loaded 5 active/documented tenders from D:\Internship\tender-document-qa\data\processed\chunks\chunks.json; excluded 17 stale database rows.
+2026-10-29 18:49:25,916 | INFO | tenderiq | Tender question processing started: chat_id=38
+2026-10-29 18:49:25,917 | INFO | tenderiq | Processing tender question
+2026-10-29 18:49:25,918 | INFO | tenderiq | Starting retrieval | query_type=past_experience | bid_number=GEM/2026/B/8065590
+2026-10-29 18:49:25,918 | INFO | tenderiq | Detected bid=GEM/2026/B/8065590 query_type=past_experience
+2026-10-29 18:49:25,918 | INFO | tenderiq | Filtering chunks | requested_bid=GEM/2026/B/8065590 | input_chunks=132 | requested_bid_present=True | unique_bids=5
+2026-10-29 18:49:25,919 | INFO | tenderiq | Bid filtering complete | bid=GEM/2026/B/8065590 | matched_chunks=16
+2026-10-29 18:49:25,919 | INFO | tenderiq | Found 16 chunks for bid GEM/2026/B/8065590
+2026-10-29 18:49:25,924 | INFO | tenderiq | Exact structured retrieval returned 3 results (query_type=past_experience, bid=GEM/2026/B/8065590)
+2026-10-29 18:49:25,925 | INFO | tenderiq | Retrieval completed | initial_result_count=3
+2026-10-29 18:49:25,927 | INFO | tenderiq | Tender question processing completed: chat_id=38
+2026-10-29 18:49:25,942 | INFO | tenderiq | Assistant response saved: chat_id=38
+2026-10-29 18:49:27,735 | INFO | tenderiq | Chat request received: user_id=3
+2026-10-29 18:49:27,834 | INFO | tenderiq | Tender selector loaded 5 active/documented tenders from D:\Internship\tender-document-qa\data\processed\chunks\chunks.json; excluded 17 stale database rows.
+2026-10-29 18:49:27,850 | INFO | tenderiq | Tender question processing started: chat_id=38
+2026-10-29 18:49:27,851 | INFO | tenderiq | Processing tender question
+2026-10-29 18:49:27,852 | INFO | tenderiq | Starting retrieval | query_type=bid_to_ra | bid_number=GEM/2026/B/8065590
+2026-10-29 18:49:27,854 | INFO | tenderiq | Detected bid=GEM/2026/B/8065590 query_type=bid_to_ra
+2026-10-29 18:49:27,855 | INFO | tenderiq | Filtering chunks | requested_bid=GEM/2026/B/8065590 | input_chunks=132 | requested_bid_present=True | unique_bids=5
+2026-10-29 18:49:27,855 | INFO | tenderiq | Bid filtering complete | bid=GEM/2026/B/8065590 | matched_chunks=16
+2026-10-29 18:49:27,856 | INFO | tenderiq | Found 16 chunks for bid GEM/2026/B/8065590
+2026-10-29 18:49:27,860 | INFO | tenderiq | Exact structured retrieval returned 1 results (query_type=bid_to_ra, bid=GEM/2026/B/8065590)
+2026-10-29 18:49:27,861 | INFO | tenderiq | Retrieval completed | initial_result_count=1
+2026-10-29 18:49:27,862 | INFO | tenderiq | Tender question processing completed: chat_id=38
+2026-10-29 18:49:27,878 | INFO | tenderiq | Assistant response saved: chat_id=38
+2026-10-29 18:49:29,246 | INFO | tenderiq | Chat request received: user_id=3
+2026-10-29 18:49:29,334 | INFO | tenderiq | Tender selector loaded 5 active/documented tenders from D:\Internship\tender-document-qa\data\processed\chunks\chunks.json; excluded 17 stale database rows.
+2026-10-29 18:49:29,346 | INFO | tenderiq | Tender question processing started: chat_id=38
+2026-10-29 18:49:29,347 | INFO | tenderiq | Processing tender question
+2026-10-29 18:49:29,348 | INFO | tenderiq | Starting retrieval | query_type=emd_exemption | bid_number=GEM/2026/B/8065590
+2026-10-29 18:49:29,349 | INFO | tenderiq | Detected bid=GEM/2026/B/8065590 query_type=emd_exemption
+2026-10-29 18:49:29,353 | INFO | tenderiq | Filtering chunks | requested_bid=GEM/2026/B/8065590 | input_chunks=132 | requested_bid_present=True | unique_bids=5
+2026-10-29 18:49:29,353 | INFO | tenderiq | Bid filtering complete | bid=GEM/2026/B/8065590 | matched_chunks=16
+2026-10-29 18:49:29,354 | INFO | tenderiq | Found 16 chunks for bid GEM/2026/B/8065590
+2026-10-29 18:49:29,356 | INFO | tenderiq | Retrieval completed | initial_result_count=2
+2026-10-29 18:49:29,359 | INFO | tenderiq | Tender question processing completed: chat_id=38
+2026-10-29 18:49:29,376 | INFO | tenderiq | Assistant response saved: chat_id=38
+2026-10-29 18:49:31,167 | INFO | tenderiq | Chat request received: user_id=3
+2026-10-29 18:49:31,263 | INFO | tenderiq | Tender selector loaded 5 active/documented tenders from D:\Internship\tender-document-qa\data\processed\chunks\chunks.json; excluded 17 stale database rows.
+2026-10-29 18:49:31,278 | INFO | tenderiq | Tender question processing started: chat_id=38
+2026-10-29 18:49:31,279 | INFO | tenderiq | Processing tender question
+2026-10-29 18:49:31,280 | INFO | tenderiq | Starting retrieval | query_type=start_date | bid_number=GEM/2026/B/8065590
+2026-10-29 18:49:31,280 | INFO | tenderiq | Detected bid=GEM/2026/B/8065590 query_type=start_date
+2026-10-29 18:49:31,283 | INFO | tenderiq | Filtering chunks | requested_bid=GEM/2026/B/8065590 | input_chunks=132 | requested_bid_present=True | unique_bids=5
+2026-10-29 18:49:31,284 | INFO | tenderiq | Bid filtering complete | bid=GEM/2026/B/8065590 | matched_chunks=16
+2026-10-29 18:49:31,284 | INFO | tenderiq | Found 16 chunks for bid GEM/2026/B/8065590
+2026-10-29 18:49:31,286 | INFO | tenderiq | Retrieval completed | initial_result_count=1
+2026-10-29 18:49:31,287 | INFO | tenderiq | Tender question processing completed: chat_id=38
+2026-10-29 18:49:31,300 | INFO | tenderiq | Assistant response saved: chat_id=38
+2026-10-29 18:50:15,849 | INFO | tenderiq | Tender PDF upload request received
+2026-10-29 18:50:23,773 | INFO | tenderiq | Tender PDF saved for processing: filename=GeM-Bidding-10001722.pdf, size_bytes=98383
+2026-10-29 18:50:23,774 | INFO | tenderiq | Tender processing started
+2026-10-29 18:50:23,775 | INFO | tenderiq | Starting uploaded tender processing
+2026-10-29 18:50:23,778 | INFO | tenderiq | Starting pipeline stage: Layout detection
+2026-10-29 18:51:26,437 | INFO | tenderiq | Chat request received: user_id=3
+2026-10-29 18:51:27,304 | INFO | tenderiq | Tender selector loaded 5 active/documented tenders from D:\Internship\tender-document-qa\data\processed\chunks\chunks.json; excluded 17 stale database rows.
+2026-10-29 18:51:27,323 | INFO | tenderiq | Tender question processing started: chat_id=38
+2026-10-29 18:51:27,325 | INFO | tenderiq | Processing tender question
+2026-10-29 18:51:27,327 | INFO | tenderiq | Starting retrieval | query_type=bid_opening | bid_number=GEM/2026/B/8065590
+2026-10-29 18:51:27,328 | INFO | tenderiq | Detected bid=GEM/2026/B/8065590 query_type=bid_opening
+2026-10-29 18:51:27,331 | INFO | tenderiq | Filtering chunks | requested_bid=GEM/2026/B/8065590 | input_chunks=132 | requested_bid_present=True | unique_bids=5
+2026-10-29 18:51:27,332 | INFO | tenderiq | Bid filtering complete | bid=GEM/2026/B/8065590 | matched_chunks=16
+2026-10-29 18:51:27,332 | INFO | tenderiq | Found 16 chunks for bid GEM/2026/B/8065590
+2026-10-29 18:51:27,343 | INFO | tenderiq | Exact structured retrieval returned 1 results (query_type=bid_opening, bid=GEM/2026/B/8065590)
+2026-10-29 18:51:27,343 | INFO | tenderiq | Retrieval completed | initial_result_count=1
+2026-10-29 18:51:27,345 | INFO | tenderiq | Tender question processing completed: chat_id=38
+2026-10-29 18:51:27,360 | INFO | tenderiq | Assistant response saved: chat_id=38
+2026-10-29 18:56:00,420 | INFO | tenderiq | Pipeline stage completed: Layout detection
+2026-10-29 18:56:00,447 | INFO | tenderiq | Starting pipeline stage: Section detection
+2026-10-29 18:56:00,791 | INFO | tenderiq | Pipeline stage completed: Section detection
+2026-10-29 18:56:00,796 | INFO | tenderiq | Starting pipeline stage: Entity extraction
+2026-10-29 18:56:55,451 | INFO | tenderiq | Pipeline stage completed: Entity extraction
+2026-10-29 18:56:55,452 | INFO | tenderiq | Starting pipeline stage: Metadata generation
+2026-10-29 18:56:55,666 | INFO | tenderiq | Pipeline stage completed: Metadata generation
+2026-10-29 18:56:55,668 | INFO | tenderiq | Starting pipeline stage: Chunking
+2026-10-29 18:56:56,074 | INFO | tenderiq | Pipeline stage completed: Chunking
+2026-10-29 18:56:56,075 | INFO | tenderiq | Starting pipeline stage: Embedding generation
+2026-10-29 18:56:56 | INFO     | __main__ | Embedding generation script started
+2026-10-29 18:56:56 | INFO     | __main__ | Loading tender chunks from D:\Internship\tender-document-qa\data\processed\upload_work\20261029_185023_776082\chunks\chunks.json
+2026-10-29 18:56:56 | INFO     | __main__ | Loaded 21 chunks from D:\Internship\tender-document-qa\data\processed\upload_work\20261029_185023_776082\chunks\chunks.json
+2026-10-29 18:56:56 | INFO     | __main__ | Validating 21 chunks before embedding generation
+2026-10-29 18:56:56 | INFO     | __main__ | Chunk validation passed for 21 chunks
+2026-10-29 18:56:56 | INFO     | __main__ | Chunk validation: PASSED
+2026-10-29 18:56:56 | INFO     | __main__ | Starting embedding generation: model=jina-embeddings-v2-base-en, texts=21, batch_size=16, normalize=True
+2026-10-29 18:57:01 | INFO     | __main__ | Processed embedding batch 1/2 (16/21 texts)
+2026-10-29 18:57:09 | INFO     | __main__ | Processed embedding batch 2/2 (21/21 texts)
+2026-10-29 18:57:09 | INFO     | __main__ | Embedding generation finished with shape (21, 768)
+2026-10-29 18:57:09 | INFO     | __main__ | Embedding validation passed: shape=(21, 768), dtype=float32, dimension=768
+2026-10-29 18:57:09 | INFO     | __main__ | Mapping validation passed for 21 entries
+2026-10-29 18:57:09 | INFO     | __main__ | Saved embeddings array to D:\Internship\tender-document-qa\data\processed\upload_work\20261029_185023_776082\embeddings\embeddings.npy (shape=(21, 768))
+2026-10-29 18:57:09 | INFO     | __main__ | Saved chunk mapping to D:\Internship\tender-document-qa\data\processed\upload_work\20261029_185023_776082\embeddings\chunk_mapping.json (21 entries)
+2026-10-29 18:57:09 | INFO     | __main__ | Embedding generation completed successfully: chunks=21, vectors=21, dimension=768
+2026-10-29 18:57:09,944 | INFO | tenderiq | Pipeline stage completed: Embedding generation
+2026-10-29 18:57:11,236 | INFO | tenderiq | Retriever caches cleared after ChromaDB tender indexing.
+2026-10-29 18:57:11,237 | INFO | tenderiq | Uploaded tender processing completed using local ChromaDB: 1 tender record(s), 21 new chunk(s), 153 total source chunk(s), 153 ChromaDB record(s)
+2026-10-29 18:57:13,133 | INFO | tenderiq | Specification document downloaded: bid=GEM/2026/B/8131561, filename=specification_1.pdf
+2026-10-29 18:57:13,134 | INFO | tenderiq | Specification download summary: status=completed, downloaded=1, failed=0
+2026-10-29 18:57:13,319 | INFO | tenderiq | Tender selector loaded 6 active/documented tenders from D:\Internship\tender-document-qa\data\processed\chunks\chunks.json; excluded 17 stale database rows.
+2026-10-29 18:57:13,322 | INFO | tenderiq | Tender processing completed: new_chunks=21, final_vectors=153
+2026-10-29 18:57:13,402 | INFO | tenderiq | Notification list requested
+2026-10-29 18:57:13,402 | INFO | tenderiq | Checking tender notifications
+2026-10-29 18:57:13,415 | INFO | tenderiq | Tender notification check completed
+2026-10-29 18:57:13,416 | INFO | tenderiq | Notifications prepared; count=1
+2026-10-29 18:57:33,207 | INFO | tenderiq | Chat request received: user_id=3
+2026-10-29 18:57:33,327 | INFO | tenderiq | Tender selector loaded 6 active/documented tenders from D:\Internship\tender-document-qa\data\processed\chunks\chunks.json; excluded 17 stale database rows.
+2026-10-29 18:57:33,351 | INFO | tenderiq | Tender question processing started: chat_id=39
+2026-10-29 18:57:33,356 | INFO | tenderiq | Processing tender question
+2026-10-29 18:57:33,359 | INFO | tenderiq | Starting retrieval | query_type=bid_end | bid_number=GEM/2026/B/8131561
+2026-10-29 18:57:33,360 | INFO | tenderiq | Detected bid=GEM/2026/B/8131561 query_type=bid_end
+2026-10-29 18:57:33,363 | INFO | tenderiq | Loading tender chunks from D:\Internship\tender-document-qa\data\processed\chunks\chunks.json
+2026-10-29 18:57:33,467 | INFO | tenderiq | Loaded 153 valid chunks from D:\Internship\tender-document-qa\data\processed\chunks\chunks.json
+2026-10-29 18:57:33,469 | INFO | tenderiq | Filtering chunks | requested_bid=GEM/2026/B/8131561 | input_chunks=153 | requested_bid_present=True | unique_bids=6
+2026-10-29 18:57:33,470 | INFO | tenderiq | Bid filtering complete | bid=GEM/2026/B/8131561 | matched_chunks=21
+2026-10-29 18:57:33,471 | INFO | tenderiq | Found 21 chunks for bid GEM/2026/B/8131561
+2026-10-29 18:57:33,480 | INFO | tenderiq | Exact structured retrieval returned 1 results (query_type=bid_end, bid=GEM/2026/B/8131561)
+2026-10-29 18:57:33,482 | INFO | tenderiq | Retrieval completed | initial_result_count=1
+2026-10-29 18:57:33,485 | INFO | tenderiq | Tender question processing completed: chat_id=39
+2026-10-29 18:57:33,501 | INFO | tenderiq | Assistant response saved: chat_id=39
+2026-10-29 18:57:35,504 | INFO | tenderiq | Chat request received: user_id=3
+2026-10-29 18:57:35,638 | INFO | tenderiq | Tender selector loaded 6 active/documented tenders from D:\Internship\tender-document-qa\data\processed\chunks\chunks.json; excluded 17 stale database rows.
+2026-10-29 18:57:35,657 | INFO | tenderiq | Tender question processing started: chat_id=39
+2026-10-29 18:57:35,658 | INFO | tenderiq | Processing tender question
+2026-10-29 18:57:35,659 | INFO | tenderiq | Starting retrieval | query_type=eligibility | bid_number=GEM/2026/B/8131561
+2026-10-29 18:57:35,659 | INFO | tenderiq | Detected bid=GEM/2026/B/8131561 query_type=eligibility
+2026-10-29 18:57:35,661 | INFO | tenderiq | Filtering chunks | requested_bid=GEM/2026/B/8131561 | input_chunks=153 | requested_bid_present=True | unique_bids=6
+2026-10-29 18:57:35,661 | INFO | tenderiq | Bid filtering complete | bid=GEM/2026/B/8131561 | matched_chunks=21
+2026-10-29 18:57:35,662 | INFO | tenderiq | Found 21 chunks for bid GEM/2026/B/8131561
+2026-10-29 18:57:35,690 | INFO | tenderiq | Eligibility retrieval returned 15 results for bid GEM/2026/B/8131561
+2026-10-29 18:57:35,693 | INFO | tenderiq | Retrieval completed | initial_result_count=15
+2026-10-29 18:57:35,820 | INFO | tenderiq | Tender question processing completed: chat_id=39
+2026-10-29 18:57:35,832 | INFO | tenderiq | Assistant response saved: chat_id=39
+2026-10-29 19:02:00,256 | INFO | tenderiq | Processing tender question
+2026-10-29 19:02:00,257 | INFO | tenderiq | Starting retrieval | query_type=start_date | bid_number=GEM/2026/B/8131561
+2026-10-29 19:02:00,257 | INFO | tenderiq | Detected bid=GEM/2026/B/8131561 query_type=start_date
+2026-10-29 19:02:00,258 | INFO | tenderiq | Loading tender chunks from D:\Internship\tender-document-qa\data\processed\chunks\chunks.json
+2026-10-29 19:02:00,291 | INFO | tenderiq | Loaded 153 valid chunks from D:\Internship\tender-document-qa\data\processed\chunks\chunks.json
+2026-10-29 19:02:00,293 | INFO | tenderiq | Filtering chunks | requested_bid=GEM/2026/B/8131561 | input_chunks=153 | requested_bid_present=True | unique_bids=6
+2026-10-29 19:02:00,294 | INFO | tenderiq | Bid filtering complete | bid=GEM/2026/B/8131561 | matched_chunks=21
+2026-10-29 19:02:00,294 | INFO | tenderiq | Found 21 chunks for bid GEM/2026/B/8131561
+2026-10-29 19:02:00,295 | INFO | tenderiq | Retrieval completed | initial_result_count=1
+2026-10-29 19:08:29,097 | INFO | tenderiq | TenderIQ backend shutting down
+2026-10-29 19:08:35,157 | INFO | tenderiq | TenderIQ backend startup initiated
+2026-10-29 19:08:35,158 | INFO | tenderiq | Project root: D:\Internship\tender-document-qa
+2026-10-29 19:08:35,158 | INFO | tenderiq | Expired-tender cleanup script: D:\Internship\tender-document-qa\src\pipeline\cleanup_expired_tenders.py
+2026-10-29 19:08:35,238 | ERROR | tenderiq | Expired-tender cleanup dry-run failed
+Traceback (most recent call last):
+  File "D:\Internship\tender-document-qa\backend_1\app\main.py", line 190, in lifespan
+    preview = subprocess.run(
+    
+    ...<17 lines>...
+    
+    )
+  File "C:\Python314\Lib\subprocess.py", line 577, in run
+    raise CalledProcessError(retcode, process.args,
+                             output=stdout, stderr=stderr)
+subprocess.CalledProcessError: Command '['D:\\Internship\\tender-document-qa\\.venv\\Scripts\\python.exe', 'D:\\Internship\\tender-document-qa\\src\\pipeline\\cleanup_expired_tenders.py', '--dry-run']' returned non-zero exit status 3221225786.
+2026-10-29 19:08:37,708 | INFO | tenderiq | TenderIQ backend startup initiated
+2026-10-29 19:08:37,709 | INFO | tenderiq | Project root: D:\Internship\tender-document-qa
+2026-10-29 19:08:37,709 | INFO | tenderiq | Expired-tender cleanup script: D:\Internship\tender-document-qa\src\pipeline\cleanup_expired_tenders.py
+2026-10-29 19:08:40,541 | ERROR | tenderiq | Expired-tender cleanup dry-run failed
+Traceback (most recent call last):
+  File "D:\Internship\tender-document-qa\backend_1\app\main.py", line 190, in lifespan
+    preview = subprocess.run(
+    
+    ...<17 lines>...
+    
+    )
+  File "C:\Python314\Lib\subprocess.py", line 577, in run
+    raise CalledProcessError(retcode, process.args,
+                             output=stdout, stderr=stderr)
+subprocess.CalledProcessError: Command '['D:\\Internship\\tender-document-qa\\.venv\\Scripts\\python.exe', 'D:\\Internship\\tender-document-qa\\src\\pipeline\\cleanup_expired_tenders.py', '--dry-run']' returned non-zero exit status 3221225786.
+2026-10-29 19:08:42,585 | INFO | tenderiq | TenderIQ backend startup initiated
+2026-10-29 19:08:42,586 | INFO | tenderiq | Project root: D:\Internship\tender-document-qa
+2026-10-29 19:08:42,586 | INFO | tenderiq | Expired-tender cleanup script: D:\Internship\tender-document-qa\src\pipeline\cleanup_expired_tenders.py
+2026-10-29 19:08:45,074 | INFO | tenderiq | Cleanup preview completed: expired_tenders=0, total_chunks=153
+2026-10-29 19:08:45,075 | INFO | tenderiq | No expired tenders found; cleanup not required
+2026-10-29 19:08:45,076 | INFO | tenderiq | Loading TenderIQ core module
+2026-10-29 19:08:51,373 | INFO | tenderiq | Starting TenderIQ core initialization
+2026-10-29 19:08:51,373 | INFO | tenderiq | Initializing authentication database
+2026-10-29 19:08:51,377 | INFO | tenderiq | Authentication database initialized
+2026-10-29 19:08:51,378 | INFO | tenderiq | Initializing notification database
+2026-10-29 19:08:51,378 | INFO | tenderiq | Notification database initialized
+2026-10-29 19:08:51,473 | INFO | tenderiq | Closing-date source: D:\Internship\tender-document-qa\data\processed\chunks\chunks.json
+2026-10-29 19:08:51,474 | INFO | tenderiq | Updated closing date for tender GEM/2026/B/8065590
+2026-10-29 19:08:51,474 | INFO | tenderiq | Updated closing date for tender GEM/2026/B/8065620
+2026-10-29 19:08:51,474 | INFO | tenderiq | Updated closing date for tender GEM/2026/B/8065629
+2026-10-29 19:08:51,474 | INFO | tenderiq | Updated closing date for tender GEM/2026/B/7967202
+2026-10-29 19:08:51,474 | INFO | tenderiq | Updated closing date for tender GEM/2026/B/8002333
+2026-10-29 19:08:51,475 | INFO | tenderiq | Updated closing date for tender GEM/2026/B/8131561
+2026-10-29 19:08:51,560 | INFO | tenderiq | Tender selector loaded 6 active/documented tenders from D:\Internship\tender-document-qa\data\processed\chunks\chunks.json; excluded 17 stale database rows.
+2026-10-29 19:08:51,562 | INFO | tenderiq | TenderIQ core initialization completed
+2026-10-29 19:08:51,563 | INFO | tenderiq | TenderIQ core module loaded successfully
+2026-10-29 19:08:51,563 | INFO | tenderiq | TenderIQ backend startup completed; API is ready
+2026-10-29 19:09:14,105 | INFO | tenderiq | TenderIQ backend shutting down
+2026-10-29 19:09:24,448 | INFO | tenderiq | TenderIQ backend startup initiated
+2026-10-29 19:09:24,448 | INFO | tenderiq | Project root: D:\Internship\tender-document-qa
+2026-10-29 19:09:24,448 | INFO | tenderiq | Expired-tender cleanup script: D:\Internship\tender-document-qa\src\pipeline\cleanup_expired_tenders.py
+2026-10-29 19:09:26,369 | INFO | tenderiq | Cleanup preview completed: expired_tenders=0, total_chunks=153
+2026-10-29 19:09:26,369 | INFO | tenderiq | No expired tenders found; cleanup not required
+2026-10-29 19:09:26,369 | INFO | tenderiq | Loading TenderIQ core module
+2026-10-29 19:09:28,452 | INFO | tenderiq | Starting TenderIQ core initialization
+2026-10-29 19:09:28,452 | INFO | tenderiq | Initializing authentication database
+2026-10-29 19:09:28,453 | INFO | tenderiq | Authentication database initialized
+2026-10-29 19:09:28,453 | INFO | tenderiq | Initializing notification database
+2026-10-29 19:09:28,453 | INFO | tenderiq | Notification database initialized
+2026-10-29 19:09:28,487 | INFO | tenderiq | Closing-date source: D:\Internship\tender-document-qa\data\processed\chunks\chunks.json
+2026-10-29 19:09:28,487 | INFO | tenderiq | Updated closing date for tender GEM/2026/B/8065590
+2026-10-29 19:09:28,487 | INFO | tenderiq | Updated closing date for tender GEM/2026/B/8065620
+2026-10-29 19:09:28,487 | INFO | tenderiq | Updated closing date for tender GEM/2026/B/8065629
+2026-10-29 19:09:28,488 | INFO | tenderiq | Updated closing date for tender GEM/2026/B/7967202
+2026-10-29 19:09:28,488 | INFO | tenderiq | Updated closing date for tender GEM/2026/B/8002333
+2026-10-29 19:09:28,488 | INFO | tenderiq | Updated closing date for tender GEM/2026/B/8131561
+2026-10-29 19:09:28,522 | INFO | tenderiq | Tender selector loaded 6 active/documented tenders from D:\Internship\tender-document-qa\data\processed\chunks\chunks.json; excluded 17 stale database rows.
+2026-10-29 19:09:28,523 | INFO | tenderiq | TenderIQ core initialization completed
+2026-10-29 19:09:28,523 | INFO | tenderiq | TenderIQ core module loaded successfully
+2026-10-29 19:09:28,524 | INFO | tenderiq | TenderIQ backend startup completed; API is ready
+2026-10-29 19:09:36,831 | WARNING | tenderiq | Login failed: invalid credentials
+2026-10-29 19:09:36,840 | WARNING | tenderiq | Login failed: invalid credentials
+2026-10-29 19:09:43,612 | INFO | tenderiq | Login attempt received
+2026-10-29 19:09:43,883 | INFO | tenderiq | User authentication successful
+2026-10-29 19:09:43,883 | INFO | tenderiq | Login successful; session created
+2026-10-29 19:09:43,949 | INFO | tenderiq | Notification list requested
+2026-10-29 19:09:43,949 | INFO | tenderiq | Checking tender notifications
+2026-10-29 19:09:44,071 | INFO | tenderiq | Tender selector loaded 6 active/documented tenders from D:\Internship\tender-document-qa\data\processed\chunks\chunks.json; excluded 17 stale database rows.
+2026-10-29 19:09:44,074 | INFO | tenderiq | Tender list requested; tender_count=6
+2026-10-29 19:09:44,087 | INFO | tenderiq | Tender notification check completed
+2026-10-29 19:09:44,087 | INFO | tenderiq | Notifications prepared; count=1
+2026-10-29 19:10:00,659 | INFO | tenderiq | Tender PDF upload request received
+2026-10-29 19:10:06,781 | INFO | tenderiq | Tender PDF saved for processing: filename=GeM-Bidding-9913837.pdf, size_bytes=155395
+2026-10-29 19:10:06,781 | INFO | tenderiq | Tender processing started
+2026-10-29 19:10:06,782 | INFO | tenderiq | Starting uploaded tender processing
+2026-10-29 19:10:06,783 | INFO | tenderiq | Starting pipeline stage: Layout detection
+2026-10-29 19:20:51,609 | INFO | tenderiq | Pipeline stage completed: Layout detection
+2026-10-29 19:20:51,641 | INFO | tenderiq | Starting pipeline stage: Section detection
+2026-10-29 19:20:52,040 | INFO | tenderiq | Pipeline stage completed: Section detection
+2026-10-29 19:20:52,042 | INFO | tenderiq | Starting pipeline stage: Entity extraction
+2026-10-29 19:21:57,848 | INFO | tenderiq | Pipeline stage completed: Entity extraction
+2026-10-29 19:21:57,852 | INFO | tenderiq | Starting pipeline stage: Metadata generation
+2026-10-29 19:21:58,225 | INFO | tenderiq | Pipeline stage completed: Metadata generation
+2026-10-29 19:21:58,229 | INFO | tenderiq | Starting pipeline stage: Chunking
+2026-10-29 19:21:58,893 | INFO | tenderiq | Pipeline stage completed: Chunking
+2026-10-29 19:21:58,896 | INFO | tenderiq | Starting pipeline stage: Embedding generation
+2026-10-29 19:21:59 | INFO     | __main__ | Embedding generation script started
+2026-10-29 19:21:59 | INFO     | __main__ | Loading tender chunks from D:\Internship\tender-document-qa\data\processed\upload_work\20261029_191006_782682\chunks\chunks.json
+2026-10-29 19:22:00 | INFO     | __main__ | Loaded 38 chunks from D:\Internship\tender-document-qa\data\processed\upload_work\20261029_191006_782682\chunks\chunks.json
+2026-10-29 19:22:00 | INFO     | __main__ | Validating 38 chunks before embedding generation
+2026-10-29 19:22:00 | INFO     | __main__ | Chunk validation passed for 38 chunks
+2026-10-29 19:22:00 | INFO     | __main__ | Chunk validation: PASSED
+2026-10-29 19:22:00 | INFO     | __main__ | Starting embedding generation: model=jina-embeddings-v2-base-en, texts=38, batch_size=16, normalize=True
+2026-10-29 19:22:08 | INFO     | __main__ | Processed embedding batch 1/3 (16/38 texts)
+2026-10-29 19:22:13 | INFO     | __main__ | Processed embedding batch 2/3 (32/38 texts)
+2026-10-29 19:22:17 | INFO     | __main__ | Processed embedding batch 3/3 (38/38 texts)
+2026-10-29 19:22:17 | INFO     | __main__ | Embedding generation finished with shape (38, 768)
+2026-10-29 19:22:17 | INFO     | __main__ | Embedding validation passed: shape=(38, 768), dtype=float32, dimension=768
+2026-10-29 19:22:17 | INFO     | __main__ | Mapping validation passed for 38 entries
+2026-10-29 19:22:17 | INFO     | __main__ | Saved embeddings array to D:\Internship\tender-document-qa\data\processed\upload_work\20261029_191006_782682\embeddings\embeddings.npy (shape=(38, 768))
+2026-10-29 19:22:17 | INFO     | __main__ | Saved chunk mapping to D:\Internship\tender-document-qa\data\processed\upload_work\20261029_191006_782682\embeddings\chunk_mapping.json (38 entries)
+2026-10-29 19:22:17 | INFO     | __main__ | Embedding generation completed successfully: chunks=38, vectors=38, dimension=768
+2026-10-29 19:22:17,299 | INFO | tenderiq | Pipeline stage completed: Embedding generation
+2026-10-29 19:22:19,206 | INFO | tenderiq | Retriever caches cleared after ChromaDB tender indexing.
+2026-10-29 19:22:19,208 | INFO | tenderiq | Uploaded tender processing completed using local ChromaDB: 1 tender record(s), 38 new chunk(s), 191 total source chunk(s), 191 ChromaDB record(s)
+2026-10-29 19:22:19,348 | INFO | tenderiq | Specification download summary: status=no_links_found, downloaded=0, failed=0
+2026-10-29 19:22:19,520 | INFO | tenderiq | Tender selector loaded 7 active/documented tenders from D:\Internship\tender-document-qa\data\processed\chunks\chunks.json; excluded 17 stale database rows.
+2026-10-29 19:22:19,522 | INFO | tenderiq | Tender processing completed: new_chunks=38, final_vectors=191
+2026-10-29 19:22:19,588 | INFO | tenderiq | Notification list requested
+2026-10-29 19:22:19,588 | INFO | tenderiq | Checking tender notifications
+2026-10-29 19:22:19,606 | INFO | tenderiq | Tender notification check completed
+2026-10-29 19:22:19,611 | INFO | tenderiq | Notifications prepared; count=2
+2026-10-29 19:22:51,937 | INFO | tenderiq | Chat request received: user_id=3
+2026-10-29 19:22:52,111 | INFO | tenderiq | Tender selector loaded 7 active/documented tenders from D:\Internship\tender-document-qa\data\processed\chunks\chunks.json; excluded 17 stale database rows.
+2026-10-29 19:22:52,125 | INFO | tenderiq | Tender question processing started: chat_id=40
+2026-10-29 19:22:52,134 | INFO | tenderiq | Processing tender question
+2026-10-29 19:22:52,137 | INFO | tenderiq | Starting retrieval | query_type=start_date | bid_number=GEM/2026/B/8054892
+2026-10-29 19:22:52,141 | INFO | tenderiq | Detected bid=GEM/2026/B/8054892 query_type=start_date
+2026-10-29 19:22:52,144 | INFO | tenderiq | Loading tender chunks from D:\Internship\tender-document-qa\data\processed\chunks\chunks.json
+2026-10-29 19:22:52,219 | INFO | tenderiq | Loaded 191 valid chunks from D:\Internship\tender-document-qa\data\processed\chunks\chunks.json
+2026-10-29 19:22:52,222 | INFO | tenderiq | Filtering chunks | requested_bid=GEM/2026/B/8054892 | input_chunks=191 | requested_bid_present=True | unique_bids=7
+2026-10-29 19:22:52,223 | INFO | tenderiq | Bid filtering complete | bid=GEM/2026/B/8054892 | matched_chunks=38
+2026-10-29 19:22:52,225 | INFO | tenderiq | Found 38 chunks for bid GEM/2026/B/8054892
+2026-10-29 19:22:52,230 | INFO | tenderiq | Retrieval completed | initial_result_count=1
+2026-10-29 19:22:52,234 | INFO | tenderiq | Tender question processing completed: chat_id=40
+2026-10-29 19:22:52,249 | INFO | tenderiq | Assistant response saved: chat_id=40
+2026-10-29 19:22:54,507 | INFO | tenderiq | Chat request received: user_id=3
+2026-10-29 19:22:54,658 | INFO | tenderiq | Tender selector loaded 7 active/documented tenders from D:\Internship\tender-document-qa\data\processed\chunks\chunks.json; excluded 17 stale database rows.
+2026-10-29 19:22:54,672 | INFO | tenderiq | Tender question processing started: chat_id=40
+2026-10-29 19:22:54,673 | INFO | tenderiq | Processing tender question
+2026-10-29 19:22:54,679 | INFO | tenderiq | Starting retrieval | query_type=eligibility | bid_number=GEM/2026/B/8054892
+2026-10-29 19:22:54,680 | INFO | tenderiq | Detected bid=GEM/2026/B/8054892 query_type=eligibility
+2026-10-29 19:22:54,681 | INFO | tenderiq | Filtering chunks | requested_bid=GEM/2026/B/8054892 | input_chunks=191 | requested_bid_present=True | unique_bids=7
+2026-10-29 19:22:54,682 | INFO | tenderiq | Bid filtering complete | bid=GEM/2026/B/8054892 | matched_chunks=38
+2026-10-29 19:22:54,682 | INFO | tenderiq | Found 38 chunks for bid GEM/2026/B/8054892
+2026-10-29 19:22:54,722 | INFO | tenderiq | Eligibility retrieval returned 23 results for bid GEM/2026/B/8054892
+2026-10-29 19:22:54,728 | INFO | tenderiq | Retrieval completed | initial_result_count=23
+2026-10-29 19:22:54,891 | INFO | tenderiq | Tender question processing completed: chat_id=40
+2026-10-29 19:22:54,906 | INFO | tenderiq | Assistant response saved: chat_id=40
+2026-10-29 19:23:05,893 | INFO | tenderiq | Chat request received: user_id=3
+2026-10-29 19:23:06,040 | INFO | tenderiq | Tender selector loaded 7 active/documented tenders from D:\Internship\tender-document-qa\data\processed\chunks\chunks.json; excluded 17 stale database rows.
+2026-10-29 19:23:06,058 | INFO | tenderiq | Tender question processing started: chat_id=40
+2026-10-29 19:23:06,061 | INFO | tenderiq | Processing tender question
+2026-10-29 19:23:06,062 | INFO | tenderiq | Starting retrieval | query_type=emd | bid_number=GEM/2026/B/8054892
+2026-10-29 19:23:06,063 | INFO | tenderiq | Detected bid=GEM/2026/B/8054892 query_type=emd
+2026-10-29 19:23:06,064 | INFO | tenderiq | Filtering chunks | requested_bid=GEM/2026/B/8054892 | input_chunks=191 | requested_bid_present=True | unique_bids=7
+2026-10-29 19:23:06,064 | INFO | tenderiq | Bid filtering complete | bid=GEM/2026/B/8054892 | matched_chunks=38
+2026-10-29 19:23:06,065 | INFO | tenderiq | Found 38 chunks for bid GEM/2026/B/8054892
+2026-10-29 19:23:06,084 | INFO | tenderiq | Exact structured retrieval returned 2 results (query_type=emd, bid=GEM/2026/B/8054892)
+2026-10-29 19:23:06,086 | INFO | tenderiq | Retrieval completed | initial_result_count=2
+2026-10-29 19:23:06,087 | INFO | tenderiq | Tender question processing completed: chat_id=40
+2026-10-29 19:23:06,107 | INFO | tenderiq | Assistant response saved: chat_id=40
+2026-10-29 22:44:10,788 | INFO | tenderiq | TenderIQ backend startup initiated
+2026-10-29 22:44:10,791 | INFO | tenderiq | Project root: D:\Internship\tender-document-qa
+2026-10-29 22:44:10,792 | INFO | tenderiq | Expired-tender cleanup script: D:\Internship\tender-document-qa\src\pipeline\cleanup_expired_tenders.py
+2026-10-29 22:44:15,837 | INFO | tenderiq | Cleanup preview completed: expired_tenders=0, total_chunks=191
+2026-10-29 22:44:15,838 | INFO | tenderiq | No expired tenders found; cleanup not required
+2026-10-29 22:44:15,838 | INFO | tenderiq | Loading TenderIQ core module
+2026-10-29 22:44:18,622 | INFO | tenderiq | Starting TenderIQ core initialization
+2026-10-29 22:44:18,622 | INFO | tenderiq | Initializing authentication database
+2026-10-29 22:44:18,631 | INFO | tenderiq | Authentication database initialized
+2026-10-29 22:44:18,632 | INFO | tenderiq | Initializing notification database
+2026-10-29 22:44:18,633 | INFO | tenderiq | Notification database initialized
+2026-10-29 22:44:18,685 | INFO | tenderiq | Closing-date source: D:\Internship\tender-document-qa\data\processed\chunks\chunks.json
+2026-10-29 22:44:18,685 | INFO | tenderiq | Updated closing date for tender GEM/2026/B/8065590
+2026-10-29 22:44:18,685 | INFO | tenderiq | Updated closing date for tender GEM/2026/B/8065620
+2026-10-29 22:44:18,685 | INFO | tenderiq | Updated closing date for tender GEM/2026/B/8065629
+2026-10-29 22:44:18,685 | INFO | tenderiq | Updated closing date for tender GEM/2026/B/7967202
+2026-10-29 22:44:18,685 | INFO | tenderiq | Updated closing date for tender GEM/2026/B/8002333
+2026-10-29 22:44:18,685 | INFO | tenderiq | Updated closing date for tender GEM/2026/B/8131561
+2026-10-29 22:44:18,685 | INFO | tenderiq | Updated closing date for tender GEM/2026/B/8054892
+2026-10-29 22:44:18,738 | INFO | tenderiq | Tender selector loaded 7 active/documented tenders from D:\Internship\tender-document-qa\data\processed\chunks\chunks.json; excluded 17 stale database rows.
+2026-10-29 22:44:18,740 | INFO | tenderiq | TenderIQ core initialization completed
+2026-10-29 22:44:18,740 | INFO | tenderiq | TenderIQ core module loaded successfully
+2026-10-29 22:44:18,741 | INFO | tenderiq | TenderIQ backend startup completed; API is ready
+2026-10-29 22:45:27,012 | WARNING | tenderiq | Login failed: invalid credentials
+2026-10-29 22:45:27,019 | WARNING | tenderiq | Login failed: invalid credentials
+2026-10-29 22:45:37,966 | INFO | tenderiq | Login attempt received
+2026-10-29 22:45:38,140 | INFO | tenderiq | User authentication successful
+2026-10-29 22:45:38,141 | INFO | tenderiq | Login successful; session created
+2026-10-29 22:45:38,207 | INFO | tenderiq | Notification list requested
+2026-10-29 22:45:38,207 | INFO | tenderiq | Checking tender notifications
+2026-10-29 22:45:38,334 | INFO | tenderiq | Tender notification check completed
+2026-10-29 22:45:38,335 | INFO | tenderiq | Notifications prepared; count=2
+2026-10-29 22:45:38,370 | INFO | tenderiq | Tender selector loaded 7 active/documented tenders from D:\Internship\tender-document-qa\data\processed\chunks\chunks.json; excluded 17 stale database rows.
+2026-10-29 22:45:38,373 | INFO | tenderiq | Tender list requested; tender_count=7
+2026-10-29 22:45:42,643 | INFO | tenderiq | Chat request received: user_id=3
+2026-10-29 22:45:42,815 | INFO | tenderiq | Tender selector loaded 7 active/documented tenders from D:\Internship\tender-document-qa\data\processed\chunks\chunks.json; excluded 17 stale database rows.
+2026-10-29 22:45:42,830 | INFO | tenderiq | Tender question processing started: chat_id=41
+2026-10-29 22:45:42,834 | INFO | tenderiq | Processing tender question
+2026-10-29 22:45:42,836 | INFO | tenderiq | Starting retrieval | query_type=eligibility | bid_number=GEM/2026/B/8065590
+2026-10-29 22:45:42,837 | INFO | tenderiq | Detected bid=GEM/2026/B/8065590 query_type=eligibility
+2026-10-29 22:45:42,838 | INFO | tenderiq | Loading tender chunks from D:\Internship\tender-document-qa\data\processed\chunks\chunks.json
+2026-10-29 22:45:42,905 | INFO | tenderiq | Loaded 191 valid chunks from D:\Internship\tender-document-qa\data\processed\chunks\chunks.json
+2026-10-29 22:45:42,906 | INFO | tenderiq | Filtering chunks | requested_bid=GEM/2026/B/8065590 | input_chunks=191 | requested_bid_present=True | unique_bids=7
+2026-10-29 22:45:42,907 | INFO | tenderiq | Bid filtering complete | bid=GEM/2026/B/8065590 | matched_chunks=16
+2026-10-29 22:45:42,907 | INFO | tenderiq | Found 16 chunks for bid GEM/2026/B/8065590
+2026-10-29 22:45:42,927 | INFO | tenderiq | Eligibility retrieval returned 11 results for bid GEM/2026/B/8065590
+2026-10-29 22:45:42,931 | INFO | tenderiq | Retrieval completed | initial_result_count=11
+2026-10-29 22:45:43,064 | INFO | tenderiq | Tender question processing completed: chat_id=41
+2026-10-29 22:45:43,077 | INFO | tenderiq | Assistant response saved: chat_id=41
+2026-10-29 22:45:46,888 | INFO | tenderiq | Chat request received: user_id=3
+2026-10-29 22:45:47,055 | INFO | tenderiq | Tender selector loaded 7 active/documented tenders from D:\Internship\tender-document-qa\data\processed\chunks\chunks.json; excluded 17 stale database rows.
+2026-10-29 22:45:47,072 | INFO | tenderiq | Tender question processing started: chat_id=41
+2026-10-29 22:45:47,074 | INFO | tenderiq | Processing tender question
+2026-10-29 22:45:47,075 | INFO | tenderiq | Starting retrieval | query_type=bid_end | bid_number=GEM/2026/B/8065590
+2026-10-29 22:45:47,077 | INFO | tenderiq | Detected bid=GEM/2026/B/8065590 query_type=bid_end
+2026-10-29 22:45:47,078 | INFO | tenderiq | Filtering chunks | requested_bid=GEM/2026/B/8065590 | input_chunks=191 | requested_bid_present=True | unique_bids=7
+2026-10-29 22:45:47,079 | INFO | tenderiq | Bid filtering complete | bid=GEM/2026/B/8065590 | matched_chunks=16
+2026-10-29 22:45:47,079 | INFO | tenderiq | Found 16 chunks for bid GEM/2026/B/8065590
+2026-10-29 22:45:47,088 | INFO | tenderiq | Exact structured retrieval returned 1 results (query_type=bid_end, bid=GEM/2026/B/8065590)
+2026-10-29 22:45:47,088 | INFO | tenderiq | Retrieval completed | initial_result_count=1
+2026-10-29 22:45:47,089 | INFO | tenderiq | Tender question processing completed: chat_id=41
+2026-10-29 22:45:47,108 | INFO | tenderiq | Assistant response saved: chat_id=41
+2026-10-29 22:45:50,743 | INFO | tenderiq | Chat request received: user_id=3
+2026-10-29 22:45:50,912 | INFO | tenderiq | Tender selector loaded 7 active/documented tenders from D:\Internship\tender-document-qa\data\processed\chunks\chunks.json; excluded 17 stale database rows.
+2026-10-29 22:45:50,931 | INFO | tenderiq | Tender question processing started: chat_id=41
+2026-10-29 22:45:50,932 | INFO | tenderiq | Processing tender question
+2026-10-29 22:45:50,933 | INFO | tenderiq | Starting retrieval | query_type=past_experience | bid_number=GEM/2026/B/8065590
+2026-10-29 22:45:50,933 | INFO | tenderiq | Detected bid=GEM/2026/B/8065590 query_type=past_experience
+2026-10-29 22:45:50,934 | INFO | tenderiq | Filtering chunks | requested_bid=GEM/2026/B/8065590 | input_chunks=191 | requested_bid_present=True | unique_bids=7
+2026-10-29 22:45:50,935 | INFO | tenderiq | Bid filtering complete | bid=GEM/2026/B/8065590 | matched_chunks=16
+2026-10-29 22:45:50,936 | INFO | tenderiq | Found 16 chunks for bid GEM/2026/B/8065590
+2026-10-29 22:45:50,954 | INFO | tenderiq | Exact structured retrieval returned 3 results (query_type=past_experience, bid=GEM/2026/B/8065590)
+2026-10-29 22:45:50,954 | INFO | tenderiq | Retrieval completed | initial_result_count=3
+2026-10-29 22:45:50,956 | INFO | tenderiq | Tender question processing completed: chat_id=41
+2026-10-29 22:45:50,972 | INFO | tenderiq | Assistant response saved: chat_id=41
+2026-10-29 22:45:54,175 | INFO | tenderiq | Chat request received: user_id=3
+2026-10-29 22:45:54,336 | INFO | tenderiq | Tender selector loaded 7 active/documented tenders from D:\Internship\tender-document-qa\data\processed\chunks\chunks.json; excluded 17 stale database rows.
+2026-10-29 22:45:54,359 | INFO | tenderiq | Tender question processing started: chat_id=41
+2026-10-29 22:45:54,360 | INFO | tenderiq | Processing tender question
+2026-10-29 22:45:54,361 | INFO | tenderiq | Starting retrieval | query_type=bid_to_ra | bid_number=GEM/2026/B/8065590
+2026-10-29 22:45:54,361 | INFO | tenderiq | Detected bid=GEM/2026/B/8065590 query_type=bid_to_ra
+2026-10-29 22:45:54,363 | INFO | tenderiq | Filtering chunks | requested_bid=GEM/2026/B/8065590 | input_chunks=191 | requested_bid_present=True | unique_bids=7
+2026-10-29 22:45:54,364 | INFO | tenderiq | Bid filtering complete | bid=GEM/2026/B/8065590 | matched_chunks=16
+2026-10-29 22:45:54,366 | INFO | tenderiq | Found 16 chunks for bid GEM/2026/B/8065590
+2026-10-29 22:45:54,376 | INFO | tenderiq | Exact structured retrieval returned 1 results (query_type=bid_to_ra, bid=GEM/2026/B/8065590)
+2026-10-29 22:45:54,376 | INFO | tenderiq | Retrieval completed | initial_result_count=1
+2026-10-29 22:45:54,377 | INFO | tenderiq | Tender question processing completed: chat_id=41
+2026-10-29 22:45:54,404 | INFO | tenderiq | Assistant response saved: chat_id=41
+2026-10-29 22:45:58,340 | INFO | tenderiq | Chat request received: user_id=3
+2026-10-29 22:45:58,505 | INFO | tenderiq | Tender selector loaded 7 active/documented tenders from D:\Internship\tender-document-qa\data\processed\chunks\chunks.json; excluded 17 stale database rows.
+2026-10-29 22:45:58,525 | INFO | tenderiq | Tender question processing started: chat_id=41
+2026-10-29 22:45:58,526 | INFO | tenderiq | Processing tender question
+2026-10-29 22:45:58,527 | INFO | tenderiq | Starting retrieval | query_type=emd_exemption | bid_number=GEM/2026/B/8065590
+2026-10-29 22:45:58,527 | INFO | tenderiq | Detected bid=GEM/2026/B/8065590 query_type=emd_exemption
+2026-10-29 22:45:58,528 | INFO | tenderiq | Filtering chunks | requested_bid=GEM/2026/B/8065590 | input_chunks=191 | requested_bid_present=True | unique_bids=7
+2026-10-29 22:45:58,529 | INFO | tenderiq | Bid filtering complete | bid=GEM/2026/B/8065590 | matched_chunks=16
+2026-10-29 22:45:58,530 | INFO | tenderiq | Found 16 chunks for bid GEM/2026/B/8065590
+2026-10-29 22:45:58,531 | INFO | tenderiq | Retrieval completed | initial_result_count=2
+2026-10-29 22:45:58,534 | INFO | tenderiq | Tender question processing completed: chat_id=41
+2026-10-29 22:45:58,551 | INFO | tenderiq | Assistant response saved: chat_id=41
+2026-10-29 22:45:59,510 | INFO | tenderiq | Chat request received: user_id=3
+2026-10-29 22:45:59,672 | INFO | tenderiq | Tender selector loaded 7 active/documented tenders from D:\Internship\tender-document-qa\data\processed\chunks\chunks.json; excluded 17 stale database rows.
+2026-10-29 22:45:59,690 | INFO | tenderiq | Tender question processing started: chat_id=41
+2026-10-29 22:45:59,692 | INFO | tenderiq | Processing tender question
+2026-10-29 22:45:59,692 | INFO | tenderiq | Starting retrieval | query_type=start_date | bid_number=GEM/2026/B/8065590
+2026-10-29 22:45:59,693 | INFO | tenderiq | Detected bid=GEM/2026/B/8065590 query_type=start_date
+2026-10-29 22:45:59,694 | INFO | tenderiq | Filtering chunks | requested_bid=GEM/2026/B/8065590 | input_chunks=191 | requested_bid_present=True | unique_bids=7
+2026-10-29 22:45:59,695 | INFO | tenderiq | Bid filtering complete | bid=GEM/2026/B/8065590 | matched_chunks=16
+2026-10-29 22:45:59,696 | INFO | tenderiq | Found 16 chunks for bid GEM/2026/B/8065590
+2026-10-29 22:45:59,699 | INFO | tenderiq | Retrieval completed | initial_result_count=1
+2026-10-29 22:45:59,701 | INFO | tenderiq | Tender question processing completed: chat_id=41
+2026-10-29 22:45:59,720 | INFO | tenderiq | Assistant response saved: chat_id=41
+2026-10-29 22:46:03,266 | INFO | tenderiq | Chat request received: user_id=3
+2026-10-29 22:46:03,431 | INFO | tenderiq | Tender selector loaded 7 active/documented tenders from D:\Internship\tender-document-qa\data\processed\chunks\chunks.json; excluded 17 stale database rows.
+2026-10-29 22:46:03,448 | INFO | tenderiq | Tender question processing started: chat_id=41
+2026-10-29 22:46:03,450 | INFO | tenderiq | Processing tender question
+2026-10-29 22:46:03,451 | INFO | tenderiq | Starting retrieval | query_type=bid_opening | bid_number=GEM/2026/B/8065590
+2026-10-29 22:46:03,452 | INFO | tenderiq | Detected bid=GEM/2026/B/8065590 query_type=bid_opening
+2026-10-29 22:46:03,454 | INFO | tenderiq | Filtering chunks | requested_bid=GEM/2026/B/8065590 | input_chunks=191 | requested_bid_present=True | unique_bids=7
+2026-10-29 22:46:03,455 | INFO | tenderiq | Bid filtering complete | bid=GEM/2026/B/8065590 | matched_chunks=16
+2026-10-29 22:46:03,456 | INFO | tenderiq | Found 16 chunks for bid GEM/2026/B/8065590
+2026-10-29 22:46:03,467 | INFO | tenderiq | Exact structured retrieval returned 1 results (query_type=bid_opening, bid=GEM/2026/B/8065590)
+2026-10-29 22:46:03,468 | INFO | tenderiq | Retrieval completed | initial_result_count=1
+2026-10-29 22:46:03,469 | INFO | tenderiq | Tender question processing completed: chat_id=41
+2026-10-29 22:46:03,489 | INFO | tenderiq | Assistant response saved: chat_id=41
+2026-10-29 22:46:08,981 | INFO | tenderiq | Chat request received: user_id=3
+2026-10-29 22:46:09,181 | INFO | tenderiq | Tender selector loaded 7 active/documented tenders from D:\Internship\tender-document-qa\data\processed\chunks\chunks.json; excluded 17 stale database rows.
+2026-10-29 22:46:09,535 | INFO | tenderiq | Tender question processing started: chat_id=41
+2026-10-29 22:46:09,537 | INFO | tenderiq | Processing tender question
+2026-10-29 22:46:09,537 | INFO | tenderiq | Starting retrieval | query_type=bid_end | bid_number=GEM/2026/B/8065590
+2026-10-29 22:46:09,538 | INFO | tenderiq | Detected bid=GEM/2026/B/8065590 query_type=bid_end
+2026-10-29 22:46:09,539 | INFO | tenderiq | Filtering chunks | requested_bid=GEM/2026/B/8065590 | input_chunks=191 | requested_bid_present=True | unique_bids=7
+2026-10-29 22:46:09,540 | INFO | tenderiq | Bid filtering complete | bid=GEM/2026/B/8065590 | matched_chunks=16
+2026-10-29 22:46:09,540 | INFO | tenderiq | Found 16 chunks for bid GEM/2026/B/8065590
+2026-10-29 22:46:09,548 | INFO | tenderiq | Exact structured retrieval returned 1 results (query_type=bid_end, bid=GEM/2026/B/8065590)
+2026-10-29 22:46:09,549 | INFO | tenderiq | Retrieval completed | initial_result_count=1
+2026-10-29 22:46:09,550 | INFO | tenderiq | Tender question processing completed: chat_id=41
+2026-10-29 22:46:09,943 | INFO | tenderiq | Assistant response saved: chat_id=41
+2026-10-29 22:46:13,894 | INFO | tenderiq | Chat request received: user_id=3
+2026-10-29 22:46:14,055 | INFO | tenderiq | Tender selector loaded 7 active/documented tenders from D:\Internship\tender-document-qa\data\processed\chunks\chunks.json; excluded 17 stale database rows.
+2026-10-29 22:46:14,080 | INFO | tenderiq | Tender question processing started: chat_id=41
+2026-10-29 22:46:14,081 | INFO | tenderiq | Processing tender question
+2026-10-29 22:46:14,081 | INFO | tenderiq | Starting retrieval | query_type=bid_end | bid_number=GEM/2026/B/8065590
+2026-10-29 22:46:14,082 | INFO | tenderiq | Detected bid=GEM/2026/B/8065590 query_type=bid_end
+2026-10-29 22:46:14,085 | INFO | tenderiq | Filtering chunks | requested_bid=GEM/2026/B/8065590 | input_chunks=191 | requested_bid_present=True | unique_bids=7
+2026-10-29 22:46:14,085 | INFO | tenderiq | Bid filtering complete | bid=GEM/2026/B/8065590 | matched_chunks=16
+2026-10-29 22:46:14,086 | INFO | tenderiq | Found 16 chunks for bid GEM/2026/B/8065590
+2026-10-29 22:46:14,095 | INFO | tenderiq | Exact structured retrieval returned 1 results (query_type=bid_end, bid=GEM/2026/B/8065590)
+2026-10-29 22:46:14,096 | INFO | tenderiq | Retrieval completed | initial_result_count=1
+2026-10-29 22:46:14,097 | INFO | tenderiq | Tender question processing completed: chat_id=41
+2026-10-29 22:46:14,113 | INFO | tenderiq | Assistant response saved: chat_id=41
+2026-10-29 22:48:16,426 | INFO | tenderiq | Tender PDF upload request received
+2026-10-29 22:48:23,657 | INFO | tenderiq | Tender PDF saved for processing: filename=GeM-Bidding-10007968.pdf, size_bytes=224631
+2026-10-29 22:48:23,657 | INFO | tenderiq | Tender processing started
+2026-10-29 22:48:23,660 | INFO | tenderiq | Starting uploaded tender processing
+2026-10-29 22:48:23,665 | INFO | tenderiq | Starting pipeline stage: Layout detection
+2026-10-29 23:08:41,519 | INFO | tenderiq | Pipeline stage completed: Layout detection
+2026-10-29 23:08:41,589 | INFO | tenderiq | Starting pipeline stage: Section detection
+2026-10-29 23:08:42,669 | INFO | tenderiq | Pipeline stage completed: Section detection
+2026-10-29 23:08:42,671 | INFO | tenderiq | Starting pipeline stage: Entity extraction
+2026-10-29 23:09:43,434 | INFO | tenderiq | Pipeline stage completed: Entity extraction
+2026-10-29 23:09:43,435 | INFO | tenderiq | Starting pipeline stage: Metadata generation
+2026-10-29 23:09:43,742 | INFO | tenderiq | Pipeline stage completed: Metadata generation
+2026-10-29 23:09:43,745 | INFO | tenderiq | Starting pipeline stage: Chunking
+2026-10-29 23:09:44,440 | INFO | tenderiq | Pipeline stage completed: Chunking
+2026-10-29 23:09:44,441 | INFO | tenderiq | Starting pipeline stage: Embedding generation
+2026-10-29 23:09:45 | INFO     | __main__ | Embedding generation script started
+2026-10-29 23:09:45 | INFO     | __main__ | Loading tender chunks from D:\Internship\tender-document-qa\data\processed\upload_work\20261029_224823_661462\chunks\chunks.json
+2026-10-29 23:09:45 | INFO     | __main__ | Loaded 49 chunks from D:\Internship\tender-document-qa\data\processed\upload_work\20261029_224823_661462\chunks\chunks.json
+2026-10-29 23:09:45 | INFO     | __main__ | Validating 49 chunks before embedding generation
+2026-10-29 23:09:45 | INFO     | __main__ | Chunk validation passed for 49 chunks
+2026-10-29 23:09:45 | INFO     | __main__ | Chunk validation: PASSED
+2026-10-29 23:09:45 | INFO     | __main__ | Starting embedding generation: model=jina-embeddings-v2-base-en, texts=49, batch_size=16, normalize=True
+2026-10-29 23:09:47 | INFO     | __main__ | Processed embedding batch 1/4 (16/49 texts)
+2026-10-29 23:09:48 | INFO     | __main__ | Processed embedding batch 2/4 (32/49 texts)
+2026-10-29 23:09:49 | INFO     | __main__ | Processed embedding batch 3/4 (48/49 texts)
+2026-10-29 23:09:49 | INFO     | __main__ | Processed embedding batch 4/4 (49/49 texts)
+2026-10-29 23:09:49 | INFO     | __main__ | Embedding generation finished with shape (49, 768)
+2026-10-29 23:09:49 | INFO     | __main__ | Embedding validation passed: shape=(49, 768), dtype=float32, dimension=768
+2026-10-29 23:09:49 | INFO     | __main__ | Mapping validation passed for 49 entries
+2026-10-29 23:09:49 | INFO     | __main__ | Saved embeddings array to D:\Internship\tender-document-qa\data\processed\upload_work\20261029_224823_661462\embeddings\embeddings.npy (shape=(49, 768))
+2026-10-29 23:09:49 | INFO     | __main__ | Saved chunk mapping to D:\Internship\tender-document-qa\data\processed\upload_work\20261029_224823_661462\embeddings\chunk_mapping.json (49 entries)
+2026-10-29 23:09:49 | INFO     | __main__ | Embedding generation completed successfully: chunks=49, vectors=49, dimension=768
+2026-10-29 23:09:49,750 | INFO | tenderiq | Pipeline stage completed: Embedding generation
+2026-10-29 23:09:51,480 | INFO | tenderiq | Retriever caches cleared after ChromaDB tender indexing.
+2026-10-29 23:09:51,481 | INFO | tenderiq | Uploaded tender processing completed using local ChromaDB: 1 tender record(s), 49 new chunk(s), 240 total source chunk(s), 240 ChromaDB record(s)
+2026-10-29 23:09:51,602 | INFO | tenderiq | Specification download summary: status=no_links_found, downloaded=0, failed=0
+2026-10-29 23:09:51,786 | INFO | tenderiq | Tender selector loaded 8 active/documented tenders from D:\Internship\tender-document-qa\data\processed\chunks\chunks.json; excluded 17 stale database rows.
+2026-10-29 23:09:51,788 | INFO | tenderiq | Tender processing completed: new_chunks=49, final_vectors=240
+2026-10-29 23:09:51,838 | INFO | tenderiq | Notification list requested
+2026-10-29 23:09:51,839 | INFO | tenderiq | Checking tender notifications
+2026-10-29 23:09:51,848 | INFO | tenderiq | Tender notification check completed
+2026-10-29 23:09:51,849 | INFO | tenderiq | Notifications prepared; count=2
+2026-10-29 23:10:04,631 | INFO | tenderiq | Chat request received: user_id=3
+2026-10-29 23:10:04,798 | INFO | tenderiq | Tender selector loaded 8 active/documented tenders from D:\Internship\tender-document-qa\data\processed\chunks\chunks.json; excluded 17 stale database rows.
+2026-10-29 23:10:04,815 | INFO | tenderiq | Tender question processing started: chat_id=42
+2026-10-29 23:10:04,818 | INFO | tenderiq | Processing tender question
+2026-10-29 23:10:04,822 | INFO | tenderiq | Starting retrieval | query_type=eligibility | bid_number=GEM/2026/B/8137098
+2026-10-29 23:10:04,824 | INFO | tenderiq | Detected bid=GEM/2026/B/8137098 query_type=eligibility
+2026-10-29 23:10:04,826 | INFO | tenderiq | Loading tender chunks from D:\Internship\tender-document-qa\data\processed\chunks\chunks.json
+2026-10-29 23:10:05,130 | INFO | tenderiq | Loaded 240 valid chunks from D:\Internship\tender-document-qa\data\processed\chunks\chunks.json
+2026-10-29 23:10:05,134 | INFO | tenderiq | Filtering chunks | requested_bid=GEM/2026/B/8137098 | input_chunks=240 | requested_bid_present=True | unique_bids=8
+2026-10-29 23:10:05,134 | INFO | tenderiq | Bid filtering complete | bid=GEM/2026/B/8137098 | matched_chunks=49
+2026-10-29 23:10:05,140 | INFO | tenderiq | Found 49 chunks for bid GEM/2026/B/8137098
+2026-10-29 23:10:05,197 | INFO | tenderiq | Eligibility retrieval returned 26 results for bid GEM/2026/B/8137098
+2026-10-29 23:10:05,225 | INFO | tenderiq | Retrieval completed | initial_result_count=26
+2026-10-29 23:10:06,170 | INFO | tenderiq | Tender question processing completed: chat_id=42
+2026-10-29 23:10:06,177 | INFO | tenderiq | Assistant response saved: chat_id=42
+2026-10-29 23:10:08,815 | INFO | tenderiq | Chat request received: user_id=3
+2026-10-29 23:10:09,136 | INFO | tenderiq | Tender selector loaded 8 active/documented tenders from D:\Internship\tender-document-qa\data\processed\chunks\chunks.json; excluded 17 stale database rows.
+2026-10-29 23:10:09,146 | INFO | tenderiq | Tender question processing started: chat_id=42
+2026-10-29 23:10:09,147 | INFO | tenderiq | Processing tender question
+2026-10-29 23:10:09,147 | INFO | tenderiq | Starting retrieval | query_type=bid_end | bid_number=GEM/2026/B/8137098
+2026-10-29 23:10:09,148 | INFO | tenderiq | Detected bid=GEM/2026/B/8137098 query_type=bid_end
+2026-10-29 23:10:09,149 | INFO | tenderiq | Filtering chunks | requested_bid=GEM/2026/B/8137098 | input_chunks=240 | requested_bid_present=True | unique_bids=8
+2026-10-29 23:10:09,150 | INFO | tenderiq | Bid filtering complete | bid=GEM/2026/B/8137098 | matched_chunks=49
+2026-10-29 23:10:09,151 | INFO | tenderiq | Found 49 chunks for bid GEM/2026/B/8137098
+2026-10-29 23:10:09,162 | INFO | tenderiq | Exact structured retrieval returned 1 results (query_type=bid_end, bid=GEM/2026/B/8137098)
+2026-10-29 23:10:09,163 | INFO | tenderiq | Retrieval completed | initial_result_count=1
+2026-10-29 23:10:09,163 | INFO | tenderiq | Tender question processing completed: chat_id=42
+2026-10-29 23:10:09,183 | INFO | tenderiq | Assistant response saved: chat_id=42
+2026-10-29 23:10:11,126 | INFO | tenderiq | Chat request received: user_id=3
+2026-10-29 23:10:12,304 | INFO | tenderiq | Tender selector loaded 8 active/documented tenders from D:\Internship\tender-document-qa\data\processed\chunks\chunks.json; excluded 17 stale database rows.
+2026-10-29 23:10:12,321 | INFO | tenderiq | Tender question processing started: chat_id=42
+2026-10-29 23:10:12,322 | INFO | tenderiq | Processing tender question
+2026-10-29 23:10:12,323 | INFO | tenderiq | Starting retrieval | query_type=documents_required | bid_number=GEM/2026/B/8137098
+2026-10-29 23:10:12,325 | INFO | tenderiq | Detected bid=GEM/2026/B/8137098 query_type=documents_required
+2026-10-29 23:10:12,326 | INFO | tenderiq | Filtering chunks | requested_bid=GEM/2026/B/8137098 | input_chunks=240 | requested_bid_present=True | unique_bids=8
+2026-10-29 23:10:12,327 | INFO | tenderiq | Bid filtering complete | bid=GEM/2026/B/8137098 | matched_chunks=49
+2026-10-29 23:10:12,327 | INFO | tenderiq | Found 49 chunks for bid GEM/2026/B/8137098
+2026-10-29 23:10:12,349 | INFO | tenderiq | Exact structured retrieval returned 1 results (query_type=documents_required, bid=GEM/2026/B/8137098)
+2026-10-29 23:10:12,349 | INFO | tenderiq | Retrieval completed | initial_result_count=1
+2026-10-29 23:10:12,351 | INFO | tenderiq | Tender question processing completed: chat_id=42
+2026-10-29 23:10:12,366 | INFO | tenderiq | Assistant response saved: chat_id=42
+2026-10-29 23:10:16,597 | INFO | tenderiq | Chat request received: user_id=3
+2026-10-29 23:10:16,730 | INFO | tenderiq | Tender selector loaded 8 active/documented tenders from D:\Internship\tender-document-qa\data\processed\chunks\chunks.json; excluded 17 stale database rows.
+2026-10-29 23:10:16,799 | INFO | tenderiq | Tender question processing started: chat_id=42
+2026-10-29 23:10:16,801 | INFO | tenderiq | Processing tender question
+2026-10-29 23:10:16,802 | INFO | tenderiq | Starting retrieval | query_type=past_experience | bid_number=GEM/2026/B/8137098
+2026-10-29 23:10:16,802 | INFO | tenderiq | Detected bid=GEM/2026/B/8137098 query_type=past_experience
+2026-10-29 23:10:16,803 | INFO | tenderiq | Filtering chunks | requested_bid=GEM/2026/B/8137098 | input_chunks=240 | requested_bid_present=True | unique_bids=8
+2026-10-29 23:10:16,803 | INFO | tenderiq | Bid filtering complete | bid=GEM/2026/B/8137098 | matched_chunks=49
+2026-10-29 23:10:16,804 | INFO | tenderiq | Found 49 chunks for bid GEM/2026/B/8137098
+2026-10-29 23:10:16,823 | INFO | tenderiq | Exact structured retrieval returned 8 results (query_type=past_experience, bid=GEM/2026/B/8137098)
+2026-10-29 23:10:16,824 | INFO | tenderiq | Retrieval completed | initial_result_count=8
+2026-10-29 23:10:16,828 | INFO | tenderiq | Tender question processing completed: chat_id=42
+2026-10-29 23:10:16,841 | INFO | tenderiq | Assistant response saved: chat_id=42
+2026-10-29 23:10:20,517 | INFO | tenderiq | Chat request received: user_id=3
+2026-10-29 23:10:20,642 | INFO | tenderiq | Tender selector loaded 8 active/documented tenders from D:\Internship\tender-document-qa\data\processed\chunks\chunks.json; excluded 17 stale database rows.
+2026-10-29 23:10:20,660 | INFO | tenderiq | Tender question processing started: chat_id=42
+2026-10-29 23:10:20,661 | INFO | tenderiq | Processing tender question
+2026-10-29 23:10:20,661 | INFO | tenderiq | Starting retrieval | query_type=emd_exemption | bid_number=GEM/2026/B/8137098
+2026-10-29 23:10:20,662 | INFO | tenderiq | Detected bid=GEM/2026/B/8137098 query_type=emd_exemption
+2026-10-29 23:10:20,663 | INFO | tenderiq | Filtering chunks | requested_bid=GEM/2026/B/8137098 | input_chunks=240 | requested_bid_present=True | unique_bids=8
+2026-10-29 23:10:20,663 | INFO | tenderiq | Bid filtering complete | bid=GEM/2026/B/8137098 | matched_chunks=49
+2026-10-29 23:10:20,664 | INFO | tenderiq | Found 49 chunks for bid GEM/2026/B/8137098
+2026-10-29 23:10:20,665 | INFO | tenderiq | Retrieval completed | initial_result_count=3
+2026-10-29 23:10:20,669 | INFO | tenderiq | Tender question processing completed: chat_id=42
+2026-10-29 23:10:20,680 | INFO | tenderiq | Assistant response saved: chat_id=42
+2026-10-29 23:10:21,817 | INFO | tenderiq | Chat request received: user_id=3
+2026-10-29 23:10:21,920 | INFO | tenderiq | Tender selector loaded 8 active/documented tenders from D:\Internship\tender-document-qa\data\processed\chunks\chunks.json; excluded 17 stale database rows.
+2026-10-29 23:10:22,057 | INFO | tenderiq | Tender question processing started: chat_id=42
+2026-10-29 23:10:22,060 | INFO | tenderiq | Processing tender question
+2026-10-29 23:10:22,061 | INFO | tenderiq | Starting retrieval | query_type=bid_to_ra | bid_number=GEM/2026/B/8137098
+2026-10-29 23:10:22,063 | INFO | tenderiq | Detected bid=GEM/2026/B/8137098 query_type=bid_to_ra
+2026-10-29 23:10:22,067 | INFO | tenderiq | Filtering chunks | requested_bid=GEM/2026/B/8137098 | input_chunks=240 | requested_bid_present=True | unique_bids=8
+2026-10-29 23:10:22,067 | INFO | tenderiq | Bid filtering complete | bid=GEM/2026/B/8137098 | matched_chunks=49
+2026-10-29 23:10:22,069 | INFO | tenderiq | Found 49 chunks for bid GEM/2026/B/8137098
+2026-10-29 23:10:22,115 | INFO | tenderiq | Exact structured retrieval returned 1 results (query_type=bid_to_ra, bid=GEM/2026/B/8137098)
+2026-10-29 23:10:22,115 | INFO | tenderiq | Retrieval completed | initial_result_count=1
+2026-10-29 23:10:22,116 | INFO | tenderiq | Tender question processing completed: chat_id=42
+2026-10-29 23:10:22,140 | INFO | tenderiq | Assistant response saved: chat_id=42
+2026-10-29 23:10:24,828 | INFO | tenderiq | Chat request received: user_id=3
+2026-10-29 23:10:24,963 | INFO | tenderiq | Tender selector loaded 8 active/documented tenders from D:\Internship\tender-document-qa\data\processed\chunks\chunks.json; excluded 17 stale database rows.
+2026-10-29 23:10:24,986 | INFO | tenderiq | Tender question processing started: chat_id=42
+2026-10-29 23:10:24,987 | INFO | tenderiq | Processing tender question
+2026-10-29 23:10:24,987 | INFO | tenderiq | Starting retrieval | query_type=start_date | bid_number=GEM/2026/B/8137098
+2026-10-29 23:10:24,988 | INFO | tenderiq | Detected bid=GEM/2026/B/8137098 query_type=start_date
+2026-10-29 23:10:24,990 | INFO | tenderiq | Filtering chunks | requested_bid=GEM/2026/B/8137098 | input_chunks=240 | requested_bid_present=True | unique_bids=8
+2026-10-29 23:10:24,991 | INFO | tenderiq | Bid filtering complete | bid=GEM/2026/B/8137098 | matched_chunks=49
+2026-10-29 23:10:24,991 | INFO | tenderiq | Found 49 chunks for bid GEM/2026/B/8137098
+2026-10-29 23:10:24,994 | INFO | tenderiq | Retrieval completed | initial_result_count=1
+2026-10-29 23:10:24,997 | INFO | tenderiq | Tender question processing completed: chat_id=42
+2026-10-29 23:10:25,019 | INFO | tenderiq | Assistant response saved: chat_id=42
+2026-10-29 23:16:22,644 | INFO | tenderiq | TenderIQ backend shutting down
+2026-10-29 23:16:27,906 | INFO | tenderiq | TenderIQ backend startup initiated
+2026-10-29 23:16:27,906 | INFO | tenderiq | Project root: D:\Internship\tender-document-qa
+2026-10-29 23:16:27,906 | INFO | tenderiq | Expired-tender cleanup script: D:\Internship\tender-document-qa\src\pipeline\cleanup_expired_tenders.py
+2026-10-29 23:16:29,877 | INFO | tenderiq | Cleanup preview completed: expired_tenders=0, total_chunks=240
+2026-10-29 23:16:29,878 | INFO | tenderiq | No expired tenders found; cleanup not required
+2026-10-29 23:16:29,879 | INFO | tenderiq | Loading TenderIQ core module
+2026-10-29 23:16:34,366 | INFO | tenderiq | Starting TenderIQ core initialization
+2026-10-29 23:16:34,367 | INFO | tenderiq | Initializing authentication database
+2026-10-29 23:16:34,374 | INFO | tenderiq | Authentication database initialized
+2026-10-29 23:16:34,374 | INFO | tenderiq | Initializing notification database
+2026-10-29 23:16:34,375 | INFO | tenderiq | Notification database initialized
+2026-10-29 23:16:34,461 | INFO | tenderiq | Closing-date source: D:\Internship\tender-document-qa\data\processed\chunks\chunks.json
+2026-10-29 23:16:34,461 | INFO | tenderiq | Updated closing date for tender GEM/2026/B/8065590
+2026-10-29 23:16:34,461 | INFO | tenderiq | Updated closing date for tender GEM/2026/B/8065620
+2026-10-29 23:16:34,462 | INFO | tenderiq | Updated closing date for tender GEM/2026/B/8065629
+2026-10-29 23:16:34,462 | INFO | tenderiq | Updated closing date for tender GEM/2026/B/7967202
+2026-10-29 23:16:34,462 | INFO | tenderiq | Updated closing date for tender GEM/2026/B/8002333
+2026-10-29 23:16:34,462 | INFO | tenderiq | Updated closing date for tender GEM/2026/B/8131561
+2026-10-29 23:16:34,462 | INFO | tenderiq | Updated closing date for tender GEM/2026/B/8054892
+2026-10-29 23:16:34,462 | INFO | tenderiq | Updated closing date for tender GEM/2026/B/8137098
+2026-10-29 23:16:34,564 | INFO | tenderiq | Tender selector loaded 8 active/documented tenders from D:\Internship\tender-document-qa\data\processed\chunks\chunks.json; excluded 17 stale database rows.
+2026-10-29 23:16:34,566 | INFO | tenderiq | TenderIQ core initialization completed
+2026-10-29 23:16:34,567 | INFO | tenderiq | TenderIQ core module loaded successfully
+2026-10-29 23:16:34,568 | INFO | tenderiq | TenderIQ backend startup completed; API is ready
+2026-10-29 23:20:11,542 | INFO | tenderiq | TenderIQ backend shutting down
+2026-10-29 23:20:13,855 | INFO | tenderiq | TenderIQ backend startup initiated
+2026-10-29 23:20:13,855 | INFO | tenderiq | Project root: D:\Internship\tender-document-qa
+2026-10-29 23:20:13,855 | INFO | tenderiq | Expired-tender cleanup script: D:\Internship\tender-document-qa\src\pipeline\cleanup_expired_tenders.py
+2026-10-29 23:20:16,189 | INFO | tenderiq | Cleanup preview completed: expired_tenders=0, total_chunks=240
+2026-10-29 23:20:16,190 | INFO | tenderiq | No expired tenders found; cleanup not required
+2026-10-29 23:20:16,191 | INFO | tenderiq | Loading TenderIQ core module
+2026-10-29 23:20:20,364 | INFO | tenderiq | Starting TenderIQ core initialization
+2026-10-29 23:20:20,364 | INFO | tenderiq | Initializing authentication database
+2026-10-29 23:20:20,365 | INFO | tenderiq | Authentication database initialized
+2026-10-29 23:20:20,366 | INFO | tenderiq | Initializing notification database
+2026-10-29 23:20:20,366 | INFO | tenderiq | Notification database initialized
+2026-10-29 23:20:20,443 | INFO | tenderiq | Closing-date source: D:\Internship\tender-document-qa\data\processed\chunks\chunks.json
+2026-10-29 23:20:20,444 | INFO | tenderiq | Updated closing date for tender GEM/2026/B/8065590
+2026-10-29 23:20:20,444 | INFO | tenderiq | Updated closing date for tender GEM/2026/B/8065620
+2026-10-29 23:20:20,444 | INFO | tenderiq | Updated closing date for tender GEM/2026/B/8065629
+2026-10-29 23:20:20,444 | INFO | tenderiq | Updated closing date for tender GEM/2026/B/7967202
+2026-10-29 23:20:20,444 | INFO | tenderiq | Updated closing date for tender GEM/2026/B/8002333
+2026-10-29 23:20:20,444 | INFO | tenderiq | Updated closing date for tender GEM/2026/B/8131561
+2026-10-29 23:20:20,444 | INFO | tenderiq | Updated closing date for tender GEM/2026/B/8054892
+2026-10-29 23:20:20,444 | INFO | tenderiq | Updated closing date for tender GEM/2026/B/8137098
+2026-10-29 23:20:20,534 | INFO | tenderiq | Tender selector loaded 8 active/documented tenders from D:\Internship\tender-document-qa\data\processed\chunks\chunks.json; excluded 17 stale database rows.
+2026-10-29 23:20:20,535 | INFO | tenderiq | TenderIQ core initialization completed
+2026-10-29 23:20:20,536 | INFO | tenderiq | TenderIQ core module loaded successfully
+2026-10-29 23:20:20,536 | INFO | tenderiq | TenderIQ backend startup completed; API is ready

@@ -283,7 +283,7 @@ async def lifespan(app: FastAPI):
 
     total_chunks_match = re.search(
 
-        r"Total chunks before cleanup\s*:\s*(\d+)",
+        r"(?:Total\s+)?Chunks before cleanup\s*:\s*(\d+)",
 
         preview.stdout,
 
@@ -465,9 +465,9 @@ async def lifespan(app: FastAPI):
 
     # STEP 6: Import core only after the cleanup decision.
 
-    # This helps avoid loading the old FAISS index or tender
+    # Load the application core only after the ChromaDB-aware
 
-    # data before cleanup has run.
+    # expired-tender cleanup decision has completed.
 
     # --------------------------------------------------------
 
@@ -1988,7 +1988,7 @@ async def upload_tender(
 
                 f"{result['new_chunks']} new chunks indexed. "
 
-                f"FAISS now contains "
+                f"ChromaDB now contains "
 
                 f"{result['final_vectors']} vectors."
 

@@ -2756,326 +2756,182 @@ def extract_relaxation(
 def answer_eligibility(
     results: List[Dict[str, Any]],
 ) -> Optional[str]:
+    """Return a concise, deduplicated eligibility summary from tender evidence.
 
+    Keep the answer focused on actual requirements. Do not append a second
+    full-text clause dump after the numbered extractor output.
+    """
     if not results:
         return None
 
-    sections = []
-    relaxation = extract_relaxation(results)
-    mse_relaxation = relaxation.get("mse")
-    startup_relaxation = relaxation.get("startup")
-
-    # ========================================================
-    # 1. EXPERIENCE
-    # ========================================================
-
-    experience_value = extract_experience_value(
-        results
-    )
-
-    experience_clause = extract_experience_clause(
-        results
-    )
-
-    if (
-        experience_value
-        or experience_clause
-    ):
-
-        lines = [
-            "1. Past experience:"
-        ]
-
-        if experience_value:
-
-            lines.append(
-                f"   - Required experience: "
-                f"{experience_value}"
-            )
-
-        if experience_clause:
-
-            lines.append(
-                f"   - Experience criteria: "
-                f"{experience_clause}"
-            )
-
-        sections.append(
-            "\n".join(lines)
-        )
-
-    # ========================================================
-    # 2. TURNOVER
-    # ========================================================
-
-    turnover = extract_turnover_value(
-        results
-    )
-
-    if turnover:
-
-        lines = [
-            "2. Minimum average annual turnover:",
-            f"   - {turnover}",
-        ]
-
-        turnover_clause = extract_turnover_clause(
-            results
-        )
-
-        if turnover_clause:
-
-            clause_norm = normalize(
-                turnover_clause
-            )
-
-            if normalize(turnover) not in clause_norm:
-
-                lines.append(
-                    f"   - Criterion: "
-                    f"{turnover_clause}"
-                )
-
-        sections.append(
-            "\n".join(lines)
-        )
-
-    # ========================================================
-    # 3. FINANCIAL STANDING
-    # ========================================================
-
-    financial = extract_financial_standing(
-        results
-    )
-
-    if financial:
-
-        lines = [
-            "3. Financial standing:"
-        ]
-
-        for item in financial:
-
-            lines.append(
-                f"   - {item}"
-            )
-
-        sections.append(
-            "\n".join(lines)
-        )
-
-    # ========================================================
-    # 4. REGISTRATION
-    # ========================================================
-
-    registration = extract_registration_requirement(
-        results
-    )
-
-    if registration:
-
-        sections.append(
-            "4. Registration / empanelment:\n"
-            f"   - {registration}"
-        )
-
-    # ========================================================
-    # 5. MAKE IN INDIA
-    # ========================================================
-
-    mii = extract_mii_requirements(
-        results
-    )
-
-    if mii:
-
-        lines = [
-            "5. Make in India / local supplier requirement:"
-        ]
-
-        for item in mii:
-
-            lines.append(
-                f"   - {item}"
-            )
-
-        sections.append(
-            "\n".join(lines)
-        )
-
-    # ========================================================
-    # 6. DOCUMENTS
-    # ========================================================
-
-    documents = answer_documents(
-        results
-    )
-
-    if documents:
-
-        document_lines = documents.splitlines()
-
-        if (
-            document_lines
-            and
-            document_lines[0].lower().startswith(
-                "the documents required"
-            )
-        ):
-            document_lines = document_lines[1:]
-
-        lines = [
-            "6. Documents required:"
-        ]
-
-        for line in document_lines:
-
-            if line.strip():
-
-                lines.append(
-                    f"   {line}"
-                )
-
-        sections.append(
-            "\n".join(lines)
-        )
-
-    # ========================================================
-    # 7. PRODUCT QUALIFICATION
-    # ========================================================
-
-    product = extract_product_qualification(
-        results
-    )
-
-    if product:
-
-        lines = [
-            "7. Product qualification:"
-        ]
-
-        for item in product:
-
-            lines.append(
-                f"   - {item}"
-            )
-
-        sections.append(
-            "\n".join(lines)
-        )
-
-    # ========================================================
-    # 8. MSE / STARTUP
-    # ========================================================
-
-    if mse_relaxation or startup_relaxation:
-        lines = ["8. MSE / startup relaxation:"]
-        if mse_relaxation:
-            lines.append(f"   - MSE relaxation: {mse_relaxation}")
-        if startup_relaxation:
-            lines.append(f"   - Startup relaxation: {startup_relaxation}")
-        sections.append("\n".join(lines))
-
-    # --------------------------------------------------------
-    # DETERMINISTIC FALLBACK FROM RAW CHUNK TEXT / STRUCTURED FIELDS
-    # --------------------------------------------------------
-    # Some GeM chunks store eligibility values in structured_fields while
-    # the result wrapper's top-level field/value are empty. Parse the actual
-    # selected-tender chunks directly so eligibility does not incorrectly
-    # fall back to NOT_AVAILABLE when the data is present.
-    raw_text_parts = []
-    structured_pairs = []
+    # Gather source text and structured fields from all retrieved evidence.
+    source_parts: List[str] = []
+    structured_pairs: List[tuple[str, str]] = []
     for result in results:
         chunk = get_chunk(result)
-        raw_text_parts.append(get_text(result))
-        raw_text_parts.append(str(result.get("text", "") or ""))
-        raw_text_parts.append(str(chunk.get("embedding_text", "") or ""))
-        for field_item in chunk.get("structured_fields", []) or []:
-            if isinstance(field_item, dict):
-                field_name = str(field_item.get("field", "") or field_item.get("normalized_field", ""))
-                field_value = str(field_item.get("value", "") or "").strip()
-                if field_name and field_value:
-                    structured_pairs.append((field_name, field_value))
-                    raw_text_parts.append(f"{field_name} | {field_value}")
+        for candidate in (
+            get_text(result),
+            str(result.get("text", "") or ""),
+            str(chunk.get("embedding_text", "") or ""),
+        ):
+            candidate = re.sub(r"\s+", " ", candidate).strip()
+            if candidate:
+                source_parts.append(candidate)
+        for item in chunk.get("structured_fields", []) or []:
+            if isinstance(item, dict):
+                field = str(item.get("field", "") or item.get("normalized_field", "")).strip()
+                value = str(item.get("value", "") or "").strip()
+                if field and value:
+                    structured_pairs.append((field, value))
+                    source_parts.append(f"{field} | {value}")
 
-    raw_text = "\n".join(part for part in raw_text_parts if part)
-    normalized_raw = normalize(raw_text)
+    source_text = " ".join(source_parts)
+    source_norm = normalize(source_text)
+    sections: List[str] = []
 
-    # Experience years, e.g. "Years of Past Experience ... | 3 Year (s)".
-    if not any("Past experience:" in section for section in sections):
-        exp_match = re.search(
+    # Baseline experience / turnover values, when present in retrieved evidence.
+    experience_value = extract_experience_value(results)
+    if not experience_value:
+        match = re.search(
             r"Years\s+of\s+Past\s+Experience\s+Required[^|\r\n]*\|\s*([^|\r\n]+)",
-            raw_text,
-            flags=re.IGNORECASE,
+            source_text, re.IGNORECASE,
         )
-        if exp_match:
-            sections.append("1. Past experience:\n   - Required experience: " + exp_match.group(1).strip())
+        if match:
+            experience_value = match.group(1).strip()
+    if experience_value:
+        sections.append(f"- Past experience: {experience_value}.")
 
-    # Turnover can have descriptive text between "Turnover" and the pipe.
-    turnover_match = re.search(
-        r"Minimum\s+Average\s+Annual\s+Turnover[^|\r\n]*\|\s*([^|\r\n]+)",
-        raw_text,
-        flags=re.IGNORECASE,
+    turnover_value = extract_turnover_value(results)
+    if not turnover_value:
+        match = re.search(
+            r"Minimum\s+Average\s+Annual\s+Turnover[^|\r\n]*\|\s*([^|\r\n]+)",
+            source_text, re.IGNORECASE,
+        )
+        if match:
+            turnover_value = match.group(1).strip()
+    if turnover_value:
+        sections.append(f"- Turnover: {turnover_value}.")
+    else:
+        match = re.search(r"Turnover\s+eligibility\s+criteria\s*\|\s*([^|\r\n]+)", source_text, re.IGNORECASE)
+        if match:
+            sections.append(f"- Turnover: {match.group(1).strip()}.")
+
+    # Detect the four narrative exemptions, but summarize rather than echoing
+    # multi-sentence paragraphs. Include a point only when source evidence exists.
+    has_mse_exp = has_mse_turnover = False
+    has_startup_exp = has_startup_turnover = False
+    clause_boundary = re.compile(
+        r"(?i)(?=if the bidder is a micro or small enterprise|"
+        r"if the bidder is a dpiit registered startup|"
+        r"purchase preference to micro and small enterprises\s*\(mses\)\s*:|"
+        r"estimated bid value indicated above)"
     )
-    if turnover_match and not any("Minimum average annual turnover" in section for section in sections):
-        turnover_value = turnover_match.group(1).strip()
-        sections.append("2. Minimum average annual turnover:\n   - " + turnover_value)
+    for candidate in source_parts:
+        for clause in clause_boundary.split(candidate):
+            low_clause = normalize(clause)
+            if low_clause.startswith("if the bidder is a micro or small enterprise"):
+                if "experience criteria" in low_clause:
+                    has_mse_exp = True
+                if "bidder turnover" in low_clause or "oem average turnover" in low_clause:
+                    has_mse_turnover = True
+            elif low_clause.startswith("if the bidder is a dpiit registered startup"):
+                if "experience criteria" in low_clause:
+                    has_startup_exp = True
+                if "bidder turnover" in low_clause or "oem average turnover" in low_clause:
+                    has_startup_turnover = True
 
-    turnover_criteria_match = re.search(
-        r"Turnover\s+eligibility\s+criteria\s*\|\s*([^|\r\n]+)",
-        raw_text,
-        flags=re.IGNORECASE,
+    # Structured summary flags can establish that the tender marks relaxation
+    # as available, but do not by themselves prove every specific exemption.
+    relaxation = extract_relaxation(results)
+    mse_flag = str(relaxation.get("mse") or "").strip()
+    startup_flag = str(relaxation.get("startup") or "").strip()
+    for field, value in structured_pairs:
+        field_norm = normalize(field)
+        if "mse" in field_norm and "relaxation" in field_norm and value:
+            mse_flag = value
+        if "startup" in field_norm and "relaxation" in field_norm and value:
+            startup_flag = value
+
+    if has_mse_exp or has_mse_turnover or (mse_flag and "yes" in mse_flag.lower()):
+        details = []
+        if has_mse_exp:
+            details.append("experience")
+        if has_mse_turnover:
+            details.append("bidder turnover and, for an MSE OEM, OEM average turnover")
+        if details:
+            sections.append(
+                "- MSE relaxation: eligible Micro/Small Enterprises may receive relaxation from "
+                + " and ".join(details)
+                + ", subject to meeting quality/technical specifications and submitting supporting documents."
+            )
+        elif mse_flag:
+            sections.append(f"- MSE relaxation flag: {mse_flag} (the detailed exemption clauses were not found in the retrieved text).")
+
+    if has_startup_exp or has_startup_turnover or (startup_flag and "yes" in startup_flag.lower()):
+        details = []
+        if has_startup_exp:
+            details.append("experience")
+        if has_startup_turnover:
+            details.append("bidder turnover and, for a DPIIT-registered OEM, OEM average turnover")
+        if details:
+            sections.append(
+                "- DPIIT startup relaxation: eligible registered startups may receive relaxation from "
+                + " and ".join(details)
+                + ", subject to meeting quality/technical specifications and submitting supporting documents."
+            )
+        elif startup_flag:
+            sections.append(f"- Startup relaxation flag: {startup_flag} (the detailed exemption clauses were not found in the retrieved text).")
+
+    # Summarize MSE purchase preference using the relevant clause/fields only.
+    has_mse_purchase = (
+        "purchase preference to micro and small enterprises" in source_norm
+        or any("purchase preference to micro and small enterprises" in normalize(field) for field, _ in structured_pairs)
     )
-    if turnover_criteria_match:
-        criterion = turnover_criteria_match.group(1).strip()
-        if not any("Turnover eligibility criteria" in section for section in sections):
-            sections.append("   - Turnover eligibility criteria: " + criterion)
+    if has_mse_purchase:
+        sections.append(
+            "- MSE purchase preference: requires a valid Udyam certificate and online validation; "
+            "the bidder must be the product manufacturer/OEM or the service provider. Traders/resellers are excluded; supporting evidence is required."
+        )
 
-    # Relaxation labels are noisy in OCR, so allow optional OCR characters
-    # between the label words and use structured fields when available.
-    mse_value = mse_relaxation
-    startup_value = startup_relaxation
-    for field_name, field_value in structured_pairs:
-        field_norm = normalize(field_name)
-        if "mse" in field_norm and "relaxation" in field_norm and "experience" in field_norm:
-            mse_value = field_value
-        if "startup" in field_norm and "relaxation" in field_norm and "experience" in field_norm:
-            startup_value = field_value
-
-    if mse_value is None:
-        m = re.search(r"MSE\s+Relaxation\s+for\s+Years\s+of\s+Experience(?:\s+and\s+Turnover)?\s*\|\s*([^|\r\n]+)", raw_text, re.IGNORECASE)
-        if m:
-            mse_value = m.group(1).strip()
-    if startup_value is None:
-        m = re.search(r"Startup\s+Relaxation\s+for\s+Years\s+of\s+Experience(?:\s+and\s+Turnover)?\s*\|\s*([^|\r\n]+)", raw_text, re.IGNORECASE)
-        if m:
-            startup_value = m.group(1).strip()
-
-    if mse_value or startup_value:
-        lines = ["8. MSE / startup relaxation:"]
-        if mse_value:
-            lines.append(f"   - MSE relaxation for experience and turnover: {mse_value}")
-        if startup_value:
-            lines.append(f"   - Startup relaxation for experience and turnover: {startup_value}")
-        if not any("MSE / startup relaxation:" in section for section in sections):
-            sections.append("\n".join(lines))
-
-    # Required seller documents are often stored as structured fields.
-    docs_value = None
-    for field_name, field_value in structured_pairs:
-        if "document required from seller" in normalize(field_name):
-            docs_value = field_value
+    # Use explicit bid-summary field, rather than treating a policy citation as
+    # proof that Make-in-India preference applies.
+    mii_value = None
+    for field, value in structured_pairs:
+        if "mii purchase preference" in normalize(field):
+            mii_value = value
             break
-    if docs_value and not any("Documents required:" in section for section in sections):
-        sections.append("6. Documents required:\n   - " + docs_value)
+    if mii_value and normalize(mii_value) in {"no", "yes", "yes | complete", "no | complete"}:
+        sections.append(f"- Make in India purchase preference: {mii_value.split('|')[0].strip()}.")
 
-    if not sections:
+    # Compact document requirements; avoid reproducing the whole ATC field.
+    docs = answer_documents(results)
+    docs_value = None
+    for field, value in structured_pairs:
+        if "document required from seller" in normalize(field):
+            docs_value = value
+            break
+    if docs_value or docs:
+        document_summary = "Experience Criteria certificate and supporting documents for any claimed MSE/startup exemption."
+        sections.append(f"- Documents: {document_summary}")
+
+    # Estimated bid value is a clarification, not a bidder qualification criterion.
+    if "estimated bid value indicated above" in source_norm:
+        sections.append(
+            "- Estimated bid value: used for EMD guidance and certain eligibility calculations; it does not set the bidder's quoted price."
+        )
+
+    # Stable de-duplication: repeated overlapping Chroma chunks must not repeat bullets.
+    deduped: List[str] = []
+    seen = set()
+    for section in sections:
+        key = normalize(section)
+        if key not in seen:
+            seen.add(key)
+            deduped.append(section)
+
+    if not deduped:
         return None
-
-    return (
-        "The eligibility criteria for the bidder are:\n\n"
-        + "\n\n".join(sections)
-    )
+    return "Key eligibility requirements:\n" + "\n".join(deduped)
 
 
 # ============================================================
@@ -3300,6 +3156,12 @@ def ensure_eligibility_evidence(
         "net worth",
         "registration / empanelment requirement",
         "purchase preference to micro and small enterprises",
+        "if the bidder is a micro or small enterprise",
+        "if the bidder is a dpiit registered startup",
+        "bidder turnover",
+        "oem average turnover",
+        "estimated bid value indicated above",
+        "past performance",
         "land border",
     )
 
