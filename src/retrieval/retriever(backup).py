@@ -33,12 +33,12 @@ import re
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
-import faiss
 import numpy as np
 import requests
 from dotenv import load_dotenv
 
 from backend_1.app.logging_config import logger
+from src.vector_store.chroma_store import get_chroma_collection
 
 
 # ============================================================
@@ -63,13 +63,6 @@ MAPPING_FILE = (
     / "chunk_mapping.json"
 )
 
-FAISS_FILE = (
-    ROOT_DIR
-    / "data"
-    / "processed"
-    / "vector_store"
-    / "faiss.index"
-)
 
 
 # ============================================================
@@ -98,7 +91,6 @@ load_dotenv(ROOT_DIR / ".env")
 _CHUNKS = None
 _CHUNKS_MTIME = None
 _MAPPING = None
-_FAISS_INDEX = None
 _MODEL = None
 
 
@@ -494,6 +486,26 @@ def detect_query_type(
         return "allowed_suppliers"
 
     # --------------------------------------------------------
+    # DOCUMENT SPECIFICATION
+    # --------------------------------------------------------
+
+    if (
+        "document specification" in q
+        or "document specifications" in q
+        or "specification of document" in q
+        or "specifications of document" in q
+        or "technical specification" in q
+        or "technical specifications" in q
+        or "product specification" in q
+        or "product specifications" in q
+        or "item specification" in q
+        or "item specifications" in q
+        or "specification details" in q
+        or "specifications details" in q
+    ):
+        return "document_specification"
+
+    # --------------------------------------------------------
     # DOCUMENTS REQUIRED
     # --------------------------------------------------------
 
@@ -761,37 +773,6 @@ def load_mapping() -> List[Dict[str, Any]]:
         _MAPPING = []
 
     return _MAPPING
-
-
-# ============================================================
-# LOAD FAISS
-# ============================================================
-
-def load_faiss():
-
-    global _FAISS_INDEX
-
-    if _FAISS_INDEX is not None:
-        return _FAISS_INDEX
-
-    if not FAISS_FILE.exists():
-        raise FileNotFoundError(
-            f"FAISS index not found:\n{FAISS_FILE}"
-        )
-
-    index = faiss.read_index(
-        str(FAISS_FILE)
-    )
-
-    if index.d != EXPECTED_DIMENSION:
-        raise ValueError(
-            f"FAISS dimension is {index.d}; "
-            f"expected {EXPECTED_DIMENSION}"
-        )
-
-    _FAISS_INDEX = index
-
-    return _FAISS_INDEX
 
 
 # ============================================================
@@ -1958,106 +1939,74 @@ def semantic_search(
     all_chunks: List[Dict[str, Any]],
     bid_chunks: List[Dict[str, Any]],
 ) -> List[Dict[str, Any]]:
-
+    """Retrieve semantically similar chunks from ChromaDB for the selected bid."""
     if not bid_chunks:
         return []
 
-    index = load_faiss()
-    mapping = load_mapping()
+    # Use the selected tender as a database-side filter. This avoids retrieving
+    # globally similar chunks and then accidentally missing the relevant tender.
+    bid_number = str(bid_chunks[0].get("bid_number") or "").strip().upper()
+    if not bid_number:
+        logger.warning("Cannot run ChromaDB semantic search: bid_number is missing")
+        return []
 
-    chunk_by_id = {
-        chunk.get("chunk_id"): chunk
-        for chunk in all_chunks
-    }
-
-    allowed_ids = {
-        chunk.get("chunk_id")
-        for chunk in bid_chunks
-    }
+    collection = get_chroma_collection()
+    where_filter = {"bid_number": bid_number}
+    matching_count = len(
+        collection.get(where=where_filter, include=[])["ids"]
+    )
+    if matching_count == 0:
+        logger.warning(
+            "No ChromaDB records found for bid=%s. Confirm this tender's chunks have been "
+            "inserted into ChromaDB by the ingestion pipeline.",
+            bid_number,
+        )
+        return []
 
     query_vector = generate_query_embedding(query)
+    query_embedding = query_vector.reshape(-1).astype(np.float32, copy=False).tolist()
+    search_k = min(max(SEMANTIC_SEARCH_K, TOP_K * 10), matching_count)
 
-    search_k = min(
-        max(
-            SEMANTIC_SEARCH_K,
-            TOP_K * 10,
-        ),
-        index.ntotal,
+    response = collection.query(
+        query_embeddings=[query_embedding],
+        n_results=search_k,
+        where=where_filter,
+        include=["distances", "documents", "metadatas"],
     )
 
-    scores, indices = index.search(
-        query_vector,
-        search_k,
-    )
+    returned_ids = (response.get("ids") or [[]])[0]
+    returned_distances = (response.get("distances") or [[]])[0]
 
-    results = []
+    # Keep the application's existing result structure and original chunk text.
+    chunk_by_id = {chunk.get("chunk_id"): chunk for chunk in all_chunks}
+    allowed_ids = {chunk.get("chunk_id") for chunk in bid_chunks}
+    results: List[Dict[str, Any]] = []
 
-    for score, vector_index in zip(
-        scores[0],
-        indices[0],
-    ):
-
-        vector_index = int(
-            vector_index
-        )
-
-        if vector_index < 0:
+    for chunk_id, distance in zip(returned_ids, returned_distances):
+        if chunk_id not in allowed_ids:
             continue
-
-        chunk = None
-
-        # ----------------------------------------------------
-        # Mapping-based lookup.
-        # ----------------------------------------------------
-
-        if mapping:
-
-            if vector_index >= len(mapping):
-                continue
-
-            chunk_id = mapping[
-                vector_index
-            ].get(
-                "chunk_id"
-            )
-
-            if chunk_id not in allowed_ids:
-                continue
-
-            chunk = chunk_by_id.get(
-                chunk_id
-            )
-
-        else:
-
-            if vector_index >= len(
-                all_chunks
-            ):
-                continue
-
-            chunk = all_chunks[
-                vector_index
-            ]
-
-            if chunk.get(
-                "chunk_id"
-            ) not in allowed_ids:
-                continue
-
+        chunk = chunk_by_id.get(chunk_id)
         if not chunk:
+            logger.warning("ChromaDB returned chunk_id=%s, but it is absent from chunks.json", chunk_id)
             continue
 
+        # ChromaDB cosine distance is lower for better matches. Convert to a
+        # cosine-similarity-style score so higher scores remain better, as before.
+        score = 1.0 - float(distance)
         results.append(
             make_result(
                 chunk=chunk,
-                score=float(score),
+                score=score,
                 match_type="semantic",
             )
         )
-
         if len(results) >= TOP_K:
             break
 
+    logger.info(
+        "ChromaDB semantic search | bid=%s | matching_records=%d | results=%d",
+        bid_number, matching_count, len(results),
+    )
     return results
 
 
@@ -2119,6 +2068,8 @@ def retrieve(
             "beneficiary", "product", "item category", "department",
             "ministry", "organisation", "organization", "office", "contract",
             "performance security", "e-pbg", "mse", "startup",
+            "specification", "specifications", "technical specification",
+            "product specification","item specification","document specification"
         )
         if not any(term in q for term in tender_terms):
             print("Query is not tender-related; returning no results.")

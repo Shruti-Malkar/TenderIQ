@@ -1811,3 +1811,63 @@ Traceback (most recent call last):
     raise CalledProcessError(retcode, process.args,
                              output=stdout, stderr=stderr)
 subprocess.CalledProcessError: Command '['D:\\Internship\\tender-document-qa\\.venv\\Scripts\\python.exe', 'D:\\Internship\\tender-document-qa\\src\\pipeline\\cleanup_expired_tenders.py', '--dry-run']' returned non-zero exit status 3221225786.
+2026-10-30 13:45:11,986 | ERROR | tenderiq | Expired-tender cleanup dry-run failed
+Traceback (most recent call last):
+  File "D:\Internship\tender-document-qa\backend_1\app\main.py", line 190, in lifespan
+    preview = subprocess.run(
+    
+    ...<17 lines>...
+    
+    )
+  File "C:\Python314\Lib\subprocess.py", line 577, in run
+    raise CalledProcessError(retcode, process.args,
+                             output=stdout, stderr=stderr)
+subprocess.CalledProcessError: Command '['D:\\Internship\\tender-document-qa\\.venv\\Scripts\\python.exe', 'D:\\Internship\\tender-document-qa\\src\\pipeline\\cleanup_expired_tenders.py', '--dry-run']' returned non-zero exit status 3221225786.
+2026-10-30 13:45:14,616 | ERROR | tenderiq | Expired-tender cleanup dry-run failed
+Traceback (most recent call last):
+  File "D:\Internship\tender-document-qa\backend_1\app\main.py", line 190, in lifespan
+    preview = subprocess.run(
+    
+    ...<17 lines>...
+    
+    )
+  File "C:\Python314\Lib\subprocess.py", line 577, in run
+    raise CalledProcessError(retcode, process.args,
+                             output=stdout, stderr=stderr)
+subprocess.CalledProcessError: Command '['D:\\Internship\\tender-document-qa\\.venv\\Scripts\\python.exe', 'D:\\Internship\\tender-document-qa\\src\\pipeline\\cleanup_expired_tenders.py', '--dry-run']' returned non-zero exit status 3221225786.
+2026-10-30 14:23:30,955 | ERROR | tenderiq | Expired-tender cleanup dry-run failed
+Traceback (most recent call last):
+  File "D:\Internship\tender-document-qa\backend_1\app\main.py", line 190, in lifespan
+    preview = subprocess.run(
+    
+    ...<17 lines>...
+    
+    )
+  File "C:\Python314\Lib\subprocess.py", line 577, in run
+    raise CalledProcessError(retcode, process.args,
+                             output=stdout, stderr=stderr)
+subprocess.CalledProcessError: Command '['D:\\Internship\\tender-document-qa\\.venv\\Scripts\\python.exe', 'D:\\Internship\\tender-document-qa\\src\\pipeline\\cleanup_expired_tenders.py', '--dry-run']' returned non-zero exit status 3221225786.
+2026-10-30 14:24:14,225 | ERROR | tenderiq | Expired-tender cleanup dry-run failed
+Traceback (most recent call last):
+  File "D:\Internship\tender-document-qa\backend_1\app\main.py", line 190, in lifespan
+    preview = subprocess.run(
+    
+    ...<17 lines>...
+    
+    )
+  File "C:\Python314\Lib\subprocess.py", line 577, in run
+    raise CalledProcessError(retcode, process.args,
+                             output=stdout, stderr=stderr)
+subprocess.CalledProcessError: Command '['D:\\Internship\\tender-document-qa\\.venv\\Scripts\\python.exe', 'D:\\Internship\\tender-document-qa\\src\\pipeline\\cleanup_expired_tenders.py', '--dry-run']' returned non-zero exit status 3221225786.
+2026-10-30 14:32:12,806 | ERROR | tenderiq | Expired-tender cleanup dry-run failed
+Traceback (most recent call last):
+  File "D:\Internship\tender-document-qa\backend_1\app\main.py", line 190, in lifespan
+    preview = subprocess.run(
+    
+    ...<17 lines>...
+    
+    )
+  File "C:\Python314\Lib\subprocess.py", line 577, in run
+    raise CalledProcessError(retcode, process.args,
+                             output=stdout, stderr=stderr)
+subprocess.CalledProcessError: Command '['D:\\Internship\\tender-document-qa\\.venv\\Scripts\\python.exe', 'D:\\Internship\\tender-document-qa\\src\\pipeline\\cleanup_expired_tenders.py', '--dry-run']' returned non-zero exit status 3221225786.

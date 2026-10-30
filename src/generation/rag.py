@@ -1251,98 +1251,123 @@ def extract_beneficiary(
 def answer_documents(
     results: List[Dict[str, Any]],
 ) -> Optional[str]:
+    """Return concise detailed document names and the original GeM checklist.
 
-    for result in results:
+    The structured field may be missing from a retrieved result even when its
+    row is present in the chunk text. Therefore, inspect both result metadata
+    and raw chunk text. Keep the source heading exactly as "Document required
+    from seller" for the generic checklist.
+    """
+    all_text_parts: List[str] = []
+    generic_items: List[str] = []
+    generic_conditions: List[str] = []
+    seen_generic = set()
 
-        field = normalize(
-            get_field(result)
-        )
-
-        if not (
-            "document required from seller" in field
-            or "documents required from seller" in field
-            or field.strip() in {"document required", "documents required"}
-        ):
-            continue
-
-        value = get_value(result)
-
+    def add_generic_value(value: str) -> None:
+        value = re.sub(r"\s+", " ", str(value or "")).strip(" |;\t\r\n")
         if not value:
-            continue
-
-        parts = re.split(
+            return
+        pieces = re.split(
             r"\*?\s*in case any bidder",
             value,
             maxsplit=1,
             flags=re.IGNORECASE,
         )
-
-        checklist = parts[0].strip()
-
-        items = [
-            item.strip()
-            for item in checklist.split(",")
-            if item.strip()
-        ]
-
-        lines = [
-            "The documents required from the seller are:"
-        ]
-
-        for item in items:
-            lines.append(
-                f"- {item}"
+        checklist_text = pieces[0]
+        if len(pieces) > 1:
+            condition = (
+                "In case any bidder is seeking exemption from Experience / "
+                "Turnover Criteria, supporting documents proving eligibility "
+                "for exemption must be uploaded for evaluation by the buyer."
             )
+            if condition.casefold() not in {x.casefold() for x in generic_conditions}:
+                generic_conditions.append(condition)
 
-        if len(parts) > 1:
+        for item in checklist_text.split(","):
+            item = re.sub(r"\s+", " ", item).strip(" ;\t\r\n")
+            if item and item.casefold() not in seen_generic:
+                seen_generic.add(item.casefold())
+                generic_items.append(item)
 
-            exemption = parts[1].strip()
+    for result in results or []:
+        field = normalize(get_field(result))
+        value = str(get_value(result) or "").strip()
+        chunk = result.get("chunk") or {}
+        text = str(get_text(result) or chunk.get("text") or "").strip()
+        if text:
+            all_text_parts.append(text)
 
-            lines.append("")
-            lines.append(
-                "Additional condition:"
-            )
-            lines.append(
-                "- In case any bidder "
-                + exemption
-            )
-
-        return "\n".join(lines)
-
-    # Raw text fallback.
-    for result in results:
-
-        text = get_text(result)
-
-        match = re.search(
-            r"Document(?:s)? required(?: from seller)?\s*\|\s*"
-            r"(.*?)(?:\s*\*In case any bidder|$)",
-            text,
-            flags=re.IGNORECASE,
+        is_generic_document_field = (
+            "document required from seller" in field
+            or "documents required from seller" in field
+            or field in {"document required", "documents required"}
         )
+        if value and is_generic_document_field:
+            add_generic_value(value)
 
-        if match:
+        # Fallback: some retriever results expose the original row only in
+        # chunk text, not in result.field/result.value. Parse that row too.
+        if text:
+            row_match = re.search(
+                r"(?:document\s+required\s+from\s+seller|documents\s+required\s+from\s+seller)\s*[|:]\s*([^\n\r]+)",
+                text,
+                flags=re.IGNORECASE,
+            )
+            if row_match:
+                add_generic_value(row_match.group(1))
 
-            value = match.group(1).strip()
+    raw_source = "\n".join(all_text_parts)
+    source = re.sub(r"\s+", " ", raw_source).strip()
 
-            items = [
-                x.strip()
-                for x in value.split(",")
-                if x.strip()
-            ]
+    # Extract concise document names from detailed ATC wording, not full policy
+    # paragraphs. Keep conditional language when it affects applicability.
+    patterns = [
+        (r"(?:undertaking\s*/\s*declaration|undertaking or declaration)[^.]{0,100}?clause\s*(?:no\.?\s*)?29\s+of\s+gem\s+gtc[^.]{0,160}?(?:annexure\s*[-–]?\s*d)?", "Undertaking/Declaration under Clause 29 of GeM GTC (Annexure-D)."),
+        (r"seller declaration stating that the offered product is manufactured by them", "Seller declaration confirming the offered product is manufactured by the bidder."),
+        (r"(?:declaration from the oem|oem declaration)[^.]{0,220}?make in india[^.]{0,100}", "Make in India declaration from the OEM, where applicable (sample format: Annexure-M)."),
+        (r"undertaking/declaration duly signed by the bidder[^.]{0,220}?mse benefits", "Signed MSE Benefits undertaking/declaration."),
+        (r"udyam registration certificate[^.]{0,120}(?:mse benefits|availing mse benefits|if applied)?", "Udyam Registration Certificate, if claiming MSE benefits."),
+        (r"mandate form[^.]{0,100}annexure\s*[-–]?\s*f", "Mandate Form and Annexure-F."),
+        (r"(?:declaration form for gst|gst declaration form)", "GST Declaration Form."),
+        (r"supporting documents[^.]{0,180}(?:exemption|relaxation)[^.]{0,120}(?:experience|turnover|criteria)?", "Supporting documents for any claimed experience/turnover exemption or relaxation, if applicable."),
+        (r"(?:certificate from the oem|oem certificate)[^.]{0,180}local content", "OEM certificate stating local-content percentage and value-addition locations, if claiming Make in India preference."),
+        (r"test certificate\s*\(\s*if applicable\s*\)", "Test certificate, if applicable."),
+        (r"e[- ]invoice\s*if applicable[^.;]{0,100}", "E-invoice, if applicable."),
+        (r"seller'?s? bank details", "Seller's bank details."),
+        (r"original invoice[^.;]{0,100}(?:bill to|shipped to)", 'Original invoice marked “Bill to” and “Shipped to” (after dispatch).'),
+    ]
 
-            lines = [
-                "The documents required from the seller are:"
-            ]
+    extracted: List[str] = []
+    seen = set()
+    for pattern, label in patterns:
+        if re.search(pattern, source, flags=re.IGNORECASE):
+            key = normalize(label)
+            if key not in seen:
+                seen.add(key)
+                extracted.append(label)
 
-            for item in items:
-                lines.append(
-                    f"- {item}"
-                )
+    # Add the checklist under the exact source heading requested by the user.
+    for item in generic_items:
+        cleaned = re.sub(r"\s+", " ", item).strip()
+        if cleaned and normalize(cleaned) not in seen:
+            seen.add(normalize(cleaned))
+            # Checklist items are rendered separately below, not mixed into
+            # the detailed document-name list.
 
-            return "\n".join(lines)
+    if not extracted and not generic_items and not generic_conditions:
+        return None
 
-    return None
+    sections: List[str] = []
+    if extracted:
+        sections.append("Detailed documents identified in the tender:\n" + "\n".join(f"- {item}" for item in extracted))
+
+    if generic_items:
+        sections.append("Document required from seller:\n" + "\n".join(f"- {item}" for item in generic_items))
+
+    if generic_conditions:
+        sections.append("Conditions:\n" + "\n".join(f"- {item}" for item in generic_conditions))
+
+    return "\n\n".join(sections)
 
 
 # ============================================================
@@ -3600,20 +3625,26 @@ def answer_question(
         )
 
         if local_answer:
+            # Preserve deterministic conversation-memory recall. For example,
+            # if the user previously said "My name is Shruti", questions like
+            # "What is my name?" can still be answered from conversation history.
             answer = local_answer
         elif is_plain_statement(question):
+            # Preserve memory-buffer behavior: acknowledge personal facts or
+            # statements so they can be recalled later from conversation history.
             answer = (
                 "Got it! I'll use that information as context "
                 "during this conversation."
             )
         else:
-            relevant_history = select_relevant_history(
-                question,
-                conversation_history,
-            )
-            answer = generate_general_answer(
-                question,
-                relevant_history,
+            # Do not use the general-purpose LLM to answer arbitrary knowledge
+            # questions (e.g. "What is HTTP?"). TenderIQ is a tender-document
+            # assistant; unrelated questions should be declined, while the two
+            # memory paths above remain available.
+            answer = (
+                "This question is not related to the selected tender. "
+                "I can answer questions using the tender documents or recall "
+                "information you shared earlier in this conversation."
             )
 
         logger.info("General question processing completed")

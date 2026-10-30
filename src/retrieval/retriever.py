@@ -2341,6 +2341,73 @@ def retrieve(
         return beneficiary_results
 
     # --------------------------------------------------------
+    # DOCUMENTS REQUIRED: collect both the generic seller checklist and
+    # detailed ATC / bid-submission / post-dispatch requirements. These
+    # requirements are often on later pages and are not represented as
+    # structured fields, so semantic top-K alone can miss them.
+    # --------------------------------------------------------
+
+    if query_type == "documents_required":
+        document_results = []
+        seen_document_chunks = set()
+
+        document_terms = (
+            "document", "documents", "submit", "submitted", "submission",
+            "upload", "uploaded", "bidder", "along with the bid",
+            "buyer added", "specific atc", "annexure", "declaration",
+            "undertaking", "invoice", "bank details", "e-invoice",
+            "test certificate", "payment", "dispatch", "dispatching",
+            "udyam", "make in india", "experience / turnover",
+        )
+
+        for chunk in bid_chunks:
+            chunk_text = get_chunk_text(chunk)
+            normalized_chunk = normalize_text(chunk_text)
+            section_text = normalize_text(
+                str(chunk.get("section_title", "")) + " " +
+                str(chunk.get("subsection_title", ""))
+            )
+            if not any(term in normalized_chunk or term in section_text
+                       for term in document_terms):
+                continue
+
+            chunk_id = chunk.get("chunk_id")
+            if chunk_id and chunk_id in seen_document_chunks:
+                continue
+            if chunk_id:
+                seen_document_chunks.add(chunk_id)
+
+            score = 80.0
+            if any(term in normalized_chunk for term in (
+                "documents to be submitted", "documents to be submitted by",
+                "along with the bid", "buyer added bid specific",
+                "buyer added specific atc", "documents related to payment",
+                "immediately after dispatch", "original invoice",
+                "test certificate", "make in india", "udyam registration",
+            )):
+                score += 35.0
+            if "document required from seller" in normalized_chunk or                "documents required from seller" in normalized_chunk:
+                score += 20.0
+
+            document_results.append(make_result(
+                chunk=chunk,
+                score=score,
+                field="documents_required_context",
+                value=chunk_text,
+                match_type="documents_required_context",
+            ))
+
+        # Keep the generic structured checklist as well as detailed ATC text.
+        document_results.sort(key=lambda item: item.get("score", 0), reverse=True)
+        if document_results:
+            print("Retrieval mode      : DOCUMENT REQUIREMENTS (generic + detailed ATC)")
+            logger.info(
+                "Document requirements retrieval returned %d chunks for bid=%s",
+                len(document_results), bid_number,
+            )
+            return document_results[:max(TOP_K, 20)]
+
+    # --------------------------------------------------------
     # EXACT STRUCTURED SEARCH
     # --------------------------------------------------------
 
