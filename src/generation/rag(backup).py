@@ -1251,19 +1251,43 @@ def extract_beneficiary(
 def answer_documents(
     results: List[Dict[str, Any]],
 ) -> Optional[str]:
-    """Return concise document names plus the tender's generic checklist.
+    """Return concise detailed document names and the original GeM checklist.
 
-    GeM tender PDFs may provide both:
-    1. A structured field listing Additional Doc 1-4 and exemption conditions.
-    2. Detailed descriptions of those documents elsewhere in the ATC section.
-
-    Keep both sources so the answer does not silently omit the generic checklist
-    shown in the tender, while avoiding long policy paragraphs.
+    The structured field may be missing from a retrieved result even when its
+    row is present in the chunk text. Therefore, inspect both result metadata
+    and raw chunk text. Keep the source heading exactly as "Document required
+    from seller" for the generic checklist.
     """
     all_text_parts: List[str] = []
     generic_items: List[str] = []
     generic_conditions: List[str] = []
     seen_generic = set()
+
+    def add_generic_value(value: str) -> None:
+        value = re.sub(r"\s+", " ", str(value or "")).strip(" |;\t\r\n")
+        if not value:
+            return
+        pieces = re.split(
+            r"\*?\s*in case any bidder",
+            value,
+            maxsplit=1,
+            flags=re.IGNORECASE,
+        )
+        checklist_text = pieces[0]
+        if len(pieces) > 1:
+            condition = (
+                "In case any bidder is seeking exemption from Experience / "
+                "Turnover Criteria, supporting documents proving eligibility "
+                "for exemption must be uploaded for evaluation by the buyer."
+            )
+            if condition.casefold() not in {x.casefold() for x in generic_conditions}:
+                generic_conditions.append(condition)
+
+        for item in checklist_text.split(","):
+            item = re.sub(r"\s+", " ", item).strip(" ;\t\r\n")
+            if item and item.casefold() not in seen_generic:
+                seen_generic.add(item.casefold())
+                generic_items.append(item)
 
     for result in results or []:
         field = normalize(get_field(result))
@@ -1279,36 +1303,24 @@ def answer_documents(
             or field in {"document required", "documents required"}
         )
         if value and is_generic_document_field:
-            # Preserve the exemption condition instead of dropping everything
-            # after the generic Additional Doc list.
-            pieces = re.split(
-                r"\*?\s*in case any bidder",
-                value,
-                maxsplit=1,
+            add_generic_value(value)
+
+        # Fallback: some retriever results expose the original row only in
+        # chunk text, not in result.field/result.value. Parse that row too.
+        if text:
+            row_match = re.search(
+                r"(?:document\s+required\s+from\s+seller|documents\s+required\s+from\s+seller)\s*[|:]\s*([^\n\r]+)",
+                text,
                 flags=re.IGNORECASE,
             )
-            checklist_text = pieces[0]
-            if len(pieces) > 1:
-                condition = (
-                    "In case any bidder is seeking exemption from Experience / "
-                    "Turnover Criteria, supporting documents proving eligibility "
-                    "for exemption must be uploaded for evaluation by the buyer."
-                )
-                if condition.casefold() not in {
-                    x.casefold() for x in generic_conditions
-                }:
-                    generic_conditions.append(condition)
+            if row_match:
+                add_generic_value(row_match.group(1))
 
-            for item in checklist_text.split(","):
-                item = re.sub(r"\s+", " ", item).strip(" ;\t\r\n")
-                if item and item.casefold() not in seen_generic:
-                    seen_generic.add(item.casefold())
-                    generic_items.append(item)
+    raw_source = "\n".join(all_text_parts)
+    source = re.sub(r"\s+", " ", raw_source).strip()
 
-    source = re.sub(r"\s+", " ", " ".join(all_text_parts)).strip()
-
-    # Extract document names from detailed ATC wording, rather than returning
-    # entire paragraphs that also contain policy explanations.
+    # Extract concise document names from detailed ATC wording, not full policy
+    # paragraphs. Keep conditional language when it affects applicability.
     patterns = [
         (r"(?:undertaking\s*/\s*declaration|undertaking or declaration)[^.]{0,100}?clause\s*(?:no\.?\s*)?29\s+of\s+gem\s+gtc[^.]{0,160}?(?:annexure\s*[-–]?\s*d)?", "Undertaking/Declaration under Clause 29 of GeM GTC (Annexure-D)."),
         (r"seller declaration stating that the offered product is manufactured by them", "Seller declaration confirming the offered product is manufactured by the bidder."),
@@ -1327,7 +1339,6 @@ def answer_documents(
 
     extracted: List[str] = []
     seen = set()
-
     for pattern, label in patterns:
         if re.search(pattern, source, flags=re.IGNORECASE):
             key = normalize(label)
@@ -1335,27 +1346,28 @@ def answer_documents(
                 seen.add(key)
                 extracted.append(label)
 
-    # Always include the generic Additional Doc placeholders from the tender.
-    # They are distinct from the expanded document descriptions above and help
-    # users map each detailed requirement back to the GeM checklist.
+    # Add the checklist under the exact source heading requested by the user.
     for item in generic_items:
         cleaned = re.sub(r"\s+", " ", item).strip()
         if cleaned and normalize(cleaned) not in seen:
             seen.add(normalize(cleaned))
-            extracted.append(cleaned)
+            # Checklist items are rendered separately below, not mixed into
+            # the detailed document-name list.
 
-    for condition in generic_conditions:
-        key = normalize(condition)
-        if key not in seen:
-            seen.add(key)
-            extracted.append(condition)
-
-    if not extracted:
+    if not extracted and not generic_items and not generic_conditions:
         return None
 
-    return "Documents required:\n" + "\n".join(
-        f"- {item}" for item in extracted
-    )
+    sections: List[str] = []
+    if extracted:
+        sections.append("Detailed documents identified in the tender:\n" + "\n".join(f"- {item}" for item in extracted))
+
+    if generic_items:
+        sections.append("Document required from seller:\n" + "\n".join(f"- {item}" for item in generic_items))
+
+    if generic_conditions:
+        sections.append("Conditions:\n" + "\n".join(f"- {item}" for item in generic_conditions))
+
+    return "\n\n".join(sections)
 
 
 # ============================================================

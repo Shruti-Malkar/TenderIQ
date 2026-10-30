@@ -297,6 +297,65 @@ def answer_from_local_memory(question: str, conversation_history: Optional[List[
                 if name:
                     return f"You previously told me that your name is {name}."
 
+    # Semantic-style personal fact recall across different word orders.
+    # Example: "My bottle color is purple" should answer both
+    # "What is my bottle color?" and "What is the color of my bottle?".
+    # This normalizes paraphrases in conversation memory; it does not change
+    # tender retrieval or allow unrelated general-knowledge answers.
+    attribute_aliases = {
+        "color": "color", "colour": "color", "size": "size",
+        "height": "height", "weight": "weight", "name": "name",
+        "brand": "brand", "model": "model", "type": "type",
+        "material": "material", "location": "location", "address": "address",
+        "price": "price", "age": "age",
+    }
+    attribute_pattern = "|".join(
+        re.escape(x) for x in sorted(attribute_aliases, key=len, reverse=True)
+    )
+    requested_object = ""
+    requested_attribute = ""
+    semantic_question_patterns = [
+        rf"^(?:what is|what's|tell me) the ({attribute_pattern}) of my (.+)$",
+        rf"^(?:what|which) ({attribute_pattern}) is my (.+)$",
+        rf"^(?:what is|what's|tell me) my (.+?)(?:'s|\s+)({attribute_pattern})$",
+    ]
+    for pattern_index, pattern in enumerate(semantic_question_patterns):
+        qm = re.match(pattern, q, re.I)
+        if not qm:
+            continue
+        if pattern_index in (0, 1):
+            requested_attribute = attribute_aliases.get(normalize(qm.group(1)), normalize(qm.group(1)))
+            requested_object = normalize(qm.group(2)).strip(" ?.!'")
+        else:
+            requested_object = normalize(qm.group(1)).strip(" ?.!'")
+            requested_attribute = attribute_aliases.get(normalize(qm.group(2)), normalize(qm.group(2)))
+        break
+
+    if requested_object and requested_attribute:
+        requested_object_tokens = set(_history_tokens(requested_object))
+        for fact in reversed(facts):
+            clean_fact = fact.strip().rstrip(".! ")
+            fact_patterns = [
+                r"^my\s+(.{2,100}?)\s+(?:is|are|=)\s+(.{1,200})$",
+                r"^(?:the\s+)?(color|colour|size|height|weight|brand|model|type|material|price)\s+of\s+my\s+(.{2,80}?)\s+(?:is|are|=)\s+(.{1,200})$",
+            ]
+            for fact_pattern_index, fact_pattern in enumerate(fact_patterns):
+                fm = re.match(fact_pattern, clean_fact, re.I)
+                if not fm:
+                    continue
+                if fact_pattern_index == 0:
+                    fact_key = normalize(fm.group(1))
+                    value = fm.group(2).strip().rstrip(".! ")
+                else:
+                    fact_key = normalize(f"{fm.group(2)} {fm.group(1)}")
+                    value = fm.group(3).strip().rstrip(".! ")
+                fact_key = fact_key.replace("colour", "color")
+                fact_tokens = set(_history_tokens(fact_key))
+                attribute_in_key = requested_attribute in fact_key.split()
+                object_matches = bool(requested_object_tokens) and requested_object_tokens.issubset(fact_tokens)
+                if attribute_in_key and object_matches and value:
+                    return f"You previously told me that your {requested_object} {requested_attribute} is {value}."
+
     # Generic personal fact recall: "My X is Y" -> "What is my X?".
     # Match the longest question key first so values are not confused with keys.
     personal_question = re.match(r"(?:what is|what's|tell me)\s+my\s+(.+)$", q, re.I)
