@@ -4,6 +4,7 @@ import "./chat-history.css";
 
 const API = import.meta.env.VITE_API_URL || "http://localhost:8000/api";
 const QUICK_QUESTIONS = [
+  ["file", "Document Specification", "What are the document specifications for this tender?"],
   ["rupee", "EMD amount", "What is the EMD amount?"],
   ["calendar", "Bid closing date", "What is the bid closing date?"],
   ["chart", "Minimum turnover", "What is the minimum turnover?"],
@@ -14,6 +15,8 @@ const QUICK_QUESTIONS = [
   ["check", "Bid to RA enabled", "Is bid to RA enabled for this tender?"],
   ["shield", "EMD exemption", "Is EMD exemption applicable to this tender?"],
   ["calendarCheck", "Start date", "What is the start date of this tender?"],
+
+  
 ];
 
 /* ---------- UI-only helpers (no application logic) ---------- */

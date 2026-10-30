@@ -785,70 +785,60 @@ def _is_specification_request(question: str) -> bool:
 
 
 def _read_specification_text(tender_id: str) -> str:
-    """Return all specification text for the selected tender without using RAG."""
+    """Read extracted specification text for the selected GeM bid.
 
-    safe_bid = re.sub(r"[^A-Za-z0-9_.-]+", "_", tender_id).strip("._")
+    Downloaded source PDFs live in data/specifications/<BID>/ and extracted
+    text lives in data/processed/specifications/<BID>/.
+    """
+    safe_bid = re.sub(r"[^A-Za-z0-9_.-]+", "_", str(tender_id)).strip("._")
     if not safe_bid:
         return "The selected tender number is invalid."
 
-    # Download helper stores PDFs beside the processed tender data.
-    raw_dir = core.PROJECT_ROOT / "data" / "processed" / "specifications" / safe_bid
-    # Extractor output is stored here.
+    specifications_root = core.PROJECT_ROOT / "data" / "specifications" / safe_bid
     extracted_dir = core.PROJECT_ROOT / "data" / "processed" / "specifications" / safe_bid
 
-    text_files = sorted(
-        path for path in extracted_dir.rglob("*.txt")
-        if path.is_file()
-    ) if extracted_dir.is_dir() else []
-
     sections = []
-    for text_file in text_files:
-        try:
-            document_text = text_file.read_text(encoding="utf-8").strip()
-        except OSError:
-            logger.exception("Could not read specification text: %s", text_file)
-            continue
-        if document_text:
-            sections.append(f"Specification Document: {text_file.name}\n\n{document_text}")
-
-    # If the extraction script has not been run yet, read the downloaded PDFs
-    # directly as a safe fallback. This still bypasses LLM/RAG/embeddings.
-    if not sections and raw_dir.is_dir():
-        pdf_files = sorted(
-            path for path in raw_dir.rglob("*.pdf")
-            if path.is_file()
-        )
-        for pdf_file in pdf_files:
+    if extracted_dir.is_dir():
+        for text_file in sorted(extracted_dir.rglob("*.txt")):
             try:
-                import fitz
-                with fitz.open(pdf_file) as document:
-                    page_texts = [
-                        f"--- Page {index} ---\n{page.get_text('text').strip()}"
-                        for index, page in enumerate(document, start=1)
-                        if page.get_text("text").strip()
-                    ]
-                document_text = "\n\n".join(page_texts).strip()
-            except Exception:
-                logger.exception("Could not extract text from specification PDF: %s", pdf_file)
+                document_text = text_file.read_text(encoding="utf-8").strip()
+            except OSError:
+                logger.exception("Could not read specification text: %s", text_file)
                 continue
             if document_text:
-                sections.append(
-                    f"Specification Document: {pdf_file.name}\n\n{document_text}"
-                )
+                sections.append(f"Specification Document: {text_file.name}\n\n{document_text}")
+
+    # Fallback: extract selectable text directly from the downloaded PDF.
+    # This also helps when extraction has not yet been run or its output is stale.
+    if not sections and specifications_root.is_dir():
+        try:
+            import fitz
+            for pdf_file in sorted(specifications_root.rglob("*.pdf")):
+                try:
+                    with fitz.open(pdf_file) as document:
+                        page_texts = [
+                            f"--- Page {index} ---\n{page.get_text('text').strip()}"
+                            for index, page in enumerate(document, start=1)
+                            if page.get_text("text").strip()
+                        ]
+                    document_text = "\n\n".join(page_texts).strip()
+                    if document_text:
+                        sections.append(f"Specification Document: {pdf_file.name}\n\n{document_text}")
+                except Exception:
+                    logger.exception("Could not extract text from specification PDF: %s", pdf_file)
+        except ImportError:
+            logger.exception("PyMuPDF is required to read specification PDFs")
 
     if not sections:
-        return (
-            "No specification text was found for this tender. Please confirm "
-            "that the specification PDF was downloaded and run "
-            "src/document_specification_pipeline/extract_specification_text.py. "
-            "Scanned PDFs may require OCR."
-        )
+        pdf_exists = any(specifications_root.rglob("*.pdf")) if specifications_root.is_dir() else False
+        if pdf_exists:
+            return ("The specification PDF was downloaded, but no selectable text was extracted. "
+                    "This document may be scanned and require OCR. Check data/processed/specifications/" + safe_bid + ".")
+        return ("No specification PDF was found for this tender. Check the upload logs for "
+                "'Specification download summary' and verify that the GeM hyperlink was detected.")
 
     separator = "\n\n" + ("=" * 60) + "\n\n"
-    return (
-        f"Specification Information\nTender Number: {tender_id}\n\n"
-        + separator.join(sections)
-    )
+    return f"Specification Information\nTender Number: {tender_id}\n\n" + separator.join(sections)
 
 # ============================================================
 
@@ -1547,95 +1537,297 @@ def read_all_notifications(
 
 
 def _download_specification_documents(pdf_path: Path, bid_number: str) -> dict:
-    """Download linked GeM buyer specification PDFs into a bid-specific folder.
-
-    Only HTTPS links hosted by mkp.gem.gov.in whose path identifies a
-    SpecificationDocument are accepted. Download failures are returned as
-    status details and must not prevent the tender's normal processing.
     """
-    result = {"status": "no_links_found", "downloaded": [], "failed": []}
+    Find GeM specification hyperlinks and save PDFs to:
+        data/specifications/<sanitized_bid>/specification_1.pdf
+
+    Detection uses BOTH URL patterns and the visible link context in the PDF.
+    This matters because GeM often labels the annotation "View File", while
+    the URL itself contains only an uploaded-document path.
+    """
+    result = {
+        "status": "no_links_found",
+        "downloaded": [],
+        "failed": [],
+        "links_found": [],
+    }
+    specification_urls = []
+
     try:
-        import fitz  # PyMuPDF is already used by the document pipeline
+        import fitz
 
         with fitz.open(pdf_path) as document:
-            specification_urls = []
-            for page in document:
+            seen = set()
+            for page_number, page in enumerate(document, start=1):
+                words = page.get_text("words")
                 for link in page.get_links():
-                    url = link.get("uri")
+                    url = (link.get("uri") or "").strip()
                     if not url:
                         continue
+
                     parsed = urlparse(url)
-                    if (
-                        parsed.scheme == "https"
-                        and parsed.hostname == "mkp.gem.gov.in"
-                        and "SpecificationDocument" in parsed.path
-                        and url not in specification_urls
+                    host = (parsed.hostname or "").lower().rstrip(".")
+                    path_lower = (parsed.path or "").lower()
+                    filename_lower = Path(parsed.path or "").name.lower()
+                    is_gem_host = host == "gem.gov.in" or host.endswith(".gem.gov.in")
+                    is_https_pdf = (
+                        parsed.scheme.lower() == "https"
+                        and is_gem_host
+                        and (
+                            path_lower.endswith(".pdf")
+                            or filename_lower.endswith(".pdf")
+                        )
+                    )
+
+                    # GeM tender tables often place "Specification Document" in
+                    # the left cell and the clickable "View File" annotation far
+                    # to the right. Do NOT restrict words by horizontal distance:
+                    # that was excluding the label and causing specification_candidates=0.
+                    rect = link.get("from")
+                    nearby_line = ""
+                    if rect is not None:
+                        try:
+                            rect = fitz.Rect(rect)
+                            link_mid_y = (rect.y0 + rect.y1) / 2
+                            row_words = []
+                            for word in words:
+                                x0, y0, x1, y1, word_text = word[:5]
+                                word_mid_y = (y0 + y1) / 2
+                                # Allow for PDF text baselines / table cell alignment.
+                                same_row = abs(word_mid_y - link_mid_y) <= 18
+                                if same_row:
+                                    row_words.append((x0, str(word_text)))
+                            nearby_line = " ".join(
+                                item[1] for item in sorted(row_words, key=lambda item: item[0])
+                            ).lower()
+                            nearby_line = re.sub(r"\s+", " ", nearby_line).strip()
+                        except Exception:
+                            nearby_line = ""
+
+                    url_looks_like_spec = (
+                        "specificationdocument" in path_lower
+                        or "specification_document" in path_lower
+                        or "specificationdocument" in (parsed.query or "").lower()
+                        or (
+                            "/orderitem/boqdocument/" in path_lower
+                            and filename_lower.startswith("spec")
+                        )
+                        or filename_lower.startswith("specification")
+                        or re.search(r"(^|[/_-])spec([0-9_-]|$)", filename_lower) is not None
+                    )
+                    normalized_nearby = re.sub(r"[^a-z0-9]+", " ", nearby_line).strip()
+                    nearby_text_looks_like_spec = (
+                        "specification document" in normalized_nearby
+                        or "technical specification" in normalized_nearby
+                        or "product specification" in normalized_nearby
+                        or "item specification" in normalized_nearby
+                        or re.search(r"\bspecifications?\b", normalized_nearby) is not None
+                    )
+
+                    # A URL can be identified by its URL naming OR by the
+                    # visible "Specification Document | View File" row.
+                    is_candidate = is_https_pdf and (
+                        url_looks_like_spec or nearby_text_looks_like_spec
+                    )
+
+                    if is_gem_host and (
+                        path_lower.endswith(".pdf") or filename_lower.endswith(".pdf")
                     ):
+                        result["links_found"].append({
+                            "page": page_number,
+                            "url": url[:500],
+                            "candidate": bool(is_candidate),
+                            "nearby_text": nearby_line[:180],
+                        })
+
+                    if is_candidate and url not in seen:
+                        seen.add(url)
                         specification_urls.append(url)
+
+        logger.info(
+            "Specification hyperlink scan: bid=%s source=%s official_pdf_links=%d "
+            "specification_candidates=%d details=%s",
+            bid_number,
+            pdf_path,
+            len(result["links_found"]),
+            len(specification_urls),
+            result["links_found"][:15],
+        )
     except Exception as exc:
-        logger.exception("Could not inspect tender PDF hyperlinks for bid=%s", bid_number)
+        logger.exception(
+            "Could not inspect tender PDF hyperlinks for bid=%s source=%s",
+            bid_number, pdf_path,
+        )
         result["status"] = "link_extraction_failed"
-        result["failed"].append({"reason": str(exc)})
+        result["failed"].append({"reason": str(exc)[:500]})
         return result
 
     if not specification_urls:
+        logger.warning(
+            "No specification hyperlinks found: bid=%s source=%s official_pdf_links=%d",
+            bid_number, pdf_path, len(result["links_found"]),
+        )
         return result
 
-    safe_bid = re.sub(r"[^A-Za-z0-9_.-]+", "_", bid_number).strip("._")
+    safe_bid = re.sub(r"[^A-Za-z0-9_.-]+", "_", str(bid_number)).strip("._")
     if not safe_bid:
         result["status"] = "invalid_bid_number"
         return result
 
-    spec_dir = pdf_path.parents[1] / "specifications" / safe_bid
+    spec_dir = PROJECT_ROOT / "data" / "specifications" / safe_bid
     spec_dir.mkdir(parents=True, exist_ok=True)
     result["status"] = "completed"
 
     for index, url in enumerate(specification_urls, start=1):
         target = spec_dir / f"specification_{index}.pdf"
-        if target.exists() and target.stat().st_size > 0:
-            result["downloaded"].append({"filename": target.name, "status": "already_exists"})
-            continue
+
+        # Keep only an existing file with a real PDF signature.
+        if target.is_file() and target.stat().st_size > 4:
+            try:
+                with target.open("rb") as existing:
+                    if existing.read(4) == b"%PDF":
+                        result["downloaded"].append({
+                            "filename": target.name,
+                            "status": "already_exists",
+                            "path": str(target),
+                        })
+                        continue
+            except OSError:
+                pass
+
         try:
             request = urllib.request.Request(
                 url,
-                headers={"User-Agent": "TenderIQ/1.0", "Accept": "application/pdf,*/*;q=0.8"},
+                headers={
+                    "User-Agent": (
+                        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
+                        "AppleWebKit/537.36 Chrome/126 Safari/537.36"
+                    ),
+                    "Accept": "application/pdf,application/octet-stream;q=0.9,*/*;q=0.8",
+                    "Referer": "https://bidplus.gem.gov.in/",
+                },
             )
-            # Use the operating system's trusted certificate store (Windows on
-            # the current deployment) rather than disabling TLS verification.
-            # This can trust enterprise/root certificates installed for the user.
+
             import ssl
+            payload = None
+            first_error = None
             try:
-                import truststore
-            except ImportError as exc:
-                raise RuntimeError(
-                    "TLS certificate verification needs the 'truststore' package. "
-                    "Install it in the backend virtual environment with: "
-                    "python -m pip install truststore"
-                ) from exc
-            ssl_context = truststore.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
-            with urllib.request.urlopen(request, timeout=25, context=ssl_context) as response:
-                final_url = urlparse(response.geturl())
-                if final_url.scheme != "https" or final_url.hostname != "mkp.gem.gov.in":
-                    raise ValueError("Specification URL redirected to an untrusted host")
-                content_type = (response.headers.get("Content-Type") or "").lower()
-                payload = response.read(25 * 1024 * 1024 + 1)
+                with urllib.request.urlopen(
+                    request, timeout=40, context=ssl.create_default_context()
+                ) as response:
+                    final_url = urlparse(response.geturl())
+                    final_host = (final_url.hostname or "").lower().rstrip(".")
+                    if final_url.scheme.lower() != "https" or not (
+                        final_host == "gem.gov.in" or final_host.endswith(".gem.gov.in")
+                    ):
+                        raise ValueError(
+                            f"Specification URL redirected to an unexpected host: {response.geturl()}"
+                        )
+                    payload = response.read(25 * 1024 * 1024 + 1)
+            except Exception as exc:
+                first_error = exc
+                try:
+                    import truststore
+                    retry_context = truststore.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
+                    with urllib.request.urlopen(
+                        request, timeout=40, context=retry_context
+                    ) as response:
+                        final_url = urlparse(response.geturl())
+                        final_host = (final_url.hostname or "").lower().rstrip(".")
+                        if final_url.scheme.lower() != "https" or not (
+                            final_host == "gem.gov.in" or final_host.endswith(".gem.gov.in")
+                        ):
+                            raise ValueError(
+                                f"Specification URL redirected to an unexpected host: {response.geturl()}"
+                            )
+                        payload = response.read(25 * 1024 * 1024 + 1)
+                except Exception as retry_exc:
+                    raise RuntimeError(
+                        f"default HTTPS attempt failed: {first_error}; "
+                        f"truststore retry failed: {retry_exc}"
+                    ) from retry_exc
+
             if len(payload) > 25 * 1024 * 1024:
                 raise ValueError("Specification PDF exceeds the 25 MB download limit")
-            if not payload.startswith(b"%PDF"):
-                raise ValueError(f"Downloaded content is not a PDF (content-type={content_type or 'unknown'})")
-            target.write_bytes(payload)
-            result["downloaded"].append({"filename": target.name, "status": "downloaded"})
-            logger.info("Specification document downloaded: bid=%s, filename=%s", bid_number, target.name)
+            if not payload or not payload.startswith(b"%PDF"):
+                preview = (payload or b"")[:160].decode(
+                    "utf-8", errors="replace"
+                ).replace("\n", " ")
+                raise ValueError(
+                    f"GeM link did not return PDF bytes (response starts: {preview!r})"
+                )
+
+            temp_target = target.with_suffix(target.suffix + ".part")
+            temp_target.write_bytes(payload)
+            temp_target.replace(target)
+
+            result["downloaded"].append({
+                "filename": target.name,
+                "status": "downloaded",
+                "bytes": len(payload),
+                "path": str(target),
+            })
+            logger.info(
+                "Specification document downloaded: bid=%s url=%s path=%s bytes=%d",
+                bid_number, url, target, len(payload),
+            )
         except Exception as exc:
-            result["failed"].append({"filename": target.name, "reason": str(exc)[:300]})
+            failure = {
+                "filename": target.name,
+                "url": url[:500],
+                "reason": str(exc)[:700],
+            }
+            result["failed"].append(failure)
             logger.warning(
-                "Specification download failed: bid=%s, index=%d, reason=%s",
-                bid_number, index, str(exc)[:300],
+                "Specification download failed: bid=%s index=%d url=%s reason=%s",
+                bid_number, index, url[:300], str(exc)[:700],
             )
 
     if result["failed"]:
         result["status"] = "partial_failure" if result["downloaded"] else "failed"
+    elif result["downloaded"]:
+        result["status"] = "completed"
     return result
+
+
+def _extract_downloaded_specification_text(bid_number: str) -> dict:
+    """Run the existing specification extractor after linked PDFs are saved."""
+    script = (
+        core.PROJECT_ROOT
+        / "src"
+        / "document_specification_pipeline"
+        / "extract_specification_text.py"
+    )
+    if not script.is_file():
+        return {"status": "extractor_not_found", "reason": str(script)}
+
+    try:
+        completed = subprocess.run(
+            [sys.executable, str(script)],
+            cwd=str(core.PROJECT_ROOT),
+            capture_output=True,
+            text=True,
+            timeout=180,
+            check=False,
+        )
+        if completed.returncode != 0:
+            logger.warning(
+                "Specification extraction failed for bid=%s, returncode=%s, stderr=%s",
+                bid_number, completed.returncode, (completed.stderr or "")[-1500:],
+            )
+            return {
+                "status": "failed",
+                "returncode": completed.returncode,
+                "reason": (completed.stderr or completed.stdout or "Extractor returned a non-zero exit code")[-1500:],
+            }
+        logger.info(
+            "Specification extraction completed for bid=%s: %s",
+            bid_number, (completed.stdout or "")[-1200:],
+        )
+        return {"status": "completed", "output": (completed.stdout or "")[-1200:]}
+    except Exception as exc:
+        logger.exception("Could not run specification extractor for bid=%s", bid_number)
+        return {"status": "failed", "reason": str(exc)[:500]}
 
 
 def _extract_bid_numbers_from_pdf_bytes(content: bytes) -> set[str]:
@@ -1868,22 +2060,55 @@ async def upload_tender(
 
     if duplicates:
 
-        duplicate_bid = sorted(duplicates)[0]
+        duplicate_key = sorted(duplicates)[0]
+        duplicate_match = re.fullmatch(r"GEM(\d{4})B(\d+)", duplicate_key, re.IGNORECASE)
+        duplicate_bid = (
+            f"GEM/{duplicate_match.group(1)}/B/{duplicate_match.group(2)}"
+            if duplicate_match else duplicate_key
+        )
+        logger.warning("Duplicate tender upload detected; refreshing specification only: bid_number=%s", duplicate_bid)
 
-        logger.warning("Duplicate tender upload rejected: bid_number=%s", duplicate_bid)
+        # A tender may already be indexed while its specification download was
+        # missed by an earlier version. Use the newly uploaded PDF only to
+        # repair the specification sidecar; do not re-index duplicate chunks.
+        repair_dir = core.PROJECT_ROOT / "data" / "raw"
+        repair_dir.mkdir(parents=True, exist_ok=True)
+        safe_duplicate_bid = re.sub(r"[^A-Za-z0-9_.-]+", "_", duplicate_bid).strip("._")
+        repair_pdf = repair_dir / f"__specification_repair_{safe_duplicate_bid}.pdf"
+        try:
+            repair_pdf.write_bytes(content)
+            repair_result = await run_in_threadpool(
+                _download_specification_documents, repair_pdf, duplicate_bid
+            )
+            spec_folder = PROJECT_ROOT / "data" / "specifications" / safe_duplicate_bid
+            if spec_folder.is_dir() and any(spec_folder.rglob("*.pdf")):
+                extraction_result = await run_in_threadpool(
+                    _extract_downloaded_specification_text, duplicate_bid
+                )
+                logger.info(
+                    "Duplicate tender specification repair: bid=%s download=%s extraction=%s",
+                    duplicate_bid, repair_result.get("status"), extraction_result.get("status"),
+                )
+            else:
+                logger.warning(
+                    "Duplicate tender specification repair found no downloaded PDF: bid=%s result=%s",
+                    duplicate_bid, repair_result,
+                )
+        except Exception:
+            logger.exception("Specification repair failed for already-indexed bid=%s", duplicate_bid)
+        finally:
+            try:
+                repair_pdf.unlink(missing_ok=True)
+            except OSError:
+                logger.warning("Could not remove temporary specification-repair PDF: %s", repair_pdf)
 
         raise HTTPException(
-
             status_code=409,
-
             detail=(
-
-                f"Tender {duplicate_bid} is already indexed in chunks.json. "
-
-                "It has not been uploaded again."
-
+                f"Tender {duplicate_bid} is already indexed and was not indexed again. "
+                "TenderIQ attempted to refresh its linked specification document; "
+                "check backend logs for the specification download/extraction result."
             ),
-
         )
 
 
@@ -1936,7 +2161,12 @@ async def upload_tender(
                 bid_for_specs = str(candidate)
                 break
         if not bid_for_specs and uploaded_bids:
-            bid_for_specs = sorted(uploaded_bids)[0]
+            uploaded_key = sorted(uploaded_bids)[0]
+            uploaded_match = re.fullmatch(r"GEM(\d{4})B(\d+)", uploaded_key, re.IGNORECASE)
+            bid_for_specs = (
+                f"GEM/{uploaded_match.group(1)}/B/{uploaded_match.group(2)}"
+                if uploaded_match else uploaded_key
+            )
 
         if bid_for_specs:
             try:
@@ -1961,6 +2191,25 @@ async def upload_tender(
             len(specification_result.get("downloaded", [])),
             len(specification_result.get("failed", [])),
         )
+        logger.info("Specification download details for bid=%s: %s", bid_for_specs, specification_result)
+
+        # Extract text immediately after download so the direct specification
+        # answer handler can read data/processed/specifications/<BID>/*.txt.
+        if bid_for_specs:
+            safe_spec_bid = re.sub(r"[^A-Za-z0-9_.-]+", "_", bid_for_specs).strip("._")
+            spec_folder = PROJECT_ROOT / "data" / "specifications" / safe_spec_bid
+            has_spec_pdf = spec_folder.is_dir() and any(spec_folder.rglob("*.pdf"))
+            if has_spec_pdf:
+                extraction_result = await run_in_threadpool(
+                    _extract_downloaded_specification_text,
+                    bid_for_specs,
+                )
+                specification_result["extraction"] = extraction_result
+                logger.info(
+                    "Specification extraction summary: bid=%s status=%s",
+                    bid_for_specs,
+                    extraction_result.get("status"),
+                )
 
         # Refresh the tender list so the newly processed
 

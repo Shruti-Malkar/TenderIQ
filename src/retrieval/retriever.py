@@ -486,6 +486,26 @@ def detect_query_type(
         return "allowed_suppliers"
 
     # --------------------------------------------------------
+    # DOCUMENT SPECIFICATION
+    # --------------------------------------------------------
+
+    if (
+        "document specification" in q
+        or "document specifications" in q
+        or "specification of document" in q
+        or "specifications of document" in q
+        or "technical specification" in q
+        or "technical specifications" in q
+        or "product specification" in q
+        or "product specifications" in q
+        or "item specification" in q
+        or "item specifications" in q
+        or "specification details" in q
+        or "specifications details" in q
+    ):
+        return "document_specification"
+
+    # --------------------------------------------------------
     # DOCUMENTS REQUIRED
     # --------------------------------------------------------
 
@@ -2048,6 +2068,8 @@ def retrieve(
             "beneficiary", "product", "item category", "department",
             "ministry", "organisation", "organization", "office", "contract",
             "performance security", "e-pbg", "mse", "startup",
+            "specification", "specifications", "technical specification",
+            "product specification","item specification","document specification"
         )
         if not any(term in q for term in tender_terms):
             print("Query is not tender-related; returning no results.")
