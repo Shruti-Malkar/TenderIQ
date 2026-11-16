@@ -297,65 +297,6 @@ def answer_from_local_memory(question: str, conversation_history: Optional[List[
                 if name:
                     return f"You previously told me that your name is {name}."
 
-    # Semantic-style personal fact recall across different word orders.
-    # Example: "My bottle color is purple" should answer both
-    # "What is my bottle color?" and "What is the color of my bottle?".
-    # This normalizes paraphrases in conversation memory; it does not change
-    # tender retrieval or allow unrelated general-knowledge answers.
-    attribute_aliases = {
-        "color": "color", "colour": "color", "size": "size",
-        "height": "height", "weight": "weight", "name": "name",
-        "brand": "brand", "model": "model", "type": "type",
-        "material": "material", "location": "location", "address": "address",
-        "price": "price", "age": "age",
-    }
-    attribute_pattern = "|".join(
-        re.escape(x) for x in sorted(attribute_aliases, key=len, reverse=True)
-    )
-    requested_object = ""
-    requested_attribute = ""
-    semantic_question_patterns = [
-        rf"^(?:what is|what's|tell me) the ({attribute_pattern}) of my (.+)$",
-        rf"^(?:what|which) ({attribute_pattern}) is my (.+)$",
-        rf"^(?:what is|what's|tell me) my (.+?)(?:'s|\s+)({attribute_pattern})$",
-    ]
-    for pattern_index, pattern in enumerate(semantic_question_patterns):
-        qm = re.match(pattern, q, re.I)
-        if not qm:
-            continue
-        if pattern_index in (0, 1):
-            requested_attribute = attribute_aliases.get(normalize(qm.group(1)), normalize(qm.group(1)))
-            requested_object = normalize(qm.group(2)).strip(" ?.!'")
-        else:
-            requested_object = normalize(qm.group(1)).strip(" ?.!'")
-            requested_attribute = attribute_aliases.get(normalize(qm.group(2)), normalize(qm.group(2)))
-        break
-
-    if requested_object and requested_attribute:
-        requested_object_tokens = set(_history_tokens(requested_object))
-        for fact in reversed(facts):
-            clean_fact = fact.strip().rstrip(".! ")
-            fact_patterns = [
-                r"^my\s+(.{2,100}?)\s+(?:is|are|=)\s+(.{1,200})$",
-                r"^(?:the\s+)?(color|colour|size|height|weight|brand|model|type|material|price)\s+of\s+my\s+(.{2,80}?)\s+(?:is|are|=)\s+(.{1,200})$",
-            ]
-            for fact_pattern_index, fact_pattern in enumerate(fact_patterns):
-                fm = re.match(fact_pattern, clean_fact, re.I)
-                if not fm:
-                    continue
-                if fact_pattern_index == 0:
-                    fact_key = normalize(fm.group(1))
-                    value = fm.group(2).strip().rstrip(".! ")
-                else:
-                    fact_key = normalize(f"{fm.group(2)} {fm.group(1)}")
-                    value = fm.group(3).strip().rstrip(".! ")
-                fact_key = fact_key.replace("colour", "color")
-                fact_tokens = set(_history_tokens(fact_key))
-                attribute_in_key = requested_attribute in fact_key.split()
-                object_matches = bool(requested_object_tokens) and requested_object_tokens.issubset(fact_tokens)
-                if attribute_in_key and object_matches and value:
-                    return f"You previously told me that your {requested_object} {requested_attribute} is {value}."
-
     # Generic personal fact recall: "My X is Y" -> "What is my X?".
     # Match the longest question key first so values are not confused with keys.
     personal_question = re.match(r"(?:what is|what's|tell me)\s+my\s+(.+)$", q, re.I)
@@ -1310,123 +1251,98 @@ def extract_beneficiary(
 def answer_documents(
     results: List[Dict[str, Any]],
 ) -> Optional[str]:
-    """Return concise detailed document names and the original GeM checklist.
 
-    The structured field may be missing from a retrieved result even when its
-    row is present in the chunk text. Therefore, inspect both result metadata
-    and raw chunk text. Keep the source heading exactly as "Document required
-    from seller" for the generic checklist.
-    """
-    all_text_parts: List[str] = []
-    generic_items: List[str] = []
-    generic_conditions: List[str] = []
-    seen_generic = set()
+    for result in results:
 
-    def add_generic_value(value: str) -> None:
-        value = re.sub(r"\s+", " ", str(value or "")).strip(" |;\t\r\n")
+        field = normalize(
+            get_field(result)
+        )
+
+        if not (
+            "document required from seller" in field
+            or "documents required from seller" in field
+            or field.strip() in {"document required", "documents required"}
+        ):
+            continue
+
+        value = get_value(result)
+
         if not value:
-            return
-        pieces = re.split(
+            continue
+
+        parts = re.split(
             r"\*?\s*in case any bidder",
             value,
             maxsplit=1,
             flags=re.IGNORECASE,
         )
-        checklist_text = pieces[0]
-        if len(pieces) > 1:
-            condition = (
-                "In case any bidder is seeking exemption from Experience / "
-                "Turnover Criteria, supporting documents proving eligibility "
-                "for exemption must be uploaded for evaluation by the buyer."
+
+        checklist = parts[0].strip()
+
+        items = [
+            item.strip()
+            for item in checklist.split(",")
+            if item.strip()
+        ]
+
+        lines = [
+            "The documents required from the seller are:"
+        ]
+
+        for item in items:
+            lines.append(
+                f"- {item}"
             )
-            if condition.casefold() not in {x.casefold() for x in generic_conditions}:
-                generic_conditions.append(condition)
 
-        for item in checklist_text.split(","):
-            item = re.sub(r"\s+", " ", item).strip(" ;\t\r\n")
-            if item and item.casefold() not in seen_generic:
-                seen_generic.add(item.casefold())
-                generic_items.append(item)
+        if len(parts) > 1:
 
-    for result in results or []:
-        field = normalize(get_field(result))
-        value = str(get_value(result) or "").strip()
-        chunk = result.get("chunk") or {}
-        text = str(get_text(result) or chunk.get("text") or "").strip()
-        if text:
-            all_text_parts.append(text)
+            exemption = parts[1].strip()
 
-        is_generic_document_field = (
-            "document required from seller" in field
-            or "documents required from seller" in field
-            or field in {"document required", "documents required"}
+            lines.append("")
+            lines.append(
+                "Additional condition:"
+            )
+            lines.append(
+                "- In case any bidder "
+                + exemption
+            )
+
+        return "\n".join(lines)
+
+    # Raw text fallback.
+    for result in results:
+
+        text = get_text(result)
+
+        match = re.search(
+            r"Document(?:s)? required(?: from seller)?\s*\|\s*"
+            r"(.*?)(?:\s*\*In case any bidder|$)",
+            text,
+            flags=re.IGNORECASE,
         )
-        if value and is_generic_document_field:
-            add_generic_value(value)
 
-        # Fallback: some retriever results expose the original row only in
-        # chunk text, not in result.field/result.value. Parse that row too.
-        if text:
-            row_match = re.search(
-                r"(?:document\s+required\s+from\s+seller|documents\s+required\s+from\s+seller)\s*[|:]\s*([^\n\r]+)",
-                text,
-                flags=re.IGNORECASE,
-            )
-            if row_match:
-                add_generic_value(row_match.group(1))
+        if match:
 
-    raw_source = "\n".join(all_text_parts)
-    source = re.sub(r"\s+", " ", raw_source).strip()
+            value = match.group(1).strip()
 
-    # Extract concise document names from detailed ATC wording, not full policy
-    # paragraphs. Keep conditional language when it affects applicability.
-    patterns = [
-        (r"(?:undertaking\s*/\s*declaration|undertaking or declaration)[^.]{0,100}?clause\s*(?:no\.?\s*)?29\s+of\s+gem\s+gtc[^.]{0,160}?(?:annexure\s*[-–]?\s*d)?", "Undertaking/Declaration under Clause 29 of GeM GTC (Annexure-D)."),
-        (r"seller declaration stating that the offered product is manufactured by them", "Seller declaration confirming the offered product is manufactured by the bidder."),
-        (r"(?:declaration from the oem|oem declaration)[^.]{0,220}?make in india[^.]{0,100}", "Make in India declaration from the OEM, where applicable (sample format: Annexure-M)."),
-        (r"undertaking/declaration duly signed by the bidder[^.]{0,220}?mse benefits", "Signed MSE Benefits undertaking/declaration."),
-        (r"udyam registration certificate[^.]{0,120}(?:mse benefits|availing mse benefits|if applied)?", "Udyam Registration Certificate, if claiming MSE benefits."),
-        (r"mandate form[^.]{0,100}annexure\s*[-–]?\s*f", "Mandate Form and Annexure-F."),
-        (r"(?:declaration form for gst|gst declaration form)", "GST Declaration Form."),
-        (r"supporting documents[^.]{0,180}(?:exemption|relaxation)[^.]{0,120}(?:experience|turnover|criteria)?", "Supporting documents for any claimed experience/turnover exemption or relaxation, if applicable."),
-        (r"(?:certificate from the oem|oem certificate)[^.]{0,180}local content", "OEM certificate stating local-content percentage and value-addition locations, if claiming Make in India preference."),
-        (r"test certificate\s*\(\s*if applicable\s*\)", "Test certificate, if applicable."),
-        (r"e[- ]invoice\s*if applicable[^.;]{0,100}", "E-invoice, if applicable."),
-        (r"seller'?s? bank details", "Seller's bank details."),
-        (r"original invoice[^.;]{0,100}(?:bill to|shipped to)", 'Original invoice marked “Bill to” and “Shipped to” (after dispatch).'),
-    ]
+            items = [
+                x.strip()
+                for x in value.split(",")
+                if x.strip()
+            ]
 
-    extracted: List[str] = []
-    seen = set()
-    for pattern, label in patterns:
-        if re.search(pattern, source, flags=re.IGNORECASE):
-            key = normalize(label)
-            if key not in seen:
-                seen.add(key)
-                extracted.append(label)
+            lines = [
+                "The documents required from the seller are:"
+            ]
 
-    # Add the checklist under the exact source heading requested by the user.
-    for item in generic_items:
-        cleaned = re.sub(r"\s+", " ", item).strip()
-        if cleaned and normalize(cleaned) not in seen:
-            seen.add(normalize(cleaned))
-            # Checklist items are rendered separately below, not mixed into
-            # the detailed document-name list.
+            for item in items:
+                lines.append(
+                    f"- {item}"
+                )
 
-    if not extracted and not generic_items and not generic_conditions:
-        return None
+            return "\n".join(lines)
 
-    sections: List[str] = []
-    if extracted:
-        sections.append("Detailed documents identified in the tender:\n" + "\n".join(f"- {item}" for item in extracted))
-
-    if generic_items:
-        sections.append("Document required from seller:\n" + "\n".join(f"- {item}" for item in generic_items))
-
-    if generic_conditions:
-        sections.append("Conditions:\n" + "\n".join(f"- {item}" for item in generic_conditions))
-
-    return "\n\n".join(sections)
+    return None
 
 
 # ============================================================
@@ -3747,6 +3663,67 @@ def answer_question(
             ),
             "results": [],
             "sources": [],
+        }
+
+    # ========================================================
+    # IMPORTANT DATES: retrieve each date independently so a single
+    # semantic-search result cannot hide the other structured date fields.
+    # ========================================================
+
+    if question_type == "important_dates":
+        date_requests = [
+            ("Start date", "What is the start date of this tender?", "start_date"),
+            ("End date", "What is the bid closing date?", "bid_end"),
+            ("Bid opening date", "What is the bid opening date?", "bid_opening"),
+        ]
+        date_lines = []
+        combined_date_results = []
+
+        for label, date_question, date_type in date_requests:
+            try:
+                date_results = retrieve(
+                    date_question,
+                    selected_bid_number=bid_number,
+                )
+                if not isinstance(date_results, list):
+                    date_results = []
+                date_results = filter_results_by_bid(date_results, bid_number)
+                combined_date_results.extend(date_results)
+                date_answer = answer_exact(date_results, date_type) if date_results else None
+                if date_answer:
+                    # Keep each item concise and remove the repeated sentence framing.
+                    value = date_answer.strip()
+                    value = re.sub(r"^The tender document date is\s*", "", value, flags=re.I)
+                    value = re.sub(r"^The bid end date/time is\s*", "", value, flags=re.I)
+                    value = re.sub(r"^The bid opening date/time is\s*", "", value, flags=re.I)
+                    value = value.rstrip(".")
+                    date_lines.append(f"- **{label}:** {value}")
+                else:
+                    date_lines.append(f"- **{label}:** {NOT_AVAILABLE}")
+            except Exception:
+                logger.exception("Could not retrieve %s for important-dates response", label)
+                date_lines.append(f"- **{label}:** {NOT_AVAILABLE}")
+
+        # Deduplicate sources while retaining retrieval order.
+        unique_results = []
+        seen_chunk_ids = set()
+        for result in combined_date_results:
+            chunk_id = get_chunk_id(result)
+            if chunk_id and chunk_id in seen_chunk_ids:
+                continue
+            if chunk_id:
+                seen_chunk_ids.add(chunk_id)
+            unique_results.append(result)
+
+        return {
+            "success": any(NOT_AVAILABLE not in line for line in date_lines),
+            "requires_bid_number": False,
+            "query": question,
+            "query_type": "important_dates",
+            "bid_number": bid_number,
+            "answer": "**Important dates**\n" + "\n".join(date_lines),
+            "results": unique_results,
+            "sources": format_sources(unique_results),
         }
 
     # ========================================================

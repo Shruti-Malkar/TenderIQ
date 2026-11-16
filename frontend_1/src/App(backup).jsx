@@ -4,6 +4,8 @@ import "./chat-history.css";
 
 const API = import.meta.env.VITE_API_URL || "http://localhost:8000/api";
 const QUICK_QUESTIONS = [
+  ["calendar", "Important dates", "What are the important dates for this tender?"],
+  ["file", "Document Specification", "What are the document specifications for this tender?"],
   ["rupee", "EMD amount", "What is the EMD amount?"],
   ["calendar", "Bid closing date", "What is the bid closing date?"],
   ["chart", "Minimum turnover", "What is the minimum turnover?"],
@@ -14,6 +16,9 @@ const QUICK_QUESTIONS = [
   ["check", "Bid to RA enabled", "Is bid to RA enabled for this tender?"],
   ["shield", "EMD exemption", "Is EMD exemption applicable to this tender?"],
   ["calendarCheck", "Start date", "What is the start date of this tender?"],
+  
+
+  
 ];
 
 /* ---------- UI-only helpers (no application logic) ---------- */
@@ -283,6 +288,15 @@ export default function App() {
   const endRef = useRef(null);
   // UI-only state: mobile sidebar drawer + auto-growing message box
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [tenderFilter, setTenderFilter] = useState("");
+  useEffect(() => {
+    const onKey = (e) => {
+      if (e.key !== "Escape") return;
+      setShowTenderList(false); setShowNotifications(false); setSidebarOpen(false);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
   const textareaRef = useRef(null);
   useEffect(() => {
     const el = textareaRef.current;
@@ -374,6 +388,10 @@ export default function App() {
   if (!session?.token) return <AuthPage onLogin={setSession} />;
 
   const hasMessages = messages.length > 0;
+  const filterText = tenderFilter.trim().toLowerCase();
+  const visibleTenders = filterText
+    ? tenders.filter((t) => `${t.name} ${t.tender_id} ${t.ministry || ""}`.toLowerCase().includes(filterText))
+    : tenders;
   const scopeLabel = selected ? selected.tender_id : "General questions";
 
   return <div className="app-shell">
@@ -457,27 +475,44 @@ export default function App() {
         <button type="button" className="icon-btn menu-btn" onClick={() => setSidebarOpen(true)} aria-label="Open menu"><Icon name="menu" size={20} /></button>
 
         <div className="tender-switch-wrap">
-          <button type="button" className="tender-switch" onClick={() => { setShowNotifications(false); setShowTenderList((v) => !v); }} aria-expanded={showTenderList}>
+          <button type="button" className="tender-switch" onClick={() => { setShowNotifications(false); setTenderFilter(""); setShowTenderList((v) => !v); }} aria-expanded={showTenderList} aria-haspopup="listbox" title="Select tender">
             <span className="tender-switch-icon"><Icon name="file" size={18} /></span>
             <span className="tender-switch-text">
-              {selected ? <>
-                <strong>{selected.name}</strong>
-                <span><code>{selected.tender_id}</code></span>
-              </> : <>
-                <strong>No tender selected</strong>
-                <span>Add a tender PDF to begin</span>
-              </>}
+              <span className="tender-switch-label">Select tender</span>
+              {selected ? (
+                <span className="tender-switch-line">
+                  <strong>{selected.name}</strong>
+                  <code>{selected.tender_id}</code>
+                </span>
+              ) : (
+                <span className="tender-switch-line"><strong>{tenders.length ? "Choose a tender" : "No tenders yet"}</strong></span>
+              )}
             </span>
             <span className="chevron"><Icon name="chevronDown" size={16} /></span>
           </button>
 
           {showTenderList && (
             <div className="popover tender-options" role="listbox">
-              <div className="popover-title">Switch tender</div>
+              <div className="popover-title"><span>Select tender</span><span className="popover-count">{tenders.length} available</span></div>
+              {tenders.length > 5 && (
+                <input
+                  className="tender-search"
+                  type="search"
+                  value={tenderFilter}
+                  onChange={(e) => setTenderFilter(e.target.value)}
+                  placeholder="Search by name, ID or ministry"
+                  aria-label="Search tenders"
+                  autoFocus
+                />
+              )}
               {tenders.length === 0 && <p className="side-empty dark-text">No tenders yet. Add a PDF from the sidebar.</p>}
-              {tenders.map((t) => (
-                <button key={t.tender_id} className={t.tender_id === selectedId ? "chosen" : ""} onClick={() => chooseTender(t.tender_id)}>
-                  <span className="opt-text"><strong>{t.name}</strong><code>{t.tender_id}</code></span>
+              {tenders.length > 0 && visibleTenders.length === 0 && <p className="side-empty dark-text">No tenders match “{tenderFilter.trim()}”.</p>}
+              {visibleTenders.map((t) => (
+                <button key={t.tender_id} role="option" aria-selected={t.tender_id === selectedId} className={t.tender_id === selectedId ? "chosen" : ""} onClick={() => chooseTender(t.tender_id)}>
+                  <span className="opt-text">
+                    <strong>{t.name}</strong>
+                    <code>{t.tender_id}{t.ministry ? ` · ${t.ministry}` : ""}</code>
+                  </span>
                   {t.tender_id === selectedId && <Icon name="tick" size={16} />}
                 </button>
               ))}
@@ -529,7 +564,7 @@ export default function App() {
               <h2>What would you like to know?</h2>
               <div className="quick-grid">
                 {QUICK_QUESTIONS.map(([icon, label, prompt]) => (
-                  <button key={label} className="quick-card" onClick={() => ask(prompt)} disabled={!selectedId || busy}>
+                  <button key={label} className="quick-card" onClick={() => ask(prompt)} disabled={!selectedId || busy} title={selectedId ? undefined : "Select a tender first"}>
                     <span className="quick-icon"><Icon name={icon} size={18} /></span>
                     <span className="quick-label">{label}</span>
                     <span className="quick-arrow"><Icon name="arrowUpRight" size={15} /></span>

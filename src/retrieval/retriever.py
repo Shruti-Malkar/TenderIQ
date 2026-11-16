@@ -186,6 +186,20 @@ def detect_query_type(
         return None
 
     # --------------------------------------------------------
+    # IMPORTANT DATES (start date, bid end date, bid opening date)
+    # Must be checked before individual date detectors.
+    # --------------------------------------------------------
+
+    if (
+        "important dates" in q
+        or "important date" in q
+        or "all tender dates" in q
+        or "all bid dates" in q
+        or "key dates" in q and ("tender" in q or "bid" in q)
+    ):
+        return "important_dates"
+
+    # --------------------------------------------------------
     # TENDER ISSUE / DOCUMENT DATE (the PDF header uses "Dated:")
     # --------------------------------------------------------
 
