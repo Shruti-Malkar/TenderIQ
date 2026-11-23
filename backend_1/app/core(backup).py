@@ -724,12 +724,13 @@ PIPELINE_SCRIPTS = {
     "metadata": PROJECT_ROOT / "src" / "metadata_builder.py",
     "chunks": PROJECT_ROOT / "src" / "chunking" / "chunk_documents.py",
     "embeddings": PROJECT_ROOT / "src" / "embeddings" / "generate_embeddings.py",
-    "incremental": PROJECT_ROOT / "src" / "pipeline" / "incremental_tender_pipeline.py",
 }
 
 def run_pipeline_command(command, stage_name):
     """Run one pipeline stage and raise a useful error if it fails."""
     logger.info("Starting pipeline stage: %s", stage_name)
+    print(f"CORE TRACE: Stage START: {stage_name}", flush=True)
+    print(f"CORE TRACE: Command: {command}", flush=True)
     result = subprocess.run(
         command,
         cwd=str(PROJECT_ROOT),
@@ -738,6 +739,17 @@ def run_pipeline_command(command, stage_name):
         encoding="utf-8",
         errors="replace",
     )
+    print(
+        f"CORE TRACE: Stage PROCESS RETURNED: {stage_name}; "
+        f"exit_code={result.returncode}; "
+        f"stdout_chars={len(result.stdout or '')}; "
+        f"stderr_chars={len(result.stderr or '')}",
+        flush=True,
+    )
+    if result.stdout:
+        print(f"CORE TRACE: {stage_name} STDOUT (last 4000 chars):\n{result.stdout[-4000:]}", flush=True)
+    if result.stderr:
+        print(f"CORE TRACE: {stage_name} STDERR (last 4000 chars):\n{result.stderr[-4000:]}", flush=True)
 
     if result.returncode != 0:
         detail = (result.stderr or result.stdout or "No output").strip()
@@ -747,6 +759,7 @@ def run_pipeline_command(command, stage_name):
         )
 
     logger.info("Pipeline stage completed: %s", stage_name)
+    print(f"CORE TRACE: Stage COMPLETE: {stage_name}", flush=True)
     return result.stdout
 
 def normalize_lookup(value):
@@ -1173,6 +1186,7 @@ def process_uploaded_tender(pdf_path):
     artifacts are replaced only after the incremental pipeline validates.
     """
     logger.info("Starting uploaded tender processing")
+    print(f"CORE TRACE: process_uploaded_tender ENTERED; pdf_path={pdf_path}", flush=True)
     run_id = datetime.now().strftime("%Y%m%d_%H%M%S_%f")
     staging_root = UPLOAD_WORK_DIR / run_id
     layout_dir = staging_root / "layout"
@@ -1185,10 +1199,12 @@ def process_uploaded_tender(pdf_path):
     incremental_dir = staging_root / "incremental"
 
     staging_root.mkdir(parents=True, exist_ok=True)
+    print(f"CORE TRACE: Staging directory created: {staging_root}", flush=True)
 
     # Verify the source artifacts required to keep retrieval data aligned.
     required_production = [PRODUCTION_CHUNKS, PRODUCTION_MAPPING, PRODUCTION_EMBEDDINGS]
     missing = [str(path) for path in required_production if not path.is_file()]
+    print(f"CORE TRACE: Production artifact check complete; missing={missing}", flush=True)
     if missing:
         raise RuntimeError(
             "Cannot perform ChromaDB incremental indexing because these source "
@@ -1196,6 +1212,7 @@ def process_uploaded_tender(pdf_path):
         )
 
     try:
+        print("CORE TRACE: Entering pipeline stages", flush=True)
         # 1. Layout detection -- NEW PDF ONLY.
         run_pipeline_command(
             [
@@ -1208,6 +1225,7 @@ def process_uploaded_tender(pdf_path):
         )
 
         layout_file = layout_dir / "layout_elements.json"
+        print(f"CORE TRACE: Layout output check; exists={layout_file.is_file()}; path={layout_file}", flush=True)
         if not layout_file.is_file():
             raise RuntimeError(f"Layout output was not created: {layout_file}")
 
@@ -1270,12 +1288,16 @@ def process_uploaded_tender(pdf_path):
             "Embedding generation",
         )
 
+        print("CORE TRACE: All subprocess pipeline stages completed; loading chunks/mapping/embeddings", flush=True)
         new_chunks = read_chunks_file(chunks_file)
+        print(f"CORE TRACE: Chunks loaded; count={len(new_chunks)}", flush=True)
         new_mapping = _load_json_file(new_mapping_file)
+        print(f"CORE TRACE: Mapping loaded; type={type(new_mapping).__name__}; count={len(new_mapping) if isinstance(new_mapping, list) else 'n/a'}", flush=True)
         import numpy as np
         new_embeddings = np.load(new_embeddings_file, allow_pickle=False).astype(
             np.float32, copy=False
         )
+        print(f"CORE TRACE: Embeddings loaded; shape={new_embeddings.shape}; dtype={new_embeddings.dtype}", flush=True)
         if not new_chunks:
             raise RuntimeError("The uploaded PDF produced no chunks.")
         if not isinstance(new_mapping, list):
@@ -1287,7 +1309,9 @@ def process_uploaded_tender(pdf_path):
             )
 
         # Validate the new tender's bid number before touching production data.
+        print("CORE TRACE: Starting tender record extraction from new chunks", flush=True)
         records = extract_tender_records_from_chunks(new_chunks)
+        print(f"CORE TRACE: Tender record extraction complete; records={len(records)}", flush=True)
         if not records:
             raise RuntimeError(
                 "No GeM bid number could be extracted from the newly generated chunks. "
@@ -1297,12 +1321,18 @@ def process_uploaded_tender(pdf_path):
             record["pdf_path"] = str(pdf_path)
 
         # Append the new records to local ChromaDB and aligned source artifacts.
+        print("CORE TRACE: Starting ChromaDB commit and production artifact update", flush=True)
         backup_dir, final_chunk_count, chroma_count = commit_chroma_artifacts(
             staging_root, new_chunks, new_mapping, new_embeddings
         )
+        print(f"CORE TRACE: ChromaDB commit complete; backup={backup_dir}; chunks={final_chunk_count}; vectors={chroma_count}", flush=True)
 
+        print("CORE TRACE: Starting tender-record database save", flush=True)
         save_tender_records(records)
+        print("CORE TRACE: Tender-record database save complete", flush=True)
+        print("CORE TRACE: Starting retriever cache refresh", flush=True)
         refresh_retriever_cache()
+        print("CORE TRACE: Retriever cache refresh complete", flush=True)
         logger.info(
             "Uploaded tender processing completed using local ChromaDB: "
             "%d tender record(s), %d new chunk(s), %d total source chunk(s), "
@@ -1310,6 +1340,7 @@ def process_uploaded_tender(pdf_path):
             len(records), len(new_chunks), final_chunk_count, chroma_count,
         )
 
+        print("CORE TRACE: process_uploaded_tender SUCCESS; returning result", flush=True)
         return {
             "records": records,
             "new_chunks": len(new_chunks),
@@ -1321,6 +1352,7 @@ def process_uploaded_tender(pdf_path):
         }
 
     except Exception:
+        print("CORE TRACE: process_uploaded_tender EXCEPTION; see traceback above", flush=True)
         # Keep staging data for diagnosis. Nothing in production is changed
         # before commit_incremental_artifacts() succeeds.
         logger.exception("Uploaded tender processing failed")

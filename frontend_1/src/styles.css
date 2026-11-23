@@ -255,6 +255,10 @@ button.side-heading:hover { color: #fff; background: var(--navy-line); }
 .quick-arrow { margin-left: auto; color: var(--blue); opacity: 0; transition: opacity .15s; display: grid; }
 .quick-card:hover:not(:disabled) .quick-arrow, .quick-card:focus-visible .quick-arrow { opacity: 1; }
 
+
+.welcome-state { margin-bottom: 28px; }
+.tender-summary p { margin: 6px 0; line-height: 1.6; }
+
 /* Messages */
 .message-row { display: flex; gap: 12px; margin: 0 0 22px; align-items: flex-start; }
 .message-row.user { justify-content: flex-end; }

@@ -4,6 +4,8 @@ from __future__ import annotations
 
 
 
+import asyncio
+
 import json
 
 import re
@@ -1042,6 +1044,81 @@ def me(user=Depends(current_user)):
 
 
 
+# ============================================================
+# AUTOMATIC TENDER SUMMARY
+# ============================================================
+
+# The summary is built from the same RAG pipeline that answers the quick
+# questions, so the answers match exactly what the user would get by clicking
+# them. Results are cached per tender so the pipeline runs only once.
+TENDER_SUMMARY_CACHE: dict = {}
+
+TENDER_SUMMARY_FIELDS = [
+    ("start_date", "Start date", "What is the start date of this tender?"),
+    ("end_date", "End date", "What is the bid closing date?"),
+    ("opening_date", "Opening date", "What is the bid opening date?"),
+    ("bid_to_ra", "Bid to RA enabled", "Is bid to RA enabled for this tender?"),
+    ("emd_exemption", "EMD exemption", "Is EMD exemption applicable to this tender?"),
+]
+
+SUMMARY_FALLBACK = "The information is not available in the retrieved tender documents."
+
+
+async def _summary_answer(question: str, tender_id: str) -> str:
+    """Ask one summary question; never raise, return '' when unavailable."""
+    try:
+        result = await run_in_threadpool(
+            core.answer_question,
+            question,
+            selected_bid_number=tender_id,
+            conversation_history=[],
+        )
+        candidate = result.get("answer") if isinstance(result, dict) else None
+        if isinstance(candidate, str) and candidate.strip():
+            return candidate.strip()
+    except Exception:
+        logger.exception("Tender summary question failed: tender_id=%s", tender_id)
+    return ""
+
+
+@app.get("/api/tender-summary")
+async def tender_summary(tender_id: str, user=Depends(current_user)):
+    """Return an automatic summary for the selected tender.
+
+    tender_id is a query parameter (not a path parameter) because GeM bid
+    numbers contain slashes, e.g. GEM/2026/B/7442665.
+    """
+    tenders = refresh_tenders()
+    tender_id = (tender_id or "").strip()
+    if tender_id not in tenders:
+        raise HTTPException(status_code=404, detail="Selected tender was not found.")
+
+    cached = TENDER_SUMMARY_CACHE.get(tender_id)
+    if cached is not None:
+        return cached
+
+    answers = await asyncio.gather(
+        *(_summary_answer(question, tender_id) for _, _, question in TENDER_SUMMARY_FIELDS)
+    )
+
+    items = [
+        {
+            "key": key,
+            "label": label,
+            "answer": answer or SUMMARY_FALLBACK,
+            "available": bool(answer) and answer != SUMMARY_FALLBACK,
+        }
+        for (key, label, _), answer in zip(TENDER_SUMMARY_FIELDS, answers)
+    ]
+    payload = {"tender_id": tender_id, "items": items}
+
+    # Cache only complete results so a temporary failure is retried next time.
+    if all(item["available"] for item in items):
+        TENDER_SUMMARY_CACHE[tender_id] = payload
+
+    return payload
+
+
 @app.get("/api/tenders")
 
 def get_tenders(user=Depends(current_user)):
@@ -1986,6 +2063,7 @@ async def upload_tender(
 
     filename = Path(file.filename or "").name
 
+    print("UPLOAD TRACE 1: Endpoint entered", flush=True)
     logger.info("Tender PDF upload request received")
 
 
@@ -2022,7 +2100,9 @@ async def upload_tender(
 
 
 
+    print("UPLOAD TRACE 2: Reading PDF", flush=True)
     content = await file.read()
+    print(f"UPLOAD TRACE 3: PDF read complete, size={len(content)}", flush=True)
 
 
 
@@ -2050,11 +2130,40 @@ async def upload_tender(
 
     # production chunks.json, not on whether a filename exists in data/raw.
 
+    #TEMPORARY REPLACE THIS FOLLOWING THREE LINES
+    #uploaded_bids = _extract_bid_numbers_from_pdf_bytes(content)
+
+    #existing_bids = _existing_bid_numbers_from_chunks(core.PRODUCTION_CHUNKS)
+
+    #duplicates = uploaded_bids & existing_bids
+
+    print("UPLOAD TRACE 4: Starting bid extraction", flush=True)
+    logger.info("UPLOAD DEBUG: Starting PDF bid-number extraction")
+
     uploaded_bids = _extract_bid_numbers_from_pdf_bytes(content)
+
+    print(f"UPLOAD TRACE 5: Bid extraction complete: {uploaded_bids}", flush=True)
+    logger.info(
+        "UPLOAD DEBUG: PDF extraction completed. Found %s bid numbers",
+        len(uploaded_bids)
+    )
+
+    logger.info("UPLOAD DEBUG: Starting existing chunks scan")
 
     existing_bids = _existing_bid_numbers_from_chunks(core.PRODUCTION_CHUNKS)
 
+    logger.info(
+        "UPLOAD DEBUG: Existing chunks scan completed. Found %s bid numbers",
+        len(existing_bids)
+    )
+
+    print("UPLOAD TRACE 6: Starting duplicate check", flush=True)
     duplicates = uploaded_bids & existing_bids
+
+    logger.info(
+        "UPLOAD DEBUG: Duplicate check completed. Found %s duplicates",
+        len(duplicates)
+    )
 
 
 
@@ -2140,6 +2249,7 @@ async def upload_tender(
 
     try:
 
+        print("UPLOAD TRACE 7: Starting core processing", flush=True)
         logger.info("Tender processing started")
 
         result = await run_in_threadpool(
@@ -2149,6 +2259,8 @@ async def upload_tender(
             destination,
 
         )
+
+        print("UPLOAD TRACE 8: Core processing completed", flush=True)
 
         # The upload-time PDF text scan may miss a bid number that the main
         # tender pipeline successfully extracts. Prefer the processed records
@@ -2216,6 +2328,7 @@ async def upload_tender(
         # tender can appear in the Select Tender dropdown.
 
         refresh_tenders()
+        TENDER_SUMMARY_CACHE.clear()
 
         logger.info(
 

@@ -426,22 +426,28 @@ export default function App() {
               <p className="side-empty">Your saved chats will appear here.</p>
             ) : (
               <div className="chat-history-list">
-                {chatHistory.map((chat) => (
+                {chatHistory.map((chat) => {
+                  // Prefer the selected tender's name over the first question saved as chat.title.
+                  // This works for existing chat-history records without changing the database schema.
+                  const historyTender = tenders.find((t) => t.tender_id === chat.tender_id);
+                  const historyTitle = historyTender?.name || chat.title || "New chat";
+                  return (
                   <div className={`history-item ${activeChatId === chat.id ? "active" : ""}`} key={chat.id}>
                     <button
                       className="history-open"
-                      title={`${chat.title || "New Chat"}${chat.tender_id ? ` (${chat.tender_id})` : ""}`}
+                      title={`${historyTitle}${chat.tender_id ? ` (${chat.tender_id})` : ""}`}
                       onClick={() => { openChat(chat.id); setSidebarOpen(false); }}
                       disabled={historyBusy}
                     >
-                      <span className="history-title">{chat.title || "New chat"}</span>
+                      <span className="history-title">{historyTitle}</span>
                       {chat.tender_id && <span className="history-meta">{chat.tender_id}</span>}
                     </button>
                     <button className="history-delete" title="Delete chat" aria-label={`Delete ${chat.title}`} onClick={() => deleteChat(chat.id)}>
                       <Icon name="trash" size={15} />
                     </button>
                   </div>
-                ))}
+                  );
+                })}
               </div>
             )
           )}

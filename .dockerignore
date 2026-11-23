@@ -1,0 +1,28 @@
+# Python environments
+.venv/
+venv/
+__pycache__/
+*.pyc
+
+# Git
+.git/
+.gitignore
+
+# Frontend dependencies and build output
+frontend_1/node_modules/
+frontend_1/dist/
+frontend/node_modules/
+
+# Environment variables and secrets
+.env
+.env.*
+
+# Logs
+*.log
+
+# Existing application data
+data/
+
+# Unnecessary files
+*.zip
+.DS_Store

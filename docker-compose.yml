@@ -1,0 +1,37 @@
+services:
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile.backend
+
+    container_name: tenderiq-backend
+
+    ports:
+      - "8000:8000"
+
+    env_file:
+      - .env
+
+    volumes:
+      - ./data:/app/data
+      - ./logs:/app/logs
+      - ./backend/logs:/app/backend/logs
+
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ./frontend_1
+      dockerfile: Dockerfile
+      args:
+        VITE_API_URL: /api
+
+    container_name: tenderiq-frontend
+
+    ports:
+      - "3000:80"
+
+    depends_on:
+      - backend
+
+    restart: unless-stopped

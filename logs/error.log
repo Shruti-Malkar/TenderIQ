@@ -1888,3 +1888,1445 @@ Traceback (most recent call last):
   File "C:\Python314\Lib\subprocess.py", line 1663, in _communicate
     raise TimeoutExpired(self.args, orig_timeout)
 subprocess.TimeoutExpired: Command '['D:\\Internship\\tender-document-qa\\.venv\\Scripts\\python.exe', 'D:\\Internship\\tender-document-qa\\src\\document_specification_pipeline\\extract_specification_text.py']' timed out after 180 seconds
+2026-11-17 14:05:38,752 | ERROR | tenderiq | Pipeline stage Layout detection failed with exit code -9
+2026-11-17 14:05:38,907 | ERROR | tenderiq | Uploaded tender processing failed
+Traceback (most recent call last):
+  File "/app/backend_1/app/core.py", line 1199, in process_uploaded_tender
+    run_pipeline_command(
+    ~~~~~~~~~~~~~~~~~~~~^
+        [
+        ^
+    ...<5 lines>...
+        "Layout detection",
+        ^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/app/backend_1/app/core.py", line 744, in run_pipeline_command
+    raise RuntimeError(
+        f"{stage_name} failed.\n\n{detail[-6000:]}"
+    )
+RuntimeError: Layout detection failed.
+
+[32m[INFO] 2026-11-17 14:00:58,069 [RapidOCR] base.py:23: Using engine_name: onnxruntime[0m
+[32m[INFO] 2026-11-17 14:00:58,103 [RapidOCR] download_file.py:60: File exists and is valid: /usr/local/lib/python3.14/site-packages/rapidocr/models/PP-OCRv6_det_small.onnx[0m
+[32m[INFO] 2026-11-17 14:00:58,104 [RapidOCR] main.py:63: Using /usr/local/lib/python3.14/site-packages/rapidocr/models/PP-OCRv6_det_small.onnx[0m
+[32m[INFO] 2026-11-17 14:00:58,641 [RapidOCR] base.py:23: Using engine_name: onnxruntime[0m
+[32m[INFO] 2026-11-17 14:00:58,646 [RapidOCR] download_file.py:60: File exists and is valid: /usr/local/lib/python3.14/site-packages/rapidocr/models/ch_ppocr_mobile_v2.0_cls_mobile.onnx[0m
+[32m[INFO] 2026-11-17 14:00:58,647 [RapidOCR] main.py:63: Using /usr/local/lib/python3.14/site-packages/rapidocr/models/ch_ppocr_mobile_v2.0_cls_mobile.onnx[0m
+[32m[INFO] 2026-11-17 14:00:58,738 [RapidOCR] base.py:23: Using engine_name: onnxruntime[0m
+[32m[INFO] 2026-11-17 14:00:58,997 [RapidOCR] download_file.py:60: File exists and is valid: /usr/local/lib/python3.14/site-packages/rapidocr/models/PP-OCRv6_rec_small.onnx[0m
+[32m[INFO] 2026-11-17 14:00:58,997 [RapidOCR] main.py:63: Using /usr/local/lib/python3.14/site-packages/rapidocr/models/PP-OCRv6_rec_small.onnx[0m
+
+Loading weights:   0%|          | 0/770 [00:00<?, ?it/s]
+Loading weights:  13%|█▎        | 102/770 [00:00<00:01, 420.28it/s]
+Loading weights:  25%|██▍       | 192/770 [00:00<00:02, 212.66it/s]
+Loading weights:  29%|██▉       | 222/770 [00:03<00:12, 42.80it/s] 
+Loading weights:  31%|███       | 237/770 [00:09<00:38, 13.80it/s]
+Loading weights:  32%|███▏      | 247/770 [00:10<00:35, 14.60it/s]
+Loading weights:  33%|███▎      | 256/770 [00:10<00:32, 15.78it/s]
+Loading weights:  34%|███▍      | 262/770 [00:10<00:30, 16.68it/s]
+Loading weights:  40%|████      | 311/770 [00:10<00:14, 32.61it/s]
+Loading weights:  45%|████▍     | 346/770 [00:11<00:09, 44.65it/s]
+Loading weights:  52%|█████▏    | 399/770 [00:11<00:05, 64.18it/s]
+Loading weights:  60%|██████    | 465/770 [00:11<00:03, 88.56it/s]
+Loading weights:  67%|██████▋   | 513/770 [00:12<00:02, 95.66it/s]
+Loading weights:  75%|███████▍  | 574/770 [00:12<00:01, 112.60it/s]
+Loading weights:  86%|████████▌ | 663/770 [00:12<00:00, 149.02it/s]
+Loading weights:  92%|█████████▏| 711/770 [00:13<00:00, 146.78it/s]
+Loading weights: 100%|██████████| 770/770 [00:13<00:00, 57.73it/s] 
+/usr/local/lib/python3.14/multiprocessing/resource_tracker.py:475: UserWarning: resource_tracker: There appear to be 1 leaked semaphore objects to clean up at shutdown: {'/loky-333-zdxesn1n'}
+  warnings.warn(
+2026-11-17 14:05:39,300 | ERROR | tenderiq | Tender PDF processing failed
+Traceback (most recent call last):
+  File "/app/backend_1/app/main.py", line 2145, in upload_tender
+    result = await run_in_threadpool(
+             ^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<5 lines>...
+    )
+    ^
+  File "/usr/local/lib/python3.14/site-packages/starlette/concurrency.py", line 34, in run_in_threadpool
+    return await anyio.to_thread.run_sync(func)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.14/site-packages/anyio/to_thread.py", line 65, in run_sync
+    return await get_async_backend().run_sync_in_worker_thread(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        func, args, abandon_on_cancel=abandon_on_cancel, limiter=limiter
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/usr/local/lib/python3.14/site-packages/anyio/_backends/_asyncio.py", line 2706, in run_sync_in_worker_thread
+    return await future
+           ^^^^^^^^^^^^
+  File "/usr/local/lib/python3.14/site-packages/anyio/_backends/_asyncio.py", line 1100, in run
+    result = context.run(func, *args)
+  File "/app/backend_1/app/core.py", line 1199, in process_uploaded_tender
+    run_pipeline_command(
+    ~~~~~~~~~~~~~~~~~~~~^
+        [
+        ^
+    ...<5 lines>...
+        "Layout detection",
+        ^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/app/backend_1/app/core.py", line 744, in run_pipeline_command
+    raise RuntimeError(
+        f"{stage_name} failed.\n\n{detail[-6000:]}"
+    )
+RuntimeError: Layout detection failed.
+
+[32m[INFO] 2026-11-17 14:00:58,069 [RapidOCR] base.py:23: Using engine_name: onnxruntime[0m
+[32m[INFO] 2026-11-17 14:00:58,103 [RapidOCR] download_file.py:60: File exists and is valid: /usr/local/lib/python3.14/site-packages/rapidocr/models/PP-OCRv6_det_small.onnx[0m
+[32m[INFO] 2026-11-17 14:00:58,104 [RapidOCR] main.py:63: Using /usr/local/lib/python3.14/site-packages/rapidocr/models/PP-OCRv6_det_small.onnx[0m
+[32m[INFO] 2026-11-17 14:00:58,641 [RapidOCR] base.py:23: Using engine_name: onnxruntime[0m
+[32m[INFO] 2026-11-17 14:00:58,646 [RapidOCR] download_file.py:60: File exists and is valid: /usr/local/lib/python3.14/site-packages/rapidocr/models/ch_ppocr_mobile_v2.0_cls_mobile.onnx[0m
+[32m[INFO] 2026-11-17 14:00:58,647 [RapidOCR] main.py:63: Using /usr/local/lib/python3.14/site-packages/rapidocr/models/ch_ppocr_mobile_v2.0_cls_mobile.onnx[0m
+[32m[INFO] 2026-11-17 14:00:58,738 [RapidOCR] base.py:23: Using engine_name: onnxruntime[0m
+[32m[INFO] 2026-11-17 14:00:58,997 [RapidOCR] download_file.py:60: File exists and is valid: /usr/local/lib/python3.14/site-packages/rapidocr/models/PP-OCRv6_rec_small.onnx[0m
+[32m[INFO] 2026-11-17 14:00:58,997 [RapidOCR] main.py:63: Using /usr/local/lib/python3.14/site-packages/rapidocr/models/PP-OCRv6_rec_small.onnx[0m
+
+Loading weights:   0%|          | 0/770 [00:00<?, ?it/s]
+Loading weights:  13%|█▎        | 102/770 [00:00<00:01, 420.28it/s]
+Loading weights:  25%|██▍       | 192/770 [00:00<00:02, 212.66it/s]
+Loading weights:  29%|██▉       | 222/770 [00:03<00:12, 42.80it/s] 
+Loading weights:  31%|███       | 237/770 [00:09<00:38, 13.80it/s]
+Loading weights:  32%|███▏      | 247/770 [00:10<00:35, 14.60it/s]
+Loading weights:  33%|███▎      | 256/770 [00:10<00:32, 15.78it/s]
+Loading weights:  34%|███▍      | 262/770 [00:10<00:30, 16.68it/s]
+Loading weights:  40%|████      | 311/770 [00:10<00:14, 32.61it/s]
+Loading weights:  45%|████▍     | 346/770 [00:11<00:09, 44.65it/s]
+Loading weights:  52%|█████▏    | 399/770 [00:11<00:05, 64.18it/s]
+Loading weights:  60%|██████    | 465/770 [00:11<00:03, 88.56it/s]
+Loading weights:  67%|██████▋   | 513/770 [00:12<00:02, 95.66it/s]
+Loading weights:  75%|███████▍  | 574/770 [00:12<00:01, 112.60it/s]
+Loading weights:  86%|████████▌ | 663/770 [00:12<00:00, 149.02it/s]
+Loading weights:  92%|█████████▏| 711/770 [00:13<00:00, 146.78it/s]
+Loading weights: 100%|██████████| 770/770 [00:13<00:00, 57.73it/s] 
+/usr/local/lib/python3.14/multiprocessing/resource_tracker.py:475: UserWarning: resource_tracker: There appear to be 1 leaked semaphore objects to clean up at shutdown: {'/loky-333-zdxesn1n'}
+  warnings.warn(
+2026-11-17 14:07:54,974 | ERROR | tenderiq | Uploaded tender processing failed
+Traceback (most recent call last):
+  File "/app/backend_1/app/core.py", line 1299, in process_uploaded_tender
+    backup_dir, final_chunk_count, chroma_count = commit_chroma_artifacts(
+                                                  ~~~~~~~~~~~~~~~~~~~~~~~^
+        staging_root, new_chunks, new_mapping, new_embeddings
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/app/backend_1/app/core.py", line 1024, in commit_chroma_artifacts
+    raise RuntimeError(
+    ...<2 lines>...
+    )
+RuntimeError: New tender contains chunk IDs already present in production: tender_GEM_2026_B_7943461_tender_GEM_2026_B_7943461_section_001_chunk_00000, tender_GEM_2026_B_7943461_tender_GEM_2026_B_7943461_section_001_chunk_00001, tender_GEM_2026_B_7943461_tender_GEM_2026_B_7943461_section_001_chunk_00002, tender_GEM_2026_B_7943461_tender_GEM_2026_B_7943461_section_001_chunk_00003, tender_GEM_2026_B_7943461_tender_GEM_2026_B_7943461_section_001_chunk_00004, tender_GEM_2026_B_7943461_tender_GEM_2026_B_7943461_section_001_chunk_00005, tender_GEM_2026_B_7943461_tender_GEM_2026_B_7943461_section_001_chunk_00006, tender_GEM_2026_B_7943461_tender_GEM_2026_B_7943461_section_001_chunk_00007, tender_GEM_2026_B_7943461_tender_GEM_2026_B_7943461_section_001_chunk_00008, tender_GEM_2026_B_7943461_tender_GEM_2026_B_7943461_section_001_chunk_00009
+2026-11-17 14:07:55,046 | ERROR | tenderiq | Tender PDF processing failed
+Traceback (most recent call last):
+  File "/app/backend_1/app/main.py", line 2145, in upload_tender
+    result = await run_in_threadpool(
+             ^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<5 lines>...
+    )
+    ^
+  File "/usr/local/lib/python3.14/site-packages/starlette/concurrency.py", line 34, in run_in_threadpool
+    return await anyio.to_thread.run_sync(func)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.14/site-packages/anyio/to_thread.py", line 65, in run_sync
+    return await get_async_backend().run_sync_in_worker_thread(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        func, args, abandon_on_cancel=abandon_on_cancel, limiter=limiter
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/usr/local/lib/python3.14/site-packages/anyio/_backends/_asyncio.py", line 2706, in run_sync_in_worker_thread
+    return await future
+           ^^^^^^^^^^^^
+  File "/usr/local/lib/python3.14/site-packages/anyio/_backends/_asyncio.py", line 1100, in run
+    result = context.run(func, *args)
+  File "/app/backend_1/app/core.py", line 1299, in process_uploaded_tender
+    backup_dir, final_chunk_count, chroma_count = commit_chroma_artifacts(
+                                                  ~~~~~~~~~~~~~~~~~~~~~~~^
+        staging_root, new_chunks, new_mapping, new_embeddings
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/app/backend_1/app/core.py", line 1024, in commit_chroma_artifacts
+    raise RuntimeError(
+    ...<2 lines>...
+    )
+RuntimeError: New tender contains chunk IDs already present in production: tender_GEM_2026_B_7943461_tender_GEM_2026_B_7943461_section_001_chunk_00000, tender_GEM_2026_B_7943461_tender_GEM_2026_B_7943461_section_001_chunk_00001, tender_GEM_2026_B_7943461_tender_GEM_2026_B_7943461_section_001_chunk_00002, tender_GEM_2026_B_7943461_tender_GEM_2026_B_7943461_section_001_chunk_00003, tender_GEM_2026_B_7943461_tender_GEM_2026_B_7943461_section_001_chunk_00004, tender_GEM_2026_B_7943461_tender_GEM_2026_B_7943461_section_001_chunk_00005, tender_GEM_2026_B_7943461_tender_GEM_2026_B_7943461_section_001_chunk_00006, tender_GEM_2026_B_7943461_tender_GEM_2026_B_7943461_section_001_chunk_00007, tender_GEM_2026_B_7943461_tender_GEM_2026_B_7943461_section_001_chunk_00008, tender_GEM_2026_B_7943461_tender_GEM_2026_B_7943461_section_001_chunk_00009
+2026-11-17 16:27:14,760 | ERROR | tenderiq | Could not run specification extractor for bid=GEM/2026/B/8216915
+Traceback (most recent call last):
+  File "/app/backend_1/app/main.py", line 1805, in _extract_downloaded_specification_text
+    completed = subprocess.run(
+        [sys.executable, str(script)],
+    ...<4 lines>...
+        check=False,
+    )
+  File "/usr/local/lib/python3.14/subprocess.py", line 557, in run
+    stdout, stderr = process.communicate(input, timeout=timeout)
+                     ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.14/subprocess.py", line 1221, in communicate
+    stdout, stderr = self._communicate(input, endtime, timeout)
+                     ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.14/subprocess.py", line 2154, in _communicate
+    self._check_timeout(endtime, orig_timeout, stdout, stderr)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.14/subprocess.py", line 1268, in _check_timeout
+    raise TimeoutExpired(
+    ...<2 lines>...
+            stderr=b''.join(stderr_seq) if stderr_seq else None)
+subprocess.TimeoutExpired: Command '['/usr/local/bin/python3.14', '/app/src/document_specification_pipeline/extract_specification_text.py']' timed out after 180 seconds
+2026-11-17 16:28:03,998 | ERROR | tenderiq | Could not run specification extractor for bid=GEM/2026/B/8216915
+Traceback (most recent call last):
+  File "/app/backend_1/app/main.py", line 1805, in _extract_downloaded_specification_text
+    completed = subprocess.run(
+        [sys.executable, str(script)],
+    ...<4 lines>...
+        check=False,
+    )
+  File "/usr/local/lib/python3.14/subprocess.py", line 557, in run
+    stdout, stderr = process.communicate(input, timeout=timeout)
+                     ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.14/subprocess.py", line 1221, in communicate
+    stdout, stderr = self._communicate(input, endtime, timeout)
+                     ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.14/subprocess.py", line 2154, in _communicate
+    self._check_timeout(endtime, orig_timeout, stdout, stderr)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.14/subprocess.py", line 1268, in _check_timeout
+    raise TimeoutExpired(
+    ...<2 lines>...
+            stderr=b''.join(stderr_seq) if stderr_seq else None)
+subprocess.TimeoutExpired: Command '['/usr/local/bin/python3.14', '/app/src/document_specification_pipeline/extract_specification_text.py']' timed out after 180 seconds
+2026-11-17 16:34:05,018 | ERROR | tenderiq | Pipeline stage Layout detection failed with exit code -9
+2026-11-17 16:34:05,233 | ERROR | tenderiq | Uploaded tender processing failed
+Traceback (most recent call last):
+  File "/app/backend_1/app/core.py", line 1199, in process_uploaded_tender
+    run_pipeline_command(
+    ~~~~~~~~~~~~~~~~~~~~^
+        [
+        ^
+    ...<5 lines>...
+        "Layout detection",
+        ^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/app/backend_1/app/core.py", line 744, in run_pipeline_command
+    raise RuntimeError(
+        f"{stage_name} failed.\n\n{detail[-6000:]}"
+    )
+RuntimeError: Layout detection failed.
+
+[32m[INFO] 2026-11-17 16:15:59,930 [RapidOCR] base.py:23: Using engine_name: onnxruntime[0m
+[32m[INFO] 2026-11-17 16:16:00,114 [RapidOCR] download_file.py:60: File exists and is valid: /usr/local/lib/python3.14/site-packages/rapidocr/models/PP-OCRv6_det_small.onnx[0m
+[32m[INFO] 2026-11-17 16:16:00,115 [RapidOCR] main.py:63: Using /usr/local/lib/python3.14/site-packages/rapidocr/models/PP-OCRv6_det_small.onnx[0m
+[32m[INFO] 2026-11-17 16:16:00,911 [RapidOCR] base.py:23: Using engine_name: onnxruntime[0m
+[32m[INFO] 2026-11-17 16:16:00,915 [RapidOCR] download_file.py:60: File exists and is valid: /usr/local/lib/python3.14/site-packages/rapidocr/models/ch_ppocr_mobile_v2.0_cls_mobile.onnx[0m
+[32m[INFO] 2026-11-17 16:16:00,916 [RapidOCR] main.py:63: Using /usr/local/lib/python3.14/site-packages/rapidocr/models/ch_ppocr_mobile_v2.0_cls_mobile.onnx[0m
+[32m[INFO] 2026-11-17 16:16:01,195 [RapidOCR] base.py:23: Using engine_name: onnxruntime[0m
+[32m[INFO] 2026-11-17 16:16:01,426 [RapidOCR] download_file.py:60: File exists and is valid: /usr/local/lib/python3.14/site-packages/rapidocr/models/PP-OCRv6_rec_small.onnx[0m
+[32m[INFO] 2026-11-17 16:16:01,426 [RapidOCR] main.py:63: Using /usr/local/lib/python3.14/site-packages/rapidocr/models/PP-OCRv6_rec_small.onnx[0m
+
+Loading weights:   0%|          | 0/770 [00:00<?, ?it/s]
+Loading weights:  19%|█▉        | 145/770 [00:00<00:00, 1439.20it/s]
+Loading weights:  38%|███▊      | 289/770 [00:00<00:00, 1011.63it/s]
+Loading weights:  52%|█████▏    | 398/770 [00:00<00:00, 852.81it/s] 
+Loading weights:  64%|██████▎   | 489/770 [00:00<00:00, 709.53it/s]
+Loading weights:  73%|███████▎  | 565/770 [00:00<00:00, 704.11it/s]
+Loading weights:  84%|████████▍ | 647/770 [00:00<00:00, 731.12it/s]
+Loading weights: 100%|██████████| 770/770 [00:00<00:00, 872.84it/s]
+/usr/local/lib/python3.14/multiprocessing/resource_tracker.py:475: UserWarning: resource_tracker: There appear to be 1 leaked semaphore objects to clean up at shutdown: {'/loky-566-z_kbg1_z'}
+  warnings.warn(
+2026-11-17 16:34:07,707 | ERROR | tenderiq | Tender PDF processing failed
+Traceback (most recent call last):
+  File "/app/backend_1/app/main.py", line 2145, in upload_tender
+    result = await run_in_threadpool(
+             ^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<5 lines>...
+    )
+    ^
+  File "/usr/local/lib/python3.14/site-packages/starlette/concurrency.py", line 34, in run_in_threadpool
+    return await anyio.to_thread.run_sync(func)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.14/site-packages/anyio/to_thread.py", line 65, in run_sync
+    return await get_async_backend().run_sync_in_worker_thread(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        func, args, abandon_on_cancel=abandon_on_cancel, limiter=limiter
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/usr/local/lib/python3.14/site-packages/anyio/_backends/_asyncio.py", line 2706, in run_sync_in_worker_thread
+    return await future
+           ^^^^^^^^^^^^
+  File "/usr/local/lib/python3.14/site-packages/anyio/_backends/_asyncio.py", line 1100, in run
+    result = context.run(func, *args)
+  File "/app/backend_1/app/core.py", line 1199, in process_uploaded_tender
+    run_pipeline_command(
+    ~~~~~~~~~~~~~~~~~~~~^
+        [
+        ^
+    ...<5 lines>...
+        "Layout detection",
+        ^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/app/backend_1/app/core.py", line 744, in run_pipeline_command
+    raise RuntimeError(
+        f"{stage_name} failed.\n\n{detail[-6000:]}"
+    )
+RuntimeError: Layout detection failed.
+
+[32m[INFO] 2026-11-17 16:15:59,930 [RapidOCR] base.py:23: Using engine_name: onnxruntime[0m
+[32m[INFO] 2026-11-17 16:16:00,114 [RapidOCR] download_file.py:60: File exists and is valid: /usr/local/lib/python3.14/site-packages/rapidocr/models/PP-OCRv6_det_small.onnx[0m
+[32m[INFO] 2026-11-17 16:16:00,115 [RapidOCR] main.py:63: Using /usr/local/lib/python3.14/site-packages/rapidocr/models/PP-OCRv6_det_small.onnx[0m
+[32m[INFO] 2026-11-17 16:16:00,911 [RapidOCR] base.py:23: Using engine_name: onnxruntime[0m
+[32m[INFO] 2026-11-17 16:16:00,915 [RapidOCR] download_file.py:60: File exists and is valid: /usr/local/lib/python3.14/site-packages/rapidocr/models/ch_ppocr_mobile_v2.0_cls_mobile.onnx[0m
+[32m[INFO] 2026-11-17 16:16:00,916 [RapidOCR] main.py:63: Using /usr/local/lib/python3.14/site-packages/rapidocr/models/ch_ppocr_mobile_v2.0_cls_mobile.onnx[0m
+[32m[INFO] 2026-11-17 16:16:01,195 [RapidOCR] base.py:23: Using engine_name: onnxruntime[0m
+[32m[INFO] 2026-11-17 16:16:01,426 [RapidOCR] download_file.py:60: File exists and is valid: /usr/local/lib/python3.14/site-packages/rapidocr/models/PP-OCRv6_rec_small.onnx[0m
+[32m[INFO] 2026-11-17 16:16:01,426 [RapidOCR] main.py:63: Using /usr/local/lib/python3.14/site-packages/rapidocr/models/PP-OCRv6_rec_small.onnx[0m
+
+Loading weights:   0%|          | 0/770 [00:00<?, ?it/s]
+Loading weights:  19%|█▉        | 145/770 [00:00<00:00, 1439.20it/s]
+Loading weights:  38%|███▊      | 289/770 [00:00<00:00, 1011.63it/s]
+Loading weights:  52%|█████▏    | 398/770 [00:00<00:00, 852.81it/s] 
+Loading weights:  64%|██████▎   | 489/770 [00:00<00:00, 709.53it/s]
+Loading weights:  73%|███████▎  | 565/770 [00:00<00:00, 704.11it/s]
+Loading weights:  84%|████████▍ | 647/770 [00:00<00:00, 731.12it/s]
+Loading weights: 100%|██████████| 770/770 [00:00<00:00, 872.84it/s]
+/usr/local/lib/python3.14/multiprocessing/resource_tracker.py:475: UserWarning: resource_tracker: There appear to be 1 leaked semaphore objects to clean up at shutdown: {'/loky-566-z_kbg1_z'}
+  warnings.warn(
+2026-11-18 05:47:25,836 | ERROR | tenderiq | Pipeline stage Layout detection failed with exit code -9
+2026-11-18 05:47:26,049 | ERROR | tenderiq | Uploaded tender processing failed
+Traceback (most recent call last):
+  File "/app/backend_1/app/core.py", line 1199, in process_uploaded_tender
+    run_pipeline_command(
+    ~~~~~~~~~~~~~~~~~~~~^
+        [
+        ^
+    ...<5 lines>...
+        "Layout detection",
+        ^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/app/backend_1/app/core.py", line 744, in run_pipeline_command
+    raise RuntimeError(
+        f"{stage_name} failed.\n\n{detail[-6000:]}"
+    )
+RuntimeError: Layout detection failed.
+
+[32m[INFO] 2026-11-18 05:33:58,157 [RapidOCR] base.py:23: Using engine_name: onnxruntime[0m
+[32m[INFO] 2026-11-18 05:33:58,244 [RapidOCR] download_file.py:60: File exists and is valid: /usr/local/lib/python3.14/site-packages/rapidocr/models/PP-OCRv6_det_small.onnx[0m
+[32m[INFO] 2026-11-18 05:33:58,244 [RapidOCR] main.py:63: Using /usr/local/lib/python3.14/site-packages/rapidocr/models/PP-OCRv6_det_small.onnx[0m
+[32m[INFO] 2026-11-18 05:33:58,945 [RapidOCR] base.py:23: Using engine_name: onnxruntime[0m
+[32m[INFO] 2026-11-18 05:33:58,950 [RapidOCR] download_file.py:60: File exists and is valid: /usr/local/lib/python3.14/site-packages/rapidocr/models/ch_ppocr_mobile_v2.0_cls_mobile.onnx[0m
+[32m[INFO] 2026-11-18 05:33:58,950 [RapidOCR] main.py:63: Using /usr/local/lib/python3.14/site-packages/rapidocr/models/ch_ppocr_mobile_v2.0_cls_mobile.onnx[0m
+[32m[INFO] 2026-11-18 05:33:59,053 [RapidOCR] base.py:23: Using engine_name: onnxruntime[0m
+[32m[INFO] 2026-11-18 05:33:59,249 [RapidOCR] download_file.py:60: File exists and is valid: /usr/local/lib/python3.14/site-packages/rapidocr/models/PP-OCRv6_rec_small.onnx[0m
+[32m[INFO] 2026-11-18 05:33:59,249 [RapidOCR] main.py:63: Using /usr/local/lib/python3.14/site-packages/rapidocr/models/PP-OCRv6_rec_small.onnx[0m
+
+Loading weights:   0%|          | 0/770 [00:00<?, ?it/s]
+Loading weights:  28%|██▊       | 215/770 [00:00<00:00, 2143.64it/s]
+Loading weights:  56%|█████▌    | 430/770 [00:00<00:00, 1152.55it/s]
+Loading weights:  74%|███████▍  | 570/770 [00:00<00:00, 1143.72it/s]
+Loading weights: 100%|██████████| 770/770 [00:00<00:00, 1465.39it/s]
+/usr/local/lib/python3.14/multiprocessing/resource_tracker.py:475: UserWarning: resource_tracker: There appear to be 1 leaked semaphore objects to clean up at shutdown: {'/loky-72-_uhhebhx'}
+  warnings.warn(
+2026-11-18 05:47:27,222 | ERROR | tenderiq | Tender PDF processing failed
+Traceback (most recent call last):
+  File "/app/backend_1/app/main.py", line 2145, in upload_tender
+    result = await run_in_threadpool(
+             ^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<5 lines>...
+    )
+    ^
+  File "/usr/local/lib/python3.14/site-packages/starlette/concurrency.py", line 34, in run_in_threadpool
+    return await anyio.to_thread.run_sync(func)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.14/site-packages/anyio/to_thread.py", line 65, in run_sync
+    return await get_async_backend().run_sync_in_worker_thread(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        func, args, abandon_on_cancel=abandon_on_cancel, limiter=limiter
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/usr/local/lib/python3.14/site-packages/anyio/_backends/_asyncio.py", line 2706, in run_sync_in_worker_thread
+    return await future
+           ^^^^^^^^^^^^
+  File "/usr/local/lib/python3.14/site-packages/anyio/_backends/_asyncio.py", line 1100, in run
+    result = context.run(func, *args)
+  File "/app/backend_1/app/core.py", line 1199, in process_uploaded_tender
+    run_pipeline_command(
+    ~~~~~~~~~~~~~~~~~~~~^
+        [
+        ^
+    ...<5 lines>...
+        "Layout detection",
+        ^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/app/backend_1/app/core.py", line 744, in run_pipeline_command
+    raise RuntimeError(
+        f"{stage_name} failed.\n\n{detail[-6000:]}"
+    )
+RuntimeError: Layout detection failed.
+
+[32m[INFO] 2026-11-18 05:33:58,157 [RapidOCR] base.py:23: Using engine_name: onnxruntime[0m
+[32m[INFO] 2026-11-18 05:33:58,244 [RapidOCR] download_file.py:60: File exists and is valid: /usr/local/lib/python3.14/site-packages/rapidocr/models/PP-OCRv6_det_small.onnx[0m
+[32m[INFO] 2026-11-18 05:33:58,244 [RapidOCR] main.py:63: Using /usr/local/lib/python3.14/site-packages/rapidocr/models/PP-OCRv6_det_small.onnx[0m
+[32m[INFO] 2026-11-18 05:33:58,945 [RapidOCR] base.py:23: Using engine_name: onnxruntime[0m
+[32m[INFO] 2026-11-18 05:33:58,950 [RapidOCR] download_file.py:60: File exists and is valid: /usr/local/lib/python3.14/site-packages/rapidocr/models/ch_ppocr_mobile_v2.0_cls_mobile.onnx[0m
+[32m[INFO] 2026-11-18 05:33:58,950 [RapidOCR] main.py:63: Using /usr/local/lib/python3.14/site-packages/rapidocr/models/ch_ppocr_mobile_v2.0_cls_mobile.onnx[0m
+[32m[INFO] 2026-11-18 05:33:59,053 [RapidOCR] base.py:23: Using engine_name: onnxruntime[0m
+[32m[INFO] 2026-11-18 05:33:59,249 [RapidOCR] download_file.py:60: File exists and is valid: /usr/local/lib/python3.14/site-packages/rapidocr/models/PP-OCRv6_rec_small.onnx[0m
+[32m[INFO] 2026-11-18 05:33:59,249 [RapidOCR] main.py:63: Using /usr/local/lib/python3.14/site-packages/rapidocr/models/PP-OCRv6_rec_small.onnx[0m
+
+Loading weights:   0%|          | 0/770 [00:00<?, ?it/s]
+Loading weights:  28%|██▊       | 215/770 [00:00<00:00, 2143.64it/s]
+Loading weights:  56%|█████▌    | 430/770 [00:00<00:00, 1152.55it/s]
+Loading weights:  74%|███████▍  | 570/770 [00:00<00:00, 1143.72it/s]
+Loading weights: 100%|██████████| 770/770 [00:00<00:00, 1465.39it/s]
+/usr/local/lib/python3.14/multiprocessing/resource_tracker.py:475: UserWarning: resource_tracker: There appear to be 1 leaked semaphore objects to clean up at shutdown: {'/loky-72-_uhhebhx'}
+  warnings.warn(
+2026-11-18 06:51:37,461 | ERROR | tenderiq | Pipeline stage Entity extraction failed with exit code -9
+2026-11-18 06:51:37,560 | ERROR | tenderiq | Uploaded tender processing failed
+Traceback (most recent call last):
+  File "/app/backend_1/app/core.py", line 1225, in process_uploaded_tender
+    run_pipeline_command(
+    ~~~~~~~~~~~~~~~~~~~~^
+        [
+        ^
+    ...<5 lines>...
+        "Entity extraction",
+        ^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/app/backend_1/app/core.py", line 744, in run_pipeline_command
+    raise RuntimeError(
+        f"{stage_name} failed.\n\n{detail[-6000:]}"
+    )
+RuntimeError: Entity extraction failed.
+
+/usr/local/lib/python3.14/site-packages/torch/jit/_script.py:1485: FutureWarning: `torch.jit.script` is not supported in Python 3.14+ and may break. Please switch to `torch.compile` or `torch.export`.
+  warnings.warn(
+/usr/local/lib/python3.14/site-packages/huggingface_hub/utils/_validators.py:190: UserWarning: The `resume_download` argument is deprecated and ignored in `snapshot_download`. Downloads always resume whenever possible.
+  warnings.warn(
+
+Fetching 4 files:   0%|          | 0/4 [00:00<?, ?it/s]
+Fetching 4 files: 100%|██████████| 4/4 [00:00<00:00, 132.51it/s]
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+2026-11-18 06:51:38,684 | ERROR | tenderiq | Tender PDF processing failed
+Traceback (most recent call last):
+  File "/app/backend_1/app/main.py", line 2171, in upload_tender
+    result = await run_in_threadpool(
+             ^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<5 lines>...
+    )
+    ^
+  File "/usr/local/lib/python3.14/site-packages/starlette/concurrency.py", line 34, in run_in_threadpool
+    return await anyio.to_thread.run_sync(func)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.14/site-packages/anyio/to_thread.py", line 65, in run_sync
+    return await get_async_backend().run_sync_in_worker_thread(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        func, args, abandon_on_cancel=abandon_on_cancel, limiter=limiter
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/usr/local/lib/python3.14/site-packages/anyio/_backends/_asyncio.py", line 2706, in run_sync_in_worker_thread
+    return await future
+           ^^^^^^^^^^^^
+  File "/usr/local/lib/python3.14/site-packages/anyio/_backends/_asyncio.py", line 1100, in run
+    result = context.run(func, *args)
+  File "/app/backend_1/app/core.py", line 1225, in process_uploaded_tender
+    run_pipeline_command(
+    ~~~~~~~~~~~~~~~~~~~~^
+        [
+        ^
+    ...<5 lines>...
+        "Entity extraction",
+        ^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/app/backend_1/app/core.py", line 744, in run_pipeline_command
+    raise RuntimeError(
+        f"{stage_name} failed.\n\n{detail[-6000:]}"
+    )
+RuntimeError: Entity extraction failed.
+
+/usr/local/lib/python3.14/site-packages/torch/jit/_script.py:1485: FutureWarning: `torch.jit.script` is not supported in Python 3.14+ and may break. Please switch to `torch.compile` or `torch.export`.
+  warnings.warn(
+/usr/local/lib/python3.14/site-packages/huggingface_hub/utils/_validators.py:190: UserWarning: The `resume_download` argument is deprecated and ignored in `snapshot_download`. Downloads always resume whenever possible.
+  warnings.warn(
+
+Fetching 4 files:   0%|          | 0/4 [00:00<?, ?it/s]
+Fetching 4 files: 100%|██████████| 4/4 [00:00<00:00, 132.51it/s]
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+2026-11-18 06:56:40,019 | ERROR | tenderiq | Could not run specification extractor for bid=GEM/2026/B/8071910
+Traceback (most recent call last):
+  File "/app/backend_1/app/main.py", line 1805, in _extract_downloaded_specification_text
+    completed = subprocess.run(
+        [sys.executable, str(script)],
+    ...<4 lines>...
+        check=False,
+    )
+  File "/usr/local/lib/python3.14/subprocess.py", line 557, in run
+    stdout, stderr = process.communicate(input, timeout=timeout)
+                     ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.14/subprocess.py", line 1221, in communicate
+    stdout, stderr = self._communicate(input, endtime, timeout)
+                     ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.14/subprocess.py", line 2154, in _communicate
+    self._check_timeout(endtime, orig_timeout, stdout, stderr)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.14/subprocess.py", line 1268, in _check_timeout
+    raise TimeoutExpired(
+    ...<2 lines>...
+            stderr=b''.join(stderr_seq) if stderr_seq else None)
+subprocess.TimeoutExpired: Command '['/usr/local/bin/python3.14', '/app/src/document_specification_pipeline/extract_specification_text.py']' timed out after 180 seconds
+2026-11-18 07:22:57,280 | ERROR | tenderiq | Pipeline stage Layout detection failed with exit code -9
+2026-11-18 07:22:57,451 | ERROR | tenderiq | Uploaded tender processing failed
+Traceback (most recent call last):
+  File "/app/backend_1/app/core.py", line 1217, in process_uploaded_tender
+    run_pipeline_command(
+    ~~~~~~~~~~~~~~~~~~~~^
+        [
+        ^
+    ...<5 lines>...
+        "Layout detection",
+        ^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/app/backend_1/app/core.py", line 757, in run_pipeline_command
+    raise RuntimeError(
+        f"{stage_name} failed.\n\n{detail[-6000:]}"
+    )
+RuntimeError: Layout detection failed.
+
+[32m[INFO] 2026-11-18 07:18:01,667 [RapidOCR] base.py:23: Using engine_name: onnxruntime[0m
+[32m[INFO] 2026-11-18 07:18:01,740 [RapidOCR] download_file.py:60: File exists and is valid: /usr/local/lib/python3.14/site-packages/rapidocr/models/PP-OCRv6_det_small.onnx[0m
+[32m[INFO] 2026-11-18 07:18:01,741 [RapidOCR] main.py:63: Using /usr/local/lib/python3.14/site-packages/rapidocr/models/PP-OCRv6_det_small.onnx[0m
+[32m[INFO] 2026-11-18 07:18:02,791 [RapidOCR] base.py:23: Using engine_name: onnxruntime[0m
+[32m[INFO] 2026-11-18 07:18:02,813 [RapidOCR] download_file.py:60: File exists and is valid: /usr/local/lib/python3.14/site-packages/rapidocr/models/ch_ppocr_mobile_v2.0_cls_mobile.onnx[0m
+[32m[INFO] 2026-11-18 07:18:02,814 [RapidOCR] main.py:63: Using /usr/local/lib/python3.14/site-packages/rapidocr/models/ch_ppocr_mobile_v2.0_cls_mobile.onnx[0m
+[32m[INFO] 2026-11-18 07:18:03,109 [RapidOCR] base.py:23: Using engine_name: onnxruntime[0m
+[32m[INFO] 2026-11-18 07:18:03,744 [RapidOCR] download_file.py:60: File exists and is valid: /usr/local/lib/python3.14/site-packages/rapidocr/models/PP-OCRv6_rec_small.onnx[0m
+[32m[INFO] 2026-11-18 07:18:03,745 [RapidOCR] main.py:63: Using /usr/local/lib/python3.14/site-packages/rapidocr/models/PP-OCRv6_rec_small.onnx[0m
+
+Loading weights:   0%|          | 0/770 [00:00<?, ?it/s]
+Loading weights:  21%|██        | 161/770 [00:00<00:00, 1569.68it/s]
+Loading weights:  41%|████▏     | 318/770 [00:00<00:00, 1195.16it/s]
+Loading weights:  58%|█████▊    | 443/770 [00:00<00:00, 1206.53it/s]
+Loading weights:  74%|███████▎  | 567/770 [00:00<00:00, 1209.54it/s]
+Loading weights: 100%|██████████| 770/770 [00:00<00:00, 1385.80it/s]
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+/usr/local/lib/python3.14/multiprocessing/resource_tracker.py:475: UserWarning: resource_tracker: There appear to be 1 leaked semaphore objects to clean up at shutdown: {'/loky-65-q85byhsx'}
+  warnings.warn(
+2026-11-18 07:22:57,953 | ERROR | tenderiq | Tender PDF processing failed
+Traceback (most recent call last):
+  File "/app/backend_1/app/main.py", line 2178, in upload_tender
+    result = await run_in_threadpool(
+             ^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<5 lines>...
+    )
+    ^
+  File "/usr/local/lib/python3.14/site-packages/starlette/concurrency.py", line 34, in run_in_threadpool
+    return await anyio.to_thread.run_sync(func)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.14/site-packages/anyio/to_thread.py", line 65, in run_sync
+    return await get_async_backend().run_sync_in_worker_thread(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        func, args, abandon_on_cancel=abandon_on_cancel, limiter=limiter
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/usr/local/lib/python3.14/site-packages/anyio/_backends/_asyncio.py", line 2706, in run_sync_in_worker_thread
+    return await future
+           ^^^^^^^^^^^^
+  File "/usr/local/lib/python3.14/site-packages/anyio/_backends/_asyncio.py", line 1100, in run
+    result = context.run(func, *args)
+  File "/app/backend_1/app/core.py", line 1217, in process_uploaded_tender
+    run_pipeline_command(
+    ~~~~~~~~~~~~~~~~~~~~^
+        [
+        ^
+    ...<5 lines>...
+        "Layout detection",
+        ^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/app/backend_1/app/core.py", line 757, in run_pipeline_command
+    raise RuntimeError(
+        f"{stage_name} failed.\n\n{detail[-6000:]}"
+    )
+RuntimeError: Layout detection failed.
+
+[32m[INFO] 2026-11-18 07:18:01,667 [RapidOCR] base.py:23: Using engine_name: onnxruntime[0m
+[32m[INFO] 2026-11-18 07:18:01,740 [RapidOCR] download_file.py:60: File exists and is valid: /usr/local/lib/python3.14/site-packages/rapidocr/models/PP-OCRv6_det_small.onnx[0m
+[32m[INFO] 2026-11-18 07:18:01,741 [RapidOCR] main.py:63: Using /usr/local/lib/python3.14/site-packages/rapidocr/models/PP-OCRv6_det_small.onnx[0m
+[32m[INFO] 2026-11-18 07:18:02,791 [RapidOCR] base.py:23: Using engine_name: onnxruntime[0m
+[32m[INFO] 2026-11-18 07:18:02,813 [RapidOCR] download_file.py:60: File exists and is valid: /usr/local/lib/python3.14/site-packages/rapidocr/models/ch_ppocr_mobile_v2.0_cls_mobile.onnx[0m
+[32m[INFO] 2026-11-18 07:18:02,814 [RapidOCR] main.py:63: Using /usr/local/lib/python3.14/site-packages/rapidocr/models/ch_ppocr_mobile_v2.0_cls_mobile.onnx[0m
+[32m[INFO] 2026-11-18 07:18:03,109 [RapidOCR] base.py:23: Using engine_name: onnxruntime[0m
+[32m[INFO] 2026-11-18 07:18:03,744 [RapidOCR] download_file.py:60: File exists and is valid: /usr/local/lib/python3.14/site-packages/rapidocr/models/PP-OCRv6_rec_small.onnx[0m
+[32m[INFO] 2026-11-18 07:18:03,745 [RapidOCR] main.py:63: Using /usr/local/lib/python3.14/site-packages/rapidocr/models/PP-OCRv6_rec_small.onnx[0m
+
+Loading weights:   0%|          | 0/770 [00:00<?, ?it/s]
+Loading weights:  21%|██        | 161/770 [00:00<00:00, 1569.68it/s]
+Loading weights:  41%|████▏     | 318/770 [00:00<00:00, 1195.16it/s]
+Loading weights:  58%|█████▊    | 443/770 [00:00<00:00, 1206.53it/s]
+Loading weights:  74%|███████▎  | 567/770 [00:00<00:00, 1209.54it/s]
+Loading weights: 100%|██████████| 770/770 [00:00<00:00, 1385.80it/s]
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+/usr/local/lib/python3.14/multiprocessing/resource_tracker.py:475: UserWarning: resource_tracker: There appear to be 1 leaked semaphore objects to clean up at shutdown: {'/loky-65-q85byhsx'}
+  warnings.warn(
+2026-11-18 09:21:12,705 | ERROR | tenderiq | LLM answer generation failed
+Traceback (most recent call last):
+  File "/app/src/generation/rag.py", line 3463, in generate_answer
+    answer = _generate_model_text(
+        prompt,
+        system_instruction=SYSTEM_PROMPT.strip(),
+    )
+  File "/app/src/generation/rag.py", line 105, in _generate_model_text
+    response = _gemini_client.models.generate_content(
+        model=MODEL_NAME,
+        contents=contents,
+    )
+  File "/usr/local/lib/python3.14/site-packages/google/genai/models.py", line 6288, in generate_content
+    response = self._generate_content_with_continuation(
+        model=model, contents=contents, config=parsed_config_to_call
+    )
+  File "/usr/local/lib/python3.14/site-packages/google/genai/models.py", line 6129, in _generate_content_with_continuation
+    response = self._generate_content(
+        model=model, contents=contents, config=call_config
+    )
+  File "/usr/local/lib/python3.14/site-packages/google/genai/models.py", line 4668, in _generate_content
+    response = self._api_client.request(
+        'post', path, request_dict, http_options
+    )
+  File "/usr/local/lib/python3.14/site-packages/google/genai/_api_client.py", line 1839, in request
+    response = self._request(http_request, http_options, stream=False)
+  File "/usr/local/lib/python3.14/site-packages/google/genai/_api_client.py", line 1632, in _request
+    return self._retry(self._request_once, http_request, stream)  # type: ignore[no-any-return]
+           ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.14/site-packages/tenacity/__init__.py", line 470, in __call__
+    do = self.iter(retry_state=retry_state)
+  File "/usr/local/lib/python3.14/site-packages/tenacity/__init__.py", line 371, in iter
+    result = action(retry_state)
+  File "/usr/local/lib/python3.14/site-packages/tenacity/__init__.py", line 413, in exc_check
+    raise retry_exc.reraise()
+          ~~~~~~~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.14/site-packages/tenacity/__init__.py", line 184, in reraise
+    raise self.last_attempt.result()
+          ~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.14/concurrent/futures/_base.py", line 447, in result
+    return self.__get_result()
+           ~~~~~~~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.14/concurrent/futures/_base.py", line 396, in __get_result
+    raise self._exception
+  File "/usr/local/lib/python3.14/site-packages/tenacity/__init__.py", line 473, in __call__
+    result = fn(*args, **kwargs)
+  File "/usr/local/lib/python3.14/site-packages/google/genai/_api_client.py", line 1609, in _request_once
+    errors.APIError.raise_for_response(response)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^
+  File "/usr/local/lib/python3.14/site-packages/google/genai/errors.py", line 173, in raise_for_response
+    cls.raise_error(response.status_code, response_json, response)
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.14/site-packages/google/genai/errors.py", line 204, in raise_error
+    raise ServerError(status_code, response_json, response)
+google.genai.errors.ServerError: 503 UNAVAILABLE. {'error': {'code': 503, 'message': 'This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.', 'status': 'UNAVAILABLE'}}
+2026-11-18 09:23:25,108 | ERROR | tenderiq | LLM answer generation failed
+Traceback (most recent call last):
+  File "/app/src/generation/rag.py", line 3463, in generate_answer
+    answer = _generate_model_text(
+        prompt,
+        system_instruction=SYSTEM_PROMPT.strip(),
+    )
+  File "/app/src/generation/rag.py", line 105, in _generate_model_text
+    response = _gemini_client.models.generate_content(
+        model=MODEL_NAME,
+        contents=contents,
+    )
+  File "/usr/local/lib/python3.14/site-packages/google/genai/models.py", line 6288, in generate_content
+    response = self._generate_content_with_continuation(
+        model=model, contents=contents, config=parsed_config_to_call
+    )
+  File "/usr/local/lib/python3.14/site-packages/google/genai/models.py", line 6129, in _generate_content_with_continuation
+    response = self._generate_content(
+        model=model, contents=contents, config=call_config
+    )
+  File "/usr/local/lib/python3.14/site-packages/google/genai/models.py", line 4668, in _generate_content
+    response = self._api_client.request(
+        'post', path, request_dict, http_options
+    )
+  File "/usr/local/lib/python3.14/site-packages/google/genai/_api_client.py", line 1839, in request
+    response = self._request(http_request, http_options, stream=False)
+  File "/usr/local/lib/python3.14/site-packages/google/genai/_api_client.py", line 1632, in _request
+    return self._retry(self._request_once, http_request, stream)  # type: ignore[no-any-return]
+           ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.14/site-packages/tenacity/__init__.py", line 470, in __call__
+    do = self.iter(retry_state=retry_state)
+  File "/usr/local/lib/python3.14/site-packages/tenacity/__init__.py", line 371, in iter
+    result = action(retry_state)
+  File "/usr/local/lib/python3.14/site-packages/tenacity/__init__.py", line 413, in exc_check
+    raise retry_exc.reraise()
+          ~~~~~~~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.14/site-packages/tenacity/__init__.py", line 184, in reraise
+    raise self.last_attempt.result()
+          ~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.14/concurrent/futures/_base.py", line 447, in result
+    return self.__get_result()
+           ~~~~~~~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.14/concurrent/futures/_base.py", line 396, in __get_result
+    raise self._exception
+  File "/usr/local/lib/python3.14/site-packages/tenacity/__init__.py", line 473, in __call__
+    result = fn(*args, **kwargs)
+  File "/usr/local/lib/python3.14/site-packages/google/genai/_api_client.py", line 1609, in _request_once
+    errors.APIError.raise_for_response(response)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^
+  File "/usr/local/lib/python3.14/site-packages/google/genai/errors.py", line 173, in raise_for_response
+    cls.raise_error(response.status_code, response_json, response)
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.14/site-packages/google/genai/errors.py", line 204, in raise_error
+    raise ServerError(status_code, response_json, response)
+google.genai.errors.ServerError: 503 UNAVAILABLE. {'error': {'code': 503, 'message': 'This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.', 'status': 'UNAVAILABLE'}}
+2026-11-18 09:25:33,577 | ERROR | tenderiq | LLM answer generation failed
+Traceback (most recent call last):
+  File "/app/src/generation/rag.py", line 3463, in generate_answer
+    answer = _generate_model_text(
+        prompt,
+        system_instruction=SYSTEM_PROMPT.strip(),
+    )
+  File "/app/src/generation/rag.py", line 105, in _generate_model_text
+    response = _gemini_client.models.generate_content(
+        model=MODEL_NAME,
+        contents=contents,
+    )
+  File "/usr/local/lib/python3.14/site-packages/google/genai/models.py", line 6288, in generate_content
+    response = self._generate_content_with_continuation(
+        model=model, contents=contents, config=parsed_config_to_call
+    )
+  File "/usr/local/lib/python3.14/site-packages/google/genai/models.py", line 6129, in _generate_content_with_continuation
+    response = self._generate_content(
+        model=model, contents=contents, config=call_config
+    )
+  File "/usr/local/lib/python3.14/site-packages/google/genai/models.py", line 4668, in _generate_content
+    response = self._api_client.request(
+        'post', path, request_dict, http_options
+    )
+  File "/usr/local/lib/python3.14/site-packages/google/genai/_api_client.py", line 1839, in request
+    response = self._request(http_request, http_options, stream=False)
+  File "/usr/local/lib/python3.14/site-packages/google/genai/_api_client.py", line 1632, in _request
+    return self._retry(self._request_once, http_request, stream)  # type: ignore[no-any-return]
+           ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.14/site-packages/tenacity/__init__.py", line 470, in __call__
+    do = self.iter(retry_state=retry_state)
+  File "/usr/local/lib/python3.14/site-packages/tenacity/__init__.py", line 371, in iter
+    result = action(retry_state)
+  File "/usr/local/lib/python3.14/site-packages/tenacity/__init__.py", line 413, in exc_check
+    raise retry_exc.reraise()
+          ~~~~~~~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.14/site-packages/tenacity/__init__.py", line 184, in reraise
+    raise self.last_attempt.result()
+          ~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.14/concurrent/futures/_base.py", line 447, in result
+    return self.__get_result()
+           ~~~~~~~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.14/concurrent/futures/_base.py", line 396, in __get_result
+    raise self._exception
+  File "/usr/local/lib/python3.14/site-packages/tenacity/__init__.py", line 473, in __call__
+    result = fn(*args, **kwargs)
+  File "/usr/local/lib/python3.14/site-packages/google/genai/_api_client.py", line 1609, in _request_once
+    errors.APIError.raise_for_response(response)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^
+  File "/usr/local/lib/python3.14/site-packages/google/genai/errors.py", line 173, in raise_for_response
+    cls.raise_error(response.status_code, response_json, response)
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.14/site-packages/google/genai/errors.py", line 204, in raise_error
+    raise ServerError(status_code, response_json, response)
+google.genai.errors.ServerError: 503 UNAVAILABLE. {'error': {'code': 503, 'message': 'This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.', 'status': 'UNAVAILABLE'}}
+2026-11-18 09:25:38,688 | ERROR | tenderiq | LLM answer generation failed
+Traceback (most recent call last):
+  File "/app/src/generation/rag.py", line 3463, in generate_answer
+    answer = _generate_model_text(
+        prompt,
+        system_instruction=SYSTEM_PROMPT.strip(),
+    )
+  File "/app/src/generation/rag.py", line 105, in _generate_model_text
+    response = _gemini_client.models.generate_content(
+        model=MODEL_NAME,
+        contents=contents,
+    )
+  File "/usr/local/lib/python3.14/site-packages/google/genai/models.py", line 6288, in generate_content
+    response = self._generate_content_with_continuation(
+        model=model, contents=contents, config=parsed_config_to_call
+    )
+  File "/usr/local/lib/python3.14/site-packages/google/genai/models.py", line 6129, in _generate_content_with_continuation
+    response = self._generate_content(
+        model=model, contents=contents, config=call_config
+    )
+  File "/usr/local/lib/python3.14/site-packages/google/genai/models.py", line 4668, in _generate_content
+    response = self._api_client.request(
+        'post', path, request_dict, http_options
+    )
+  File "/usr/local/lib/python3.14/site-packages/google/genai/_api_client.py", line 1839, in request
+    response = self._request(http_request, http_options, stream=False)
+  File "/usr/local/lib/python3.14/site-packages/google/genai/_api_client.py", line 1632, in _request
+    return self._retry(self._request_once, http_request, stream)  # type: ignore[no-any-return]
+           ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.14/site-packages/tenacity/__init__.py", line 470, in __call__
+    do = self.iter(retry_state=retry_state)
+  File "/usr/local/lib/python3.14/site-packages/tenacity/__init__.py", line 371, in iter
+    result = action(retry_state)
+  File "/usr/local/lib/python3.14/site-packages/tenacity/__init__.py", line 413, in exc_check
+    raise retry_exc.reraise()
+          ~~~~~~~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.14/site-packages/tenacity/__init__.py", line 184, in reraise
+    raise self.last_attempt.result()
+          ~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.14/concurrent/futures/_base.py", line 447, in result
+    return self.__get_result()
+           ~~~~~~~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.14/concurrent/futures/_base.py", line 396, in __get_result
+    raise self._exception
+  File "/usr/local/lib/python3.14/site-packages/tenacity/__init__.py", line 473, in __call__
+    result = fn(*args, **kwargs)
+  File "/usr/local/lib/python3.14/site-packages/google/genai/_api_client.py", line 1609, in _request_once
+    errors.APIError.raise_for_response(response)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^
+  File "/usr/local/lib/python3.14/site-packages/google/genai/errors.py", line 173, in raise_for_response
+    cls.raise_error(response.status_code, response_json, response)
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.14/site-packages/google/genai/errors.py", line 204, in raise_error
+    raise ServerError(status_code, response_json, response)
+google.genai.errors.ServerError: 503 UNAVAILABLE. {'error': {'code': 503, 'message': 'This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.', 'status': 'UNAVAILABLE'}}
+2026-11-18 12:15:07,349 | ERROR | tenderiq | Could not run specification extractor for bid=GEM/2026/B/8232562
+Traceback (most recent call last):
+  File "/app/backend_1/app/main.py", line 1805, in _extract_downloaded_specification_text
+    completed = subprocess.run(
+        [sys.executable, str(script)],
+    ...<4 lines>...
+        check=False,
+    )
+  File "/usr/local/lib/python3.14/subprocess.py", line 557, in run
+    stdout, stderr = process.communicate(input, timeout=timeout)
+                     ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.14/subprocess.py", line 1221, in communicate
+    stdout, stderr = self._communicate(input, endtime, timeout)
+                     ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.14/subprocess.py", line 2154, in _communicate
+    self._check_timeout(endtime, orig_timeout, stdout, stderr)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.14/subprocess.py", line 1268, in _check_timeout
+    raise TimeoutExpired(
+    ...<2 lines>...
+            stderr=b''.join(stderr_seq) if stderr_seq else None)
+subprocess.TimeoutExpired: Command '['/usr/local/bin/python3.14', '/app/src/document_specification_pipeline/extract_specification_text.py']' timed out after 180 seconds
+2026-11-22 18:02:00,270 | ERROR | tenderiq | Expired-tender cleanup dry-run failed
+Traceback (most recent call last):
+  File "D:\Internship\tender-document-qa\backend_1\app\main.py", line 192, in lifespan
+    preview = subprocess.run(
+    
+    ...<17 lines>...
+    
+    )
+  File "C:\Python314\Lib\subprocess.py", line 577, in run
+    raise CalledProcessError(retcode, process.args,
+                             output=stdout, stderr=stderr)
+subprocess.CalledProcessError: Command '['D:\\Internship\\tender-document-qa\\.venv\\Scripts\\python.exe', 'D:\\Internship\\tender-document-qa\\src\\pipeline\\cleanup_expired_tenders.py', '--dry-run']' returned non-zero exit status 3221225786.
+2026-11-22 18:06:27,713 | ERROR | tenderiq | Expired-tender cleanup dry-run failed
+Traceback (most recent call last):
+  File "D:\Internship\tender-document-qa\backend_1\app\main.py", line 192, in lifespan
+    preview = subprocess.run(
+    
+    ...<17 lines>...
+    
+    )
+  File "C:\Python314\Lib\subprocess.py", line 577, in run
+    raise CalledProcessError(retcode, process.args,
+                             output=stdout, stderr=stderr)
+subprocess.CalledProcessError: Command '['D:\\Internship\\tender-document-qa\\.venv\\Scripts\\python.exe', 'D:\\Internship\\tender-document-qa\\src\\pipeline\\cleanup_expired_tenders.py', '--dry-run']' returned non-zero exit status 3221225786.
+2026-11-22 18:31:04,247 | ERROR | tenderiq | Could not run specification extractor for bid=GEM/2026/B/8191689
+Traceback (most recent call last):
+  File "D:\Internship\tender-document-qa\backend_1\app\main.py", line 1882, in _extract_downloaded_specification_text
+    completed = subprocess.run(
+        [sys.executable, str(script)],
+    ...<4 lines>...
+        check=False,
+    )
+  File "C:\Python314\Lib\subprocess.py", line 556, in run
+    stdout, stderr = process.communicate(input, timeout=timeout)
+                     ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Python314\Lib\subprocess.py", line 1220, in communicate
+    stdout, stderr = self._communicate(input, endtime, timeout)
+                     ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Python314\Lib\subprocess.py", line 1663, in _communicate
+    raise TimeoutExpired(self.args, orig_timeout)
+subprocess.TimeoutExpired: Command '['D:\\Internship\\tender-document-qa\\.venv\\Scripts\\python.exe', 'D:\\Internship\\tender-document-qa\\src\\document_specification_pipeline\\extract_specification_text.py']' timed out after 180 seconds
+2026-11-23 11:11:24,000 | ERROR | tenderiq | Pipeline stage Layout detection failed with exit code 3221225786
+2026-11-23 11:11:24,018 | ERROR | tenderiq | Uploaded tender processing failed
+Traceback (most recent call last):
+  File "D:\Internship\tender-document-qa\backend_1\app\core.py", line 1217, in process_uploaded_tender
+    run_pipeline_command(
+    ~~~~~~~~~~~~~~~~~~~~^
+        [
+        ^
+    ...<5 lines>...
+        "Layout detection",
+        ^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "D:\Internship\tender-document-qa\backend_1\app\core.py", line 757, in run_pipeline_command
+    raise RuntimeError(
+        f"{stage_name} failed.\n\n{detail[-6000:]}"
+    )
+RuntimeError: Layout detection failed.
+
+[32m[INFO] 2026-11-23 10:37:48,482 [RapidOCR] base.py:23: Using engine_name: onnxruntime[0m
+[32m[INFO] 2026-11-23 10:37:48,571 [RapidOCR] download_file.py:60: File exists and is valid: D:\Internship\tender-document-qa\.venv\Lib\site-packages\rapidocr\models\PP-OCRv6_det_small.onnx[0m
+[32m[INFO] 2026-11-23 10:37:48,573 [RapidOCR] main.py:63: Using D:\Internship\tender-document-qa\.venv\Lib\site-packages\rapidocr\models\PP-OCRv6_det_small.onnx[0m
+[32m[INFO] 2026-11-23 10:37:48,906 [RapidOCR] base.py:23: Using engine_name: onnxruntime[0m
+[32m[INFO] 2026-11-23 10:37:48,913 [RapidOCR] download_file.py:60: File exists and is valid: D:\Internship\tender-document-qa\.venv\Lib\site-packages\rapidocr\models\ch_ppocr_mobile_v2.0_cls_mobile.onnx[0m
+[32m[INFO] 2026-11-23 10:37:48,914 [RapidOCR] main.py:63: Using D:\Internship\tender-document-qa\.venv\Lib\site-packages\rapidocr\models\ch_ppocr_mobile_v2.0_cls_mobile.onnx[0m
+[32m[INFO] 2026-11-23 10:37:49,553 [RapidOCR] base.py:23: Using engine_name: onnxruntime[0m
+[32m[INFO] 2026-11-23 10:37:49,638 [RapidOCR] download_file.py:60: File exists and is valid: D:\Internship\tender-document-qa\.venv\Lib\site-packages\rapidocr\models\PP-OCRv6_rec_small.onnx[0m
+[32m[INFO] 2026-11-23 10:37:49,639 [RapidOCR] main.py:63: Using D:\Internship\tender-document-qa\.venv\Lib\site-packages\rapidocr\models\PP-OCRv6_rec_small.onnx[0m
+
+Loading weights:   0%|          | 0/770 [00:00<?, ?it/s]
+Loading weights:  22%|##1       | 167/770 [00:00<00:00, 1611.90it/s]
+Loading weights:  43%|####2     | 329/770 [00:00<00:00, 650.75it/s] 
+Loading weights:  55%|#####4    | 423/770 [00:00<00:00, 549.58it/s]
+Loading weights:  84%|########4 | 649/770 [00:00<00:00, 914.59it/s]
+Loading weights: 100%|##########| 770/770 [00:00<00:00, 957.09it/s]
+Stage ocr thread did not terminate within 15.0s. Thread is likely stuck in a blocking call and will be abandoned (resources may leak).
+Traceback (most recent call last):
+  File "D:\Internship\tender-document-qa\src\processing\layout_detector.py", line 556, in <module>
+    main()
+    ~~~~^^
+  File "D:\Internship\tender-document-qa\src\processing\layout_detector.py", line 426, in main
+    result = converter.convert(
+        input_file
+    )
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\pydantic\_internal\_validate_call.py", line 40, in wrapper_function
+    return wrapper(*args, **kwargs)
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\pydantic\_internal\_validate_call.py", line 137, in __call__
+    res = self.__pydantic_validator__.validate_python(pydantic_core.ArgsKwargs(args, kwargs))
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\docling\document_converter.py", line 618, in convert
+    return next(all_res)
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\docling\document_converter.py", line 680, in convert_all
+    for conv_res in conv_res_iter:
+                    ^^^^^^^^^^^^^
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\docling\document_converter.py", line 809, in _convert
+    for item in map(
+                ~~~^
+        process_func,
+        ^^^^^^^^^^^^^
+        input_batch,
+        ^^^^^^^^^^^^
+    ):
+    ^
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\docling\document_converter.py", line 856, in _process_document
+    conv_res = self._execute_pipeline(in_doc, raises_on_error=raises_on_error)
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\docling\document_converter.py", line 885, in _execute_pipeline
+    conv_res = pipeline.execute(in_doc, raises_on_error=raises_on_error)
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\docling\pipeline\base_pipeline.py", line 86, in execute
+    conv_res = self._build_document(conv_res)
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\docling\pipeline\standard_pdf_pipeline.py", line 915, in _build_document
+    out_batch = ctx.output_queue.get_batch(batch_size, timeout=0.05)
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\docling\pipeline\standard_pdf_pipeline.py", line 207, in get_batch
+    self._not_empty.wait(remaining)
+    ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^
+  File "C:\Python314\Lib\threading.py", line 373, in wait
+    gotit = waiter.acquire(True, timeout)
+KeyboardInterrupt
+Output queue closed while emitting from ocr
+Output queue closed while emitting from ocr
+Output queue closed while emitting from ocr
+Output queue closed while emitting from ocr
+2026-11-23 11:11:24,123 | ERROR | tenderiq | Tender PDF processing failed
+Traceback (most recent call last):
+  File "D:\Internship\tender-document-qa\backend_1\app\main.py", line 2255, in upload_tender
+    result = await run_in_threadpool(
+             ^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<5 lines>...
+    )
+    ^
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\starlette\concurrency.py", line 34, in run_in_threadpool
+    return await anyio.to_thread.run_sync(func)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\anyio\to_thread.py", line 65, in run_sync
+    return await get_async_backend().run_sync_in_worker_thread(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        func, args, abandon_on_cancel=abandon_on_cancel, limiter=limiter
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\anyio\_backends\_asyncio.py", line 2706, in run_sync_in_worker_thread
+    return await future
+           ^^^^^^^^^^^^
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\anyio\_backends\_asyncio.py", line 1100, in run
+    result = context.run(func, *args)
+  File "D:\Internship\tender-document-qa\backend_1\app\core.py", line 1217, in process_uploaded_tender
+    run_pipeline_command(
+    ~~~~~~~~~~~~~~~~~~~~^
+        [
+        ^
+    ...<5 lines>...
+        "Layout detection",
+        ^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "D:\Internship\tender-document-qa\backend_1\app\core.py", line 757, in run_pipeline_command
+    raise RuntimeError(
+        f"{stage_name} failed.\n\n{detail[-6000:]}"
+    )
+RuntimeError: Layout detection failed.
+
+[32m[INFO] 2026-11-23 10:37:48,482 [RapidOCR] base.py:23: Using engine_name: onnxruntime[0m
+[32m[INFO] 2026-11-23 10:37:48,571 [RapidOCR] download_file.py:60: File exists and is valid: D:\Internship\tender-document-qa\.venv\Lib\site-packages\rapidocr\models\PP-OCRv6_det_small.onnx[0m
+[32m[INFO] 2026-11-23 10:37:48,573 [RapidOCR] main.py:63: Using D:\Internship\tender-document-qa\.venv\Lib\site-packages\rapidocr\models\PP-OCRv6_det_small.onnx[0m
+[32m[INFO] 2026-11-23 10:37:48,906 [RapidOCR] base.py:23: Using engine_name: onnxruntime[0m
+[32m[INFO] 2026-11-23 10:37:48,913 [RapidOCR] download_file.py:60: File exists and is valid: D:\Internship\tender-document-qa\.venv\Lib\site-packages\rapidocr\models\ch_ppocr_mobile_v2.0_cls_mobile.onnx[0m
+[32m[INFO] 2026-11-23 10:37:48,914 [RapidOCR] main.py:63: Using D:\Internship\tender-document-qa\.venv\Lib\site-packages\rapidocr\models\ch_ppocr_mobile_v2.0_cls_mobile.onnx[0m
+[32m[INFO] 2026-11-23 10:37:49,553 [RapidOCR] base.py:23: Using engine_name: onnxruntime[0m
+[32m[INFO] 2026-11-23 10:37:49,638 [RapidOCR] download_file.py:60: File exists and is valid: D:\Internship\tender-document-qa\.venv\Lib\site-packages\rapidocr\models\PP-OCRv6_rec_small.onnx[0m
+[32m[INFO] 2026-11-23 10:37:49,639 [RapidOCR] main.py:63: Using D:\Internship\tender-document-qa\.venv\Lib\site-packages\rapidocr\models\PP-OCRv6_rec_small.onnx[0m
+
+Loading weights:   0%|          | 0/770 [00:00<?, ?it/s]
+Loading weights:  22%|##1       | 167/770 [00:00<00:00, 1611.90it/s]
+Loading weights:  43%|####2     | 329/770 [00:00<00:00, 650.75it/s] 
+Loading weights:  55%|#####4    | 423/770 [00:00<00:00, 549.58it/s]
+Loading weights:  84%|########4 | 649/770 [00:00<00:00, 914.59it/s]
+Loading weights: 100%|##########| 770/770 [00:00<00:00, 957.09it/s]
+Stage ocr thread did not terminate within 15.0s. Thread is likely stuck in a blocking call and will be abandoned (resources may leak).
+Traceback (most recent call last):
+  File "D:\Internship\tender-document-qa\src\processing\layout_detector.py", line 556, in <module>
+    main()
+    ~~~~^^
+  File "D:\Internship\tender-document-qa\src\processing\layout_detector.py", line 426, in main
+    result = converter.convert(
+        input_file
+    )
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\pydantic\_internal\_validate_call.py", line 40, in wrapper_function
+    return wrapper(*args, **kwargs)
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\pydantic\_internal\_validate_call.py", line 137, in __call__
+    res = self.__pydantic_validator__.validate_python(pydantic_core.ArgsKwargs(args, kwargs))
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\docling\document_converter.py", line 618, in convert
+    return next(all_res)
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\docling\document_converter.py", line 680, in convert_all
+    for conv_res in conv_res_iter:
+                    ^^^^^^^^^^^^^
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\docling\document_converter.py", line 809, in _convert
+    for item in map(
+                ~~~^
+        process_func,
+        ^^^^^^^^^^^^^
+        input_batch,
+        ^^^^^^^^^^^^
+    ):
+    ^
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\docling\document_converter.py", line 856, in _process_document
+    conv_res = self._execute_pipeline(in_doc, raises_on_error=raises_on_error)
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\docling\document_converter.py", line 885, in _execute_pipeline
+    conv_res = pipeline.execute(in_doc, raises_on_error=raises_on_error)
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\docling\pipeline\base_pipeline.py", line 86, in execute
+    conv_res = self._build_document(conv_res)
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\docling\pipeline\standard_pdf_pipeline.py", line 915, in _build_document
+    out_batch = ctx.output_queue.get_batch(batch_size, timeout=0.05)
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\docling\pipeline\standard_pdf_pipeline.py", line 207, in get_batch
+    self._not_empty.wait(remaining)
+    ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^
+  File "C:\Python314\Lib\threading.py", line 373, in wait
+    gotit = waiter.acquire(True, timeout)
+KeyboardInterrupt
+Output queue closed while emitting from ocr
+Output queue closed while emitting from ocr
+Output queue closed while emitting from ocr
+Output queue closed while emitting from ocr
+2026-11-23 11:11:36,394 | ERROR | tenderiq | Expired-tender cleanup dry-run failed
+Traceback (most recent call last):
+  File "D:\Internship\tender-document-qa\backend_1\app\main.py", line 192, in lifespan
+    preview = subprocess.run(
+    
+    ...<17 lines>...
+    
+    )
+  File "C:\Python314\Lib\subprocess.py", line 577, in run
+    raise CalledProcessError(retcode, process.args,
+                             output=stdout, stderr=stderr)
+subprocess.CalledProcessError: Command '['D:\\Internship\\tender-document-qa\\.venv\\Scripts\\python.exe', 'D:\\Internship\\tender-document-qa\\src\\pipeline\\cleanup_expired_tenders.py', '--dry-run']' returned non-zero exit status 3221225786.
+2026-11-23 11:52:41,617 | ERROR | tenderiq | Pipeline stage Layout detection failed with exit code 3221225786
+2026-11-23 11:52:41,633 | ERROR | tenderiq | Uploaded tender processing failed
+Traceback (most recent call last):
+  File "D:\Internship\tender-document-qa\backend_1\app\core.py", line 1217, in process_uploaded_tender
+    run_pipeline_command(
+    ~~~~~~~~~~~~~~~~~~~~^
+        [
+        ^
+    ...<5 lines>...
+        "Layout detection",
+        ^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "D:\Internship\tender-document-qa\backend_1\app\core.py", line 757, in run_pipeline_command
+    raise RuntimeError(
+        f"{stage_name} failed.\n\n{detail[-6000:]}"
+    )
+RuntimeError: Layout detection failed.
+
+[32m[INFO] 2026-11-23 11:15:02,196 [RapidOCR] base.py:23: Using engine_name: onnxruntime[0m
+[32m[INFO] 2026-11-23 11:15:02,271 [RapidOCR] download_file.py:60: File exists and is valid: D:\Internship\tender-document-qa\.venv\Lib\site-packages\rapidocr\models\PP-OCRv6_det_small.onnx[0m
+[32m[INFO] 2026-11-23 11:15:02,272 [RapidOCR] main.py:63: Using D:\Internship\tender-document-qa\.venv\Lib\site-packages\rapidocr\models\PP-OCRv6_det_small.onnx[0m
+[32m[INFO] 2026-11-23 11:15:02,602 [RapidOCR] base.py:23: Using engine_name: onnxruntime[0m
+[32m[INFO] 2026-11-23 11:15:02,654 [RapidOCR] download_file.py:60: File exists and is valid: D:\Internship\tender-document-qa\.venv\Lib\site-packages\rapidocr\models\ch_ppocr_mobile_v2.0_cls_mobile.onnx[0m
+[32m[INFO] 2026-11-23 11:15:02,655 [RapidOCR] main.py:63: Using D:\Internship\tender-document-qa\.venv\Lib\site-packages\rapidocr\models\ch_ppocr_mobile_v2.0_cls_mobile.onnx[0m
+[32m[INFO] 2026-11-23 11:15:03,199 [RapidOCR] base.py:23: Using engine_name: onnxruntime[0m
+[32m[INFO] 2026-11-23 11:15:03,312 [RapidOCR] download_file.py:60: File exists and is valid: D:\Internship\tender-document-qa\.venv\Lib\site-packages\rapidocr\models\PP-OCRv6_rec_small.onnx[0m
+[32m[INFO] 2026-11-23 11:15:03,312 [RapidOCR] main.py:63: Using D:\Internship\tender-document-qa\.venv\Lib\site-packages\rapidocr\models\PP-OCRv6_rec_small.onnx[0m
+
+Loading weights:   0%|          | 0/770 [00:00<?, ?it/s]
+Loading weights:  13%|#3        | 103/770 [00:00<00:00, 890.72it/s]
+Loading weights:  25%|##5       | 193/770 [00:00<00:00, 595.43it/s]
+Loading weights:  41%|####1     | 319/770 [00:00<00:00, 823.73it/s]
+Loading weights:  54%|#####3    | 412/770 [00:00<00:00, 703.21it/s]
+Loading weights:  64%|######3   | 490/770 [00:00<00:00, 695.73it/s]
+Loading weights: 100%|##########| 770/770 [00:00<00:00, 1053.55it/s]
+Traceback (most recent call last):
+  File "D:\Internship\tender-document-qa\src\processing\layout_detector.py", line 556, in <module>
+    main()
+    ~~~~^^
+  File "D:\Internship\tender-document-qa\src\processing\layout_detector.py", line 426, in main
+    result = converter.convert(
+        input_file
+    )
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\pydantic\_internal\_validate_call.py", line 40, in wrapper_function
+    return wrapper(*args, **kwargs)
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\pydantic\_internal\_validate_call.py", line 137, in __call__
+    res = self.__pydantic_validator__.validate_python(pydantic_core.ArgsKwargs(args, kwargs))
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\docling\document_converter.py", line 618, in convert
+    return next(all_res)
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\docling\document_converter.py", line 680, in convert_all
+    for conv_res in conv_res_iter:
+                    ^^^^^^^^^^^^^
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\docling\document_converter.py", line 809, in _convert
+    for item in map(
+                ~~~^
+        process_func,
+        ^^^^^^^^^^^^^
+        input_batch,
+        ^^^^^^^^^^^^
+    ):
+    ^
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\docling\document_converter.py", line 856, in _process_document
+    conv_res = self._execute_pipeline(in_doc, raises_on_error=raises_on_error)
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\docling\document_converter.py", line 885, in _execute_pipeline
+    conv_res = pipeline.execute(in_doc, raises_on_error=raises_on_error)
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\docling\pipeline\base_pipeline.py", line 86, in execute
+    conv_res = self._build_document(conv_res)
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\docling\pipeline\standard_pdf_pipeline.py", line 915, in _build_document
+    out_batch = ctx.output_queue.get_batch(batch_size, timeout=0.05)
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\docling\pipeline\standard_pdf_pipeline.py", line 207, in get_batch
+    self._not_empty.wait(remaining)
+    ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^
+  File "C:\Python314\Lib\threading.py", line 373, in wait
+    gotit = waiter.acquire(True, timeout)
+KeyboardInterrupt
+2026-11-23 11:52:41,732 | ERROR | tenderiq | Tender PDF processing failed
+Traceback (most recent call last):
+  File "D:\Internship\tender-document-qa\backend_1\app\main.py", line 2255, in upload_tender
+    logger.info(
+             ^^^
+    ...<5 lines>...
+        result.get("final_vectors"),
+    
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\starlette\concurrency.py", line 34, in run_in_threadpool
+    return await anyio.to_thread.run_sync(func)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\anyio\to_thread.py", line 65, in run_sync
+    return await get_async_backend().run_sync_in_worker_thread(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        func, args, abandon_on_cancel=abandon_on_cancel, limiter=limiter
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\anyio\_backends\_asyncio.py", line 2706, in run_sync_in_worker_thread
+    return await future
+           ^^^^^^^^^^^^
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\anyio\_backends\_asyncio.py", line 1100, in run
+    result = context.run(func, *args)
+  File "D:\Internship\tender-document-qa\backend_1\app\core.py", line 1217, in process_uploaded_tender
+    run_pipeline_command(
+    ~~~~~~~~~~~~~~~~~~~~^
+        [
+        ^
+    ...<5 lines>...
+        "Layout detection",
+        ^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "D:\Internship\tender-document-qa\backend_1\app\core.py", line 757, in run_pipeline_command
+    raise RuntimeError(
+        f"{stage_name} failed.\n\n{detail[-6000:]}"
+    )
+RuntimeError: Layout detection failed.
+
+[32m[INFO] 2026-11-23 11:15:02,196 [RapidOCR] base.py:23: Using engine_name: onnxruntime[0m
+[32m[INFO] 2026-11-23 11:15:02,271 [RapidOCR] download_file.py:60: File exists and is valid: D:\Internship\tender-document-qa\.venv\Lib\site-packages\rapidocr\models\PP-OCRv6_det_small.onnx[0m
+[32m[INFO] 2026-11-23 11:15:02,272 [RapidOCR] main.py:63: Using D:\Internship\tender-document-qa\.venv\Lib\site-packages\rapidocr\models\PP-OCRv6_det_small.onnx[0m
+[32m[INFO] 2026-11-23 11:15:02,602 [RapidOCR] base.py:23: Using engine_name: onnxruntime[0m
+[32m[INFO] 2026-11-23 11:15:02,654 [RapidOCR] download_file.py:60: File exists and is valid: D:\Internship\tender-document-qa\.venv\Lib\site-packages\rapidocr\models\ch_ppocr_mobile_v2.0_cls_mobile.onnx[0m
+[32m[INFO] 2026-11-23 11:15:02,655 [RapidOCR] main.py:63: Using D:\Internship\tender-document-qa\.venv\Lib\site-packages\rapidocr\models\ch_ppocr_mobile_v2.0_cls_mobile.onnx[0m
+[32m[INFO] 2026-11-23 11:15:03,199 [RapidOCR] base.py:23: Using engine_name: onnxruntime[0m
+[32m[INFO] 2026-11-23 11:15:03,312 [RapidOCR] download_file.py:60: File exists and is valid: D:\Internship\tender-document-qa\.venv\Lib\site-packages\rapidocr\models\PP-OCRv6_rec_small.onnx[0m
+[32m[INFO] 2026-11-23 11:15:03,312 [RapidOCR] main.py:63: Using D:\Internship\tender-document-qa\.venv\Lib\site-packages\rapidocr\models\PP-OCRv6_rec_small.onnx[0m
+
+Loading weights:   0%|          | 0/770 [00:00<?, ?it/s]
+Loading weights:  13%|#3        | 103/770 [00:00<00:00, 890.72it/s]
+Loading weights:  25%|##5       | 193/770 [00:00<00:00, 595.43it/s]
+Loading weights:  41%|####1     | 319/770 [00:00<00:00, 823.73it/s]
+Loading weights:  54%|#####3    | 412/770 [00:00<00:00, 703.21it/s]
+Loading weights:  64%|######3   | 490/770 [00:00<00:00, 695.73it/s]
+Loading weights: 100%|##########| 770/770 [00:00<00:00, 1053.55it/s]
+Traceback (most recent call last):
+  File "D:\Internship\tender-document-qa\src\processing\layout_detector.py", line 556, in <module>
+    main()
+    ~~~~^^
+  File "D:\Internship\tender-document-qa\src\processing\layout_detector.py", line 426, in main
+    result = converter.convert(
+        input_file
+    )
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\pydantic\_internal\_validate_call.py", line 40, in wrapper_function
+    return wrapper(*args, **kwargs)
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\pydantic\_internal\_validate_call.py", line 137, in __call__
+    res = self.__pydantic_validator__.validate_python(pydantic_core.ArgsKwargs(args, kwargs))
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\docling\document_converter.py", line 618, in convert
+    return next(all_res)
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\docling\document_converter.py", line 680, in convert_all
+    for conv_res in conv_res_iter:
+                    ^^^^^^^^^^^^^
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\docling\document_converter.py", line 809, in _convert
+    for item in map(
+                ~~~^
+        process_func,
+        ^^^^^^^^^^^^^
+        input_batch,
+        ^^^^^^^^^^^^
+    ):
+    ^
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\docling\document_converter.py", line 856, in _process_document
+    conv_res = self._execute_pipeline(in_doc, raises_on_error=raises_on_error)
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\docling\document_converter.py", line 885, in _execute_pipeline
+    conv_res = pipeline.execute(in_doc, raises_on_error=raises_on_error)
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\docling\pipeline\base_pipeline.py", line 86, in execute
+    conv_res = self._build_document(conv_res)
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\docling\pipeline\standard_pdf_pipeline.py", line 915, in _build_document
+    out_batch = ctx.output_queue.get_batch(batch_size, timeout=0.05)
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\docling\pipeline\standard_pdf_pipeline.py", line 207, in get_batch
+    self._not_empty.wait(remaining)
+    ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^
+  File "C:\Python314\Lib\threading.py", line 373, in wait
+    gotit = waiter.acquire(True, timeout)
+KeyboardInterrupt
+2026-11-23 11:52:56,638 | ERROR | tenderiq | Expired-tender cleanup dry-run failed
+Traceback (most recent call last):
+  File "D:\Internship\tender-document-qa\backend_1\app\main.py", line 190, in lifespan
+    preview = subprocess.run(
+    
+    ...<17 lines>...
+    
+    )
+  File "C:\Python314\Lib\subprocess.py", line 577, in run
+    raise CalledProcessError(retcode, process.args,
+                             output=stdout, stderr=stderr)
+subprocess.CalledProcessError: Command '['D:\\Internship\\tender-document-qa\\.venv\\Scripts\\python.exe', 'D:\\Internship\\tender-document-qa\\src\\pipeline\\cleanup_expired_tenders.py', '--dry-run']' returned non-zero exit status 3221225786.
+2026-11-23 12:26:14,421 | ERROR | tenderiq | Pipeline stage Layout detection failed with exit code 3221225786
+2026-11-23 12:26:14,431 | ERROR | tenderiq | Uploaded tender processing failed
+Traceback (most recent call last):
+  File "D:\Internship\tender-document-qa\backend_1\app\core.py", line 1217, in process_uploaded_tender
+    run_pipeline_command(
+    ~~~~~~~~~~~~~~~~~~~~^
+        [
+        ^
+    ...<5 lines>...
+        "Layout detection",
+        ^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "D:\Internship\tender-document-qa\backend_1\app\core.py", line 757, in run_pipeline_command
+    raise RuntimeError(
+        f"{stage_name} failed.\n\n{detail[-6000:]}"
+    )
+RuntimeError: Layout detection failed.
+
+[32m[INFO] 2026-11-23 11:55:59,023 [RapidOCR] base.py:23: Using engine_name: onnxruntime[0m
+[32m[INFO] 2026-11-23 11:55:59,156 [RapidOCR] download_file.py:60: File exists and is valid: D:\Internship\tender-document-qa\.venv\Lib\site-packages\rapidocr\models\PP-OCRv6_det_small.onnx[0m
+[32m[INFO] 2026-11-23 11:55:59,160 [RapidOCR] main.py:63: Using D:\Internship\tender-document-qa\.venv\Lib\site-packages\rapidocr\models\PP-OCRv6_det_small.onnx[0m
+[32m[INFO] 2026-11-23 11:55:59,743 [RapidOCR] base.py:23: Using engine_name: onnxruntime[0m
+[32m[INFO] 2026-11-23 11:55:59,805 [RapidOCR] download_file.py:60: File exists and is valid: D:\Internship\tender-document-qa\.venv\Lib\site-packages\rapidocr\models\ch_ppocr_mobile_v2.0_cls_mobile.onnx[0m
+[32m[INFO] 2026-11-23 11:55:59,807 [RapidOCR] main.py:63: Using D:\Internship\tender-document-qa\.venv\Lib\site-packages\rapidocr\models\ch_ppocr_mobile_v2.0_cls_mobile.onnx[0m
+[32m[INFO] 2026-11-23 11:56:00,450 [RapidOCR] base.py:23: Using engine_name: onnxruntime[0m
+[32m[INFO] 2026-11-23 11:56:00,596 [RapidOCR] download_file.py:60: File exists and is valid: D:\Internship\tender-document-qa\.venv\Lib\site-packages\rapidocr\models\PP-OCRv6_rec_small.onnx[0m
+[32m[INFO] 2026-11-23 11:56:00,596 [RapidOCR] main.py:63: Using D:\Internship\tender-document-qa\.venv\Lib\site-packages\rapidocr\models\PP-OCRv6_rec_small.onnx[0m
+
+Loading weights:   0%|          | 0/770 [00:00<?, ?it/s]
+Loading weights:  12%|#1        | 91/770 [00:00<00:00, 904.49it/s]
+Loading weights:  24%|##4       | 187/770 [00:00<00:00, 775.40it/s]
+Loading weights:  35%|###4      | 266/770 [00:00<00:00, 504.81it/s]
+Loading weights:  42%|####2     | 325/770 [00:00<00:00, 485.69it/s]
+Loading weights:  49%|####9     | 380/770 [00:00<00:00, 501.77it/s]
+Loading weights:  56%|#####6    | 434/770 [00:00<00:00, 457.31it/s]
+Loading weights:  63%|######2   | 483/770 [00:00<00:00, 451.77it/s]
+Loading weights:  70%|######9   | 536/770 [00:01<00:00, 472.18it/s]
+Loading weights: 100%|##########| 770/770 [00:01<00:00, 698.35it/s]
+Stage ocr thread did not terminate within 15.0s. Thread is likely stuck in a blocking call and will be abandoned (resources may leak).
+Stage table thread did not terminate within 15.0s. Thread is likely stuck in a blocking call and will be abandoned (resources may leak).
+Traceback (most recent call last):
+  File "D:\Internship\tender-document-qa\src\processing\layout_detector.py", line 556, in <module>
+    main()
+    ~~~~^^
+  File "D:\Internship\tender-document-qa\src\processing\layout_detector.py", line 426, in main
+    result = converter.convert(
+        input_file
+    )
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\pydantic\_internal\_validate_call.py", line 40, in wrapper_function
+    return wrapper(*args, **kwargs)
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\pydantic\_internal\_validate_call.py", line 137, in __call__
+    res = self.__pydantic_validator__.validate_python(pydantic_core.ArgsKwargs(args, kwargs))
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\docling\document_converter.py", line 618, in convert
+    return next(all_res)
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\docling\document_converter.py", line 680, in convert_all
+    for conv_res in conv_res_iter:
+                    ^^^^^^^^^^^^^
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\docling\document_converter.py", line 809, in _convert
+    for item in map(
+                ~~~^
+        process_func,
+        ^^^^^^^^^^^^^
+        input_batch,
+        ^^^^^^^^^^^^
+    ):
+    ^
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\docling\document_converter.py", line 856, in _process_document
+    conv_res = self._execute_pipeline(in_doc, raises_on_error=raises_on_error)
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\docling\document_converter.py", line 885, in _execute_pipeline
+    conv_res = pipeline.execute(in_doc, raises_on_error=raises_on_error)
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\docling\pipeline\base_pipeline.py", line 86, in execute
+    conv_res = self._build_document(conv_res)
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\docling\pipeline\standard_pdf_pipeline.py", line 915, in _build_document
+    out_batch = ctx.output_queue.get_batch(batch_size, timeout=0.05)
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\docling\pipeline\standard_pdf_pipeline.py", line 207, in get_batch
+    self._not_empty.wait(remaining)
+    ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^
+  File "C:\Python314\Lib\threading.py", line 373, in wait
+    gotit = waiter.acquire(True, timeout)
+KeyboardInterrupt
+Output queue closed while emitting from table
+Output queue closed while emitting from ocr
+Output queue closed while emitting from ocr
+Output queue closed while emitting from ocr
+Output queue closed while emitting from ocr
+2026-11-23 12:26:14,503 | ERROR | tenderiq | Tender PDF processing failed
+Traceback (most recent call last):
+  File "D:\Internship\tender-document-qa\backend_1\app\main.py", line 2178, in upload_tender
+    logger.warning("Duplicate tender upload detected; refreshing specification only: bid_number=%s", duplicate_bid)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<5 lines>...
+    repair_dir.mkdir(parents=True, exist_ok=True)
+    ^
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\starlette\concurrency.py", line 34, in run_in_threadpool
+    return await anyio.to_thread.run_sync(func)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\anyio\to_thread.py", line 65, in run_sync
+    return await get_async_backend().run_sync_in_worker_thread(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        func, args, abandon_on_cancel=abandon_on_cancel, limiter=limiter
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\anyio\_backends\_asyncio.py", line 2706, in run_sync_in_worker_thread
+    return await future
+           ^^^^^^^^^^^^
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\anyio\_backends\_asyncio.py", line 1100, in run
+    result = context.run(func, *args)
+  File "D:\Internship\tender-document-qa\backend_1\app\core.py", line 1217, in process_uploaded_tender
+    run_pipeline_command(
+    ~~~~~~~~~~~~~~~~~~~~^
+        [
+        ^
+    ...<5 lines>...
+        "Layout detection",
+        ^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "D:\Internship\tender-document-qa\backend_1\app\core.py", line 757, in run_pipeline_command
+    raise RuntimeError(
+        f"{stage_name} failed.\n\n{detail[-6000:]}"
+    )
+RuntimeError: Layout detection failed.
+
+[32m[INFO] 2026-11-23 11:55:59,023 [RapidOCR] base.py:23: Using engine_name: onnxruntime[0m
+[32m[INFO] 2026-11-23 11:55:59,156 [RapidOCR] download_file.py:60: File exists and is valid: D:\Internship\tender-document-qa\.venv\Lib\site-packages\rapidocr\models\PP-OCRv6_det_small.onnx[0m
+[32m[INFO] 2026-11-23 11:55:59,160 [RapidOCR] main.py:63: Using D:\Internship\tender-document-qa\.venv\Lib\site-packages\rapidocr\models\PP-OCRv6_det_small.onnx[0m
+[32m[INFO] 2026-11-23 11:55:59,743 [RapidOCR] base.py:23: Using engine_name: onnxruntime[0m
+[32m[INFO] 2026-11-23 11:55:59,805 [RapidOCR] download_file.py:60: File exists and is valid: D:\Internship\tender-document-qa\.venv\Lib\site-packages\rapidocr\models\ch_ppocr_mobile_v2.0_cls_mobile.onnx[0m
+[32m[INFO] 2026-11-23 11:55:59,807 [RapidOCR] main.py:63: Using D:\Internship\tender-document-qa\.venv\Lib\site-packages\rapidocr\models\ch_ppocr_mobile_v2.0_cls_mobile.onnx[0m
+[32m[INFO] 2026-11-23 11:56:00,450 [RapidOCR] base.py:23: Using engine_name: onnxruntime[0m
+[32m[INFO] 2026-11-23 11:56:00,596 [RapidOCR] download_file.py:60: File exists and is valid: D:\Internship\tender-document-qa\.venv\Lib\site-packages\rapidocr\models\PP-OCRv6_rec_small.onnx[0m
+[32m[INFO] 2026-11-23 11:56:00,596 [RapidOCR] main.py:63: Using D:\Internship\tender-document-qa\.venv\Lib\site-packages\rapidocr\models\PP-OCRv6_rec_small.onnx[0m
+
+Loading weights:   0%|          | 0/770 [00:00<?, ?it/s]
+Loading weights:  12%|#1        | 91/770 [00:00<00:00, 904.49it/s]
+Loading weights:  24%|##4       | 187/770 [00:00<00:00, 775.40it/s]
+Loading weights:  35%|###4      | 266/770 [00:00<00:00, 504.81it/s]
+Loading weights:  42%|####2     | 325/770 [00:00<00:00, 485.69it/s]
+Loading weights:  49%|####9     | 380/770 [00:00<00:00, 501.77it/s]
+Loading weights:  56%|#####6    | 434/770 [00:00<00:00, 457.31it/s]
+Loading weights:  63%|######2   | 483/770 [00:00<00:00, 451.77it/s]
+Loading weights:  70%|######9   | 536/770 [00:01<00:00, 472.18it/s]
+Loading weights: 100%|##########| 770/770 [00:01<00:00, 698.35it/s]
+Stage ocr thread did not terminate within 15.0s. Thread is likely stuck in a blocking call and will be abandoned (resources may leak).
+Stage table thread did not terminate within 15.0s. Thread is likely stuck in a blocking call and will be abandoned (resources may leak).
+Traceback (most recent call last):
+  File "D:\Internship\tender-document-qa\src\processing\layout_detector.py", line 556, in <module>
+    main()
+    ~~~~^^
+  File "D:\Internship\tender-document-qa\src\processing\layout_detector.py", line 426, in main
+    result = converter.convert(
+        input_file
+    )
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\pydantic\_internal\_validate_call.py", line 40, in wrapper_function
+    return wrapper(*args, **kwargs)
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\pydantic\_internal\_validate_call.py", line 137, in __call__
+    res = self.__pydantic_validator__.validate_python(pydantic_core.ArgsKwargs(args, kwargs))
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\docling\document_converter.py", line 618, in convert
+    return next(all_res)
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\docling\document_converter.py", line 680, in convert_all
+    for conv_res in conv_res_iter:
+                    ^^^^^^^^^^^^^
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\docling\document_converter.py", line 809, in _convert
+    for item in map(
+                ~~~^
+        process_func,
+        ^^^^^^^^^^^^^
+        input_batch,
+        ^^^^^^^^^^^^
+    ):
+    ^
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\docling\document_converter.py", line 856, in _process_document
+    conv_res = self._execute_pipeline(in_doc, raises_on_error=raises_on_error)
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\docling\document_converter.py", line 885, in _execute_pipeline
+    conv_res = pipeline.execute(in_doc, raises_on_error=raises_on_error)
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\docling\pipeline\base_pipeline.py", line 86, in execute
+    conv_res = self._build_document(conv_res)
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\docling\pipeline\standard_pdf_pipeline.py", line 915, in _build_document
+    out_batch = ctx.output_queue.get_batch(batch_size, timeout=0.05)
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\docling\pipeline\standard_pdf_pipeline.py", line 207, in get_batch
+    self._not_empty.wait(remaining)
+    ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^
+  File "C:\Python314\Lib\threading.py", line 373, in wait
+    gotit = waiter.acquire(True, timeout)
+KeyboardInterrupt
+Output queue closed while emitting from table
+Output queue closed while emitting from ocr
+Output queue closed while emitting from ocr
+Output queue closed while emitting from ocr
+Output queue closed while emitting from ocr
