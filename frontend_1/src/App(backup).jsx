@@ -16,9 +16,15 @@ const QUICK_QUESTIONS = [
   ["check", "Bid to RA enabled", "Is bid to RA enabled for this tender?"],
   ["shield", "EMD exemption", "Is EMD exemption applicable to this tender?"],
   ["calendarCheck", "Start date", "What is the start date of this tender?"],
-  
+];
 
-  
+// Fields shown in the automatic tender summary (answers come from /tender-summary).
+const SUMMARY_LABELS = [
+  ["start_date", "Start date"],
+  ["end_date", "End date"],
+  ["opening_date", "Opening date"],
+  ["bid_to_ra", "Bid to RA enabled"],
+  ["emd_exemption", "EMD exemption"],
 ];
 
 /* ---------- UI-only helpers (no application logic) ---------- */
@@ -283,6 +289,9 @@ export default function App() {
   const [showNotifications, setShowNotifications] = useState(false);
 
   const [showQuickQuestions, setShowQuickQuestions] = useState(true);
+  const [summary, setSummary] = useState(null);
+  const [summaryLoading, setSummaryLoading] = useState(false);
+  const [summaryError, setSummaryError] = useState(false);
   const [showChatHistory, setShowChatHistory] = useState(true);
 
   const endRef = useRef(null);
@@ -309,6 +318,23 @@ export default function App() {
 
   useEffect(() => { if (session?.token) localStorage.setItem("tenderiq-session", JSON.stringify(session)); else localStorage.removeItem("tenderiq-session"); }, [session]);
   useEffect(() => { if (!session?.token) return; (async () => { try { await request("/me", { token: session.token }); await Promise.all([loadTenders(), loadNotifications(), loadChatHistory()]); } catch { setSession(null); } })(); }, [session?.token]);
+  // Automatically fetch the summary whenever a tender is selected.
+  useEffect(() => {
+    if (!session?.token || !selectedId) { setSummary(null); setSummaryError(false); setSummaryLoading(false); return; }
+    let cancelled = false;
+    setSummary(null); setSummaryError(false); setSummaryLoading(true);
+    (async () => {
+      try {
+        const data = await request(`/tender-summary?tender_id=${encodeURIComponent(selectedId)}`, { token: session.token });
+        if (!cancelled) setSummary(data);
+      } catch {
+        if (!cancelled) setSummaryError(true);
+      } finally {
+        if (!cancelled) setSummaryLoading(false);
+      }
+    })();
+    return () => { cancelled = true; };
+  }, [selectedId, session?.token]);
   useEffect(() => { endRef.current?.scrollIntoView({ behavior: "smooth" }); }, [messages, busy]);
   async function loadTenders() {
     const data = await request("/tenders", { token: session.token }); setTenders(data.tenders || []);
@@ -554,7 +580,8 @@ export default function App() {
 
       <section className="chat-area">
         <div className="chat-inner">
-          {!hasMessages && (
+          {/* Tender header + summary stay at the top of the chat, above all messages */}
+          {(selected || !hasMessages) && (
             <div className="welcome-state">
               <div className="tender-intro">
                 {selected ? <>
@@ -567,16 +594,17 @@ export default function App() {
                 </>}
               </div>
 
-              <h2>What would you like to know?</h2>
-              <div className="quick-grid">
-                {QUICK_QUESTIONS.map(([icon, label, prompt]) => (
-                  <button key={label} className="quick-card" onClick={() => ask(prompt)} disabled={!selectedId || busy} title={selectedId ? undefined : "Select a tender first"}>
-                    <span className="quick-icon"><Icon name={icon} size={18} /></span>
-                    <span className="quick-label">{label}</span>
-                    <span className="quick-arrow"><Icon name="arrowUpRight" size={15} /></span>
-                  </button>
-                ))}
-              </div>
+              {selected && (
+                <section className="tender-summary" aria-label="Tender summary">
+                  <h2>Tender summary</h2>
+                  {summaryLoading ? <p>Loading summary...</p>
+                    : summaryError ? <p>Summary unavailable right now.</p>
+                    : SUMMARY_LABELS.map(([key, label]) => {
+                        const item = summary?.items?.find((i) => i.key === key);
+                        return <p key={key}><strong>{label}:</strong> {item ? item.answer : "—"}</p>;
+                      })}
+                </section>
+              )}
             </div>
           )}
 
@@ -601,7 +629,7 @@ export default function App() {
       </section>
 
       <div className="dock">
-        {hasMessages && (
+        {(
           <div className="chips-bar">
             <button type="button" className="chips-toggle" onClick={() => setShowQuickQuestions((p) => !p)} aria-expanded={showQuickQuestions}>
               <Icon name="sparkles" size={14} /> Quick questions <Icon name={showQuickQuestions ? "chevronDown" : "chevronRight"} size={14} />

@@ -25,6 +25,7 @@ const SUMMARY_LABELS = [
   ["opening_date", "Opening date"],
   ["bid_to_ra", "Bid to RA enabled"],
   ["emd_exemption", "EMD exemption"],
+  ["payment_terms", "Payment terms"],
 ];
 
 /* ---------- UI-only helpers (no application logic) ---------- */
@@ -289,9 +290,7 @@ export default function App() {
   const [showNotifications, setShowNotifications] = useState(false);
 
   const [showQuickQuestions, setShowQuickQuestions] = useState(true);
-  const [summary, setSummary] = useState(null);
-  const [summaryLoading, setSummaryLoading] = useState(false);
-  const [summaryError, setSummaryError] = useState(false);
+  const [summary, setSummary] = useState({});
   const [showChatHistory, setShowChatHistory] = useState(true);
 
   const endRef = useRef(null);
@@ -319,18 +318,20 @@ export default function App() {
   useEffect(() => { if (session?.token) localStorage.setItem("tenderiq-session", JSON.stringify(session)); else localStorage.removeItem("tenderiq-session"); }, [session]);
   useEffect(() => { if (!session?.token) return; (async () => { try { await request("/me", { token: session.token }); await Promise.all([loadTenders(), loadNotifications(), loadChatHistory()]); } catch { setSession(null); } })(); }, [session?.token]);
   // Automatically fetch the summary whenever a tender is selected.
+  // Fields are requested one by one so each line appears as soon as it is ready.
   useEffect(() => {
-    if (!session?.token || !selectedId) { setSummary(null); setSummaryError(false); setSummaryLoading(false); return; }
+    setSummary({});
+    if (!session?.token || !selectedId) return;
     let cancelled = false;
-    setSummary(null); setSummaryError(false); setSummaryLoading(true);
     (async () => {
-      try {
-        const data = await request(`/tender-summary?tender_id=${encodeURIComponent(selectedId)}`, { token: session.token });
-        if (!cancelled) setSummary(data);
-      } catch {
-        if (!cancelled) setSummaryError(true);
-      } finally {
-        if (!cancelled) setSummaryLoading(false);
+      for (const [key] of SUMMARY_LABELS) {
+        if (cancelled) return;
+        try {
+          const data = await request(`/tender-summary?tender_id=${encodeURIComponent(selectedId)}&field=${key}`, { token: session.token });
+          if (!cancelled) setSummary((prev) => ({ ...prev, [key]: { status: "ok", answer: data.answer } }));
+        } catch {
+          if (!cancelled) setSummary((prev) => ({ ...prev, [key]: { status: "error" } }));
+        }
       }
     })();
     return () => { cancelled = true; };
@@ -597,12 +598,11 @@ export default function App() {
               {selected && (
                 <section className="tender-summary" aria-label="Tender summary">
                   <h2>Tender summary</h2>
-                  {summaryLoading ? <p>Loading summary...</p>
-                    : summaryError ? <p>Summary unavailable right now.</p>
-                    : SUMMARY_LABELS.map(([key, label]) => {
-                        const item = summary?.items?.find((i) => i.key === key);
-                        return <p key={key}><strong>{label}:</strong> {item ? item.answer : "—"}</p>;
-                      })}
+                  {SUMMARY_LABELS.map(([key, label]) => {
+                    const item = summary[key];
+                    const text = !item ? "Loading..." : item.status === "error" ? "Could not load this field." : item.answer;
+                    return <p key={key}><strong>{label}:</strong> {text}</p>;
+                  })}
                 </section>
               )}
             </div>

@@ -3330,3 +3330,284 @@ Output queue closed while emitting from ocr
 Output queue closed while emitting from ocr
 Output queue closed while emitting from ocr
 Output queue closed while emitting from ocr
+2026-11-23 13:01:19,729 | ERROR | tenderiq | Pipeline stage Layout detection failed with exit code 3221225786
+2026-11-23 13:01:19,744 | ERROR | tenderiq | Uploaded tender processing failed
+Traceback (most recent call last):
+  File "D:\Internship\tender-document-qa\backend_1\app\core.py", line 1217, in process_uploaded_tender
+    run_pipeline_command(
+    ~~~~~~~~~~~~~~~~~~~~^
+        [
+        ^
+    ...<5 lines>...
+        "Layout detection",
+        ^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "D:\Internship\tender-document-qa\backend_1\app\core.py", line 757, in run_pipeline_command
+    raise RuntimeError(
+        f"{stage_name} failed.\n\n{detail[-6000:]}"
+    )
+RuntimeError: Layout detection failed.
+
+[32m[INFO] 2026-11-23 12:31:32,252 [RapidOCR] base.py:23: Using engine_name: onnxruntime[0m
+[32m[INFO] 2026-11-23 12:31:32,290 [RapidOCR] download_file.py:60: File exists and is valid: D:\Internship\tender-document-qa\.venv\Lib\site-packages\rapidocr\models\PP-OCRv6_det_small.onnx[0m
+[32m[INFO] 2026-11-23 12:31:32,290 [RapidOCR] main.py:63: Using D:\Internship\tender-document-qa\.venv\Lib\site-packages\rapidocr\models\PP-OCRv6_det_small.onnx[0m
+[32m[INFO] 2026-11-23 12:31:32,594 [RapidOCR] base.py:23: Using engine_name: onnxruntime[0m
+[32m[INFO] 2026-11-23 12:31:32,601 [RapidOCR] download_file.py:60: File exists and is valid: D:\Internship\tender-document-qa\.venv\Lib\site-packages\rapidocr\models\ch_ppocr_mobile_v2.0_cls_mobile.onnx[0m
+[32m[INFO] 2026-11-23 12:31:32,603 [RapidOCR] main.py:63: Using D:\Internship\tender-document-qa\.venv\Lib\site-packages\rapidocr\models\ch_ppocr_mobile_v2.0_cls_mobile.onnx[0m
+[32m[INFO] 2026-11-23 12:31:32,925 [RapidOCR] base.py:23: Using engine_name: onnxruntime[0m
+[32m[INFO] 2026-11-23 12:31:33,023 [RapidOCR] download_file.py:60: File exists and is valid: D:\Internship\tender-document-qa\.venv\Lib\site-packages\rapidocr\models\PP-OCRv6_rec_small.onnx[0m
+[32m[INFO] 2026-11-23 12:31:33,024 [RapidOCR] main.py:63: Using D:\Internship\tender-document-qa\.venv\Lib\site-packages\rapidocr\models\PP-OCRv6_rec_small.onnx[0m
+
+Loading weights:   0%|          | 0/770 [00:00<?, ?it/s]
+Loading weights:  24%|##3       | 182/770 [00:00<00:00, 1760.41it/s]
+Loading weights:  47%|####6     | 359/770 [00:00<00:00, 735.07it/s] 
+Loading weights:  60%|######    | 462/770 [00:00<00:00, 779.64it/s]
+Loading weights: 100%|##########| 770/770 [00:00<00:00, 1310.31it/s]
+Traceback (most recent call last):
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\docling\pipeline\standard_pdf_pipeline.py", line 915, in _build_document
+    out_batch = ctx.output_queue.get_batch(batch_size, timeout=0.05)
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\docling\pipeline\standard_pdf_pipeline.py", line 207, in get_batch
+    self._not_empty.wait(remaining)
+    ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^
+  File "C:\Python314\Lib\threading.py", line 373, in wait
+    gotit = waiter.acquire(True, timeout)
+KeyboardInterrupt
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "D:\Internship\tender-document-qa\src\processing\layout_detector.py", line 556, in <module>
+    main()
+    ~~~~^^
+  File "D:\Internship\tender-document-qa\src\processing\layout_detector.py", line 426, in main
+    result = converter.convert(
+        input_file
+    )
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\pydantic\_internal\_validate_call.py", line 40, in wrapper_function
+    return wrapper(*args, **kwargs)
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\pydantic\_internal\_validate_call.py", line 137, in __call__
+    res = self.__pydantic_validator__.validate_python(pydantic_core.ArgsKwargs(args, kwargs))
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\docling\document_converter.py", line 618, in convert
+    return next(all_res)
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\docling\document_converter.py", line 680, in convert_all
+    for conv_res in conv_res_iter:
+                    ^^^^^^^^^^^^^
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\docling\document_converter.py", line 809, in _convert
+    for item in map(
+                ~~~^
+        process_func,
+        ^^^^^^^^^^^^^
+        input_batch,
+        ^^^^^^^^^^^^
+    ):
+    ^
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\docling\document_converter.py", line 856, in _process_document
+    conv_res = self._execute_pipeline(in_doc, raises_on_error=raises_on_error)
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\docling\document_converter.py", line 885, in _execute_pipeline
+    conv_res = pipeline.execute(in_doc, raises_on_error=raises_on_error)
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\docling\pipeline\base_pipeline.py", line 86, in execute
+    conv_res = self._build_document(conv_res)
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\docling\pipeline\standard_pdf_pipeline.py", line 977, in _build_document
+    st.stop()
+    ~~~~~~~^^
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\docling\pipeline\standard_pdf_pipeline.py", line 280, in stop
+    self._thread.join(timeout=self.shutdown_timeout)
+    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Python314\Lib\threading.py", line 1133, in join
+    self._os_thread_handle.join(timeout)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^
+KeyboardInterrupt
+Exception ignored while joining a thread in _thread._shutdown():
+Traceback (most recent call last):
+  File "C:\Python314\Lib\threading.py", line 1583, in _shutdown
+    _thread_shutdown()
+KeyboardInterrupt: 
+Exception ignored in atexit callback <function close_session at 0x000001D677E65640>:
+Traceback (most recent call last):
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\huggingface_hub\utils\_http.py", line 441, in close_session
+    client.close()
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\httpx\_client.py", line 1270, in close
+    self._transport.close()
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\httpx\_transports\default.py", line 262, in close
+    self._pool.close()
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\httpcore\_sync\connection_pool.py", line 347, in close
+    def close(self) -> None:
+KeyboardInterrupt:
+2026-11-23 13:01:19,832 | ERROR | tenderiq | Tender PDF processing failed
+Traceback (most recent call last):
+  File "D:\Internship\tender-document-qa\backend_1\app\main.py", line 2255, in upload_tender
+    result = await run_in_threadpool(
+             ^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<5 lines>...
+    )
+    ^
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\starlette\concurrency.py", line 34, in run_in_threadpool
+    return await anyio.to_thread.run_sync(func)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\anyio\to_thread.py", line 65, in run_sync
+    return await get_async_backend().run_sync_in_worker_thread(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        func, args, abandon_on_cancel=abandon_on_cancel, limiter=limiter
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\anyio\_backends\_asyncio.py", line 2706, in run_sync_in_worker_thread
+    return await future
+           ^^^^^^^^^^^^
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\anyio\_backends\_asyncio.py", line 1100, in run
+    result = context.run(func, *args)
+  File "D:\Internship\tender-document-qa\backend_1\app\core.py", line 1217, in process_uploaded_tender
+    run_pipeline_command(
+    ~~~~~~~~~~~~~~~~~~~~^
+        [
+        ^
+    ...<5 lines>...
+        "Layout detection",
+        ^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "D:\Internship\tender-document-qa\backend_1\app\core.py", line 757, in run_pipeline_command
+    raise RuntimeError(
+        f"{stage_name} failed.\n\n{detail[-6000:]}"
+    )
+RuntimeError: Layout detection failed.
+
+[32m[INFO] 2026-11-23 12:31:32,252 [RapidOCR] base.py:23: Using engine_name: onnxruntime[0m
+[32m[INFO] 2026-11-23 12:31:32,290 [RapidOCR] download_file.py:60: File exists and is valid: D:\Internship\tender-document-qa\.venv\Lib\site-packages\rapidocr\models\PP-OCRv6_det_small.onnx[0m
+[32m[INFO] 2026-11-23 12:31:32,290 [RapidOCR] main.py:63: Using D:\Internship\tender-document-qa\.venv\Lib\site-packages\rapidocr\models\PP-OCRv6_det_small.onnx[0m
+[32m[INFO] 2026-11-23 12:31:32,594 [RapidOCR] base.py:23: Using engine_name: onnxruntime[0m
+[32m[INFO] 2026-11-23 12:31:32,601 [RapidOCR] download_file.py:60: File exists and is valid: D:\Internship\tender-document-qa\.venv\Lib\site-packages\rapidocr\models\ch_ppocr_mobile_v2.0_cls_mobile.onnx[0m
+[32m[INFO] 2026-11-23 12:31:32,603 [RapidOCR] main.py:63: Using D:\Internship\tender-document-qa\.venv\Lib\site-packages\rapidocr\models\ch_ppocr_mobile_v2.0_cls_mobile.onnx[0m
+[32m[INFO] 2026-11-23 12:31:32,925 [RapidOCR] base.py:23: Using engine_name: onnxruntime[0m
+[32m[INFO] 2026-11-23 12:31:33,023 [RapidOCR] download_file.py:60: File exists and is valid: D:\Internship\tender-document-qa\.venv\Lib\site-packages\rapidocr\models\PP-OCRv6_rec_small.onnx[0m
+[32m[INFO] 2026-11-23 12:31:33,024 [RapidOCR] main.py:63: Using D:\Internship\tender-document-qa\.venv\Lib\site-packages\rapidocr\models\PP-OCRv6_rec_small.onnx[0m
+
+Loading weights:   0%|          | 0/770 [00:00<?, ?it/s]
+Loading weights:  24%|##3       | 182/770 [00:00<00:00, 1760.41it/s]
+Loading weights:  47%|####6     | 359/770 [00:00<00:00, 735.07it/s] 
+Loading weights:  60%|######    | 462/770 [00:00<00:00, 779.64it/s]
+Loading weights: 100%|##########| 770/770 [00:00<00:00, 1310.31it/s]
+Traceback (most recent call last):
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\docling\pipeline\standard_pdf_pipeline.py", line 915, in _build_document
+    out_batch = ctx.output_queue.get_batch(batch_size, timeout=0.05)
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\docling\pipeline\standard_pdf_pipeline.py", line 207, in get_batch
+    self._not_empty.wait(remaining)
+    ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^
+  File "C:\Python314\Lib\threading.py", line 373, in wait
+    gotit = waiter.acquire(True, timeout)
+KeyboardInterrupt
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "D:\Internship\tender-document-qa\src\processing\layout_detector.py", line 556, in <module>
+    main()
+    ~~~~^^
+  File "D:\Internship\tender-document-qa\src\processing\layout_detector.py", line 426, in main
+    result = converter.convert(
+        input_file
+    )
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\pydantic\_internal\_validate_call.py", line 40, in wrapper_function
+    return wrapper(*args, **kwargs)
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\pydantic\_internal\_validate_call.py", line 137, in __call__
+    res = self.__pydantic_validator__.validate_python(pydantic_core.ArgsKwargs(args, kwargs))
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\docling\document_converter.py", line 618, in convert
+    return next(all_res)
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\docling\document_converter.py", line 680, in convert_all
+    for conv_res in conv_res_iter:
+                    ^^^^^^^^^^^^^
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\docling\document_converter.py", line 809, in _convert
+    for item in map(
+                ~~~^
+        process_func,
+        ^^^^^^^^^^^^^
+        input_batch,
+        ^^^^^^^^^^^^
+    ):
+    ^
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\docling\document_converter.py", line 856, in _process_document
+    conv_res = self._execute_pipeline(in_doc, raises_on_error=raises_on_error)
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\docling\document_converter.py", line 885, in _execute_pipeline
+    conv_res = pipeline.execute(in_doc, raises_on_error=raises_on_error)
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\docling\pipeline\base_pipeline.py", line 86, in execute
+    conv_res = self._build_document(conv_res)
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\docling\pipeline\standard_pdf_pipeline.py", line 977, in _build_document
+    st.stop()
+    ~~~~~~~^^
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\docling\pipeline\standard_pdf_pipeline.py", line 280, in stop
+    self._thread.join(timeout=self.shutdown_timeout)
+    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Python314\Lib\threading.py", line 1133, in join
+    self._os_thread_handle.join(timeout)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^
+KeyboardInterrupt
+Exception ignored while joining a thread in _thread._shutdown():
+Traceback (most recent call last):
+  File "C:\Python314\Lib\threading.py", line 1583, in _shutdown
+    _thread_shutdown()
+KeyboardInterrupt: 
+Exception ignored in atexit callback <function close_session at 0x000001D677E65640>:
+Traceback (most recent call last):
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\huggingface_hub\utils\_http.py", line 441, in close_session
+    client.close()
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\httpx\_client.py", line 1270, in close
+    self._transport.close()
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\httpx\_transports\default.py", line 262, in close
+    self._pool.close()
+  File "D:\Internship\tender-document-qa\.venv\Lib\site-packages\httpcore\_sync\connection_pool.py", line 347, in close
+    def close(self) -> None:
+KeyboardInterrupt:
+2026-11-23 15:26:54,373 | ERROR | tenderiq | Could not run specification extractor for bid=GEM/2026/B/8232562
+Traceback (most recent call last):
+  File "D:\Internship\tender-document-qa\backend_1\app\main.py", line 1882, in _extract_downloaded_specification_text
+    completed = subprocess.run(
+        [sys.executable, str(script)],
+    ...<4 lines>...
+        check=False,
+    )
+  File "C:\Python314\Lib\subprocess.py", line 556, in run
+    stdout, stderr = process.communicate(input, timeout=timeout)
+                     ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Python314\Lib\subprocess.py", line 1220, in communicate
+    stdout, stderr = self._communicate(input, endtime, timeout)
+                     ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Python314\Lib\subprocess.py", line 1663, in _communicate
+    raise TimeoutExpired(self.args, orig_timeout)
+subprocess.TimeoutExpired: Command '['D:\\Internship\\tender-document-qa\\.venv\\Scripts\\python.exe', 'D:\\Internship\\tender-document-qa\\src\\document_specification_pipeline\\extract_specification_text.py']' timed out after 180 seconds
+2026-11-23 15:42:00,002 | ERROR | tenderiq | Actual expired-tender cleanup failed
+Traceback (most recent call last):
+  File "D:\Internship\tender-document-qa\backend_1\app\main.py", line 396, in lifespan
+    result = subprocess.run(
+    
+    ...<15 lines>...
+    
+    )
+  File "C:\Python314\Lib\subprocess.py", line 577, in run
+    raise CalledProcessError(retcode, process.args,
+                             output=stdout, stderr=stderr)
+subprocess.CalledProcessError: Command '['D:\\Internship\\tender-document-qa\\.venv\\Scripts\\python.exe', 'D:\\Internship\\tender-document-qa\\src\\pipeline\\cleanup_expired_tenders.py']' returned non-zero exit status 3221225786.
+2026-11-23 15:43:23,317 | ERROR | tenderiq | Expired-tender cleanup dry-run failed
+Traceback (most recent call last):
+  File "D:\Internship\tender-document-qa\backend_1\app\main.py", line 192, in lifespan
+    preview = subprocess.run(
+    
+    ...<17 lines>...
+    
+    )
+  File "C:\Python314\Lib\subprocess.py", line 577, in run
+    raise CalledProcessError(retcode, process.args,
+                             output=stdout, stderr=stderr)
+subprocess.CalledProcessError: Command '['D:\\Internship\\tender-document-qa\\.venv\\Scripts\\python.exe', 'D:\\Internship\\tender-document-qa\\src\\pipeline\\cleanup_expired_tenders.py', '--dry-run']' returned non-zero exit status 3221225786.
+2026-11-23 15:52:16,838 | ERROR | tenderiq | Expired-tender cleanup dry-run failed
+Traceback (most recent call last):
+  File "D:\Internship\tender-document-qa\backend_1\app\main.py", line 192, in lifespan
+    preview = subprocess.run(
+    
+    ...<17 lines>...
+    
+    )
+  File "C:\Python314\Lib\subprocess.py", line 577, in run
+    raise CalledProcessError(retcode, process.args,
+                             output=stdout, stderr=stderr)
+subprocess.CalledProcessError: Command '['D:\\Internship\\tender-document-qa\\.venv\\Scripts\\python.exe', 'D:\\Internship\\tender-document-qa\\src\\pipeline\\cleanup_expired_tenders.py', '--dry-run']' returned non-zero exit status 1.

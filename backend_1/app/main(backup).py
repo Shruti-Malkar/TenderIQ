@@ -4,6 +4,8 @@ from __future__ import annotations
 
 
 
+import asyncio
+
 import json
 
 import re
@@ -1040,6 +1042,81 @@ def me(user=Depends(current_user)):
 
 # ============================================================
 
+
+
+# ============================================================
+# AUTOMATIC TENDER SUMMARY
+# ============================================================
+
+# The summary is built from the same RAG pipeline that answers the quick
+# questions, so the answers match exactly what the user would get by clicking
+# them. Results are cached per tender so the pipeline runs only once.
+TENDER_SUMMARY_CACHE: dict = {}
+
+TENDER_SUMMARY_FIELDS = [
+    ("start_date", "Start date", "What is the start date of this tender?"),
+    ("end_date", "End date", "What is the bid closing date?"),
+    ("opening_date", "Opening date", "What is the bid opening date?"),
+    ("bid_to_ra", "Bid to RA enabled", "Is bid to RA enabled for this tender?"),
+    ("emd_exemption", "EMD exemption", "Is EMD exemption applicable to this tender?"),
+]
+
+SUMMARY_FALLBACK = "The information is not available in the retrieved tender documents."
+
+
+async def _summary_answer(question: str, tender_id: str) -> str:
+    """Ask one summary question; never raise, return '' when unavailable."""
+    try:
+        result = await run_in_threadpool(
+            core.answer_question,
+            question,
+            selected_bid_number=tender_id,
+            conversation_history=[],
+        )
+        candidate = result.get("answer") if isinstance(result, dict) else None
+        if isinstance(candidate, str) and candidate.strip():
+            return candidate.strip()
+    except Exception:
+        logger.exception("Tender summary question failed: tender_id=%s", tender_id)
+    return ""
+
+
+@app.get("/api/tender-summary")
+async def tender_summary(tender_id: str, user=Depends(current_user)):
+    """Return an automatic summary for the selected tender.
+
+    tender_id is a query parameter (not a path parameter) because GeM bid
+    numbers contain slashes, e.g. GEM/2026/B/7442665.
+    """
+    tenders = refresh_tenders()
+    tender_id = (tender_id or "").strip()
+    if tender_id not in tenders:
+        raise HTTPException(status_code=404, detail="Selected tender was not found.")
+
+    cached = TENDER_SUMMARY_CACHE.get(tender_id)
+    if cached is not None:
+        return cached
+
+    answers = await asyncio.gather(
+        *(_summary_answer(question, tender_id) for _, _, question in TENDER_SUMMARY_FIELDS)
+    )
+
+    items = [
+        {
+            "key": key,
+            "label": label,
+            "answer": answer or SUMMARY_FALLBACK,
+            "available": bool(answer) and answer != SUMMARY_FALLBACK,
+        }
+        for (key, label, _), answer in zip(TENDER_SUMMARY_FIELDS, answers)
+    ]
+    payload = {"tender_id": tender_id, "items": items}
+
+    # Cache only complete results so a temporary failure is retried next time.
+    if all(item["available"] for item in items):
+        TENDER_SUMMARY_CACHE[tender_id] = payload
+
+    return payload
 
 
 @app.get("/api/tenders")
@@ -2251,6 +2328,7 @@ async def upload_tender(
         # tender can appear in the Select Tender dropdown.
 
         refresh_tenders()
+        TENDER_SUMMARY_CACHE.clear()
 
         logger.info(
 

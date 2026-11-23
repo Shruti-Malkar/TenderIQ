@@ -1059,63 +1059,79 @@ TENDER_SUMMARY_FIELDS = [
     ("opening_date", "Opening date", "What is the bid opening date?"),
     ("bid_to_ra", "Bid to RA enabled", "Is bid to RA enabled for this tender?"),
     ("emd_exemption", "EMD exemption", "Is EMD exemption applicable to this tender?"),
+    ("payment_terms", "Payment terms", "What are the payment terms of this tender?"),
 ]
 
 SUMMARY_FALLBACK = "The information is not available in the retrieved tender documents."
 
 
+# The RAG pipeline (embedding model, vector DB, Gemini) is heavy, so summary
+# questions run one at a time. Running them in parallel can overload it or hit
+# LLM rate limits, which made the whole summary hang.
+TENDER_SUMMARY_LOCK = asyncio.Lock()
+TENDER_SUMMARY_TIMEOUT_SECONDS = 120
+
+
 async def _summary_answer(question: str, tender_id: str) -> str:
     """Ask one summary question; never raise, return '' when unavailable."""
     try:
-        result = await run_in_threadpool(
-            core.answer_question,
-            question,
-            selected_bid_number=tender_id,
-            conversation_history=[],
+        result = await asyncio.wait_for(
+            run_in_threadpool(
+                core.answer_question,
+                question,
+                selected_bid_number=tender_id,
+                conversation_history=[],
+            ),
+            timeout=TENDER_SUMMARY_TIMEOUT_SECONDS,
         )
         candidate = result.get("answer") if isinstance(result, dict) else None
         if isinstance(candidate, str) and candidate.strip():
             return candidate.strip()
+    except asyncio.TimeoutError:
+        logger.error("Tender summary question timed out: tender_id=%s, question=%s", tender_id, question)
     except Exception:
         logger.exception("Tender summary question failed: tender_id=%s", tender_id)
     return ""
 
 
 @app.get("/api/tender-summary")
-async def tender_summary(tender_id: str, user=Depends(current_user)):
-    """Return an automatic summary for the selected tender.
+async def tender_summary(tender_id: str, field: str, user=Depends(current_user)):
+    """Return ONE summary field (e.g. field=start_date) for the selected tender.
 
-    tender_id is a query parameter (not a path parameter) because GeM bid
-    numbers contain slashes, e.g. GEM/2026/B/7442665.
+    The frontend requests the fields one by one so each line appears as soon as
+    its answer is ready. tender_id is a query parameter because GeM bid numbers
+    contain slashes, e.g. GEM/2026/B/7442665.
     """
     tenders = refresh_tenders()
     tender_id = (tender_id or "").strip()
     if tender_id not in tenders:
         raise HTTPException(status_code=404, detail="Selected tender was not found.")
 
-    cached = TENDER_SUMMARY_CACHE.get(tender_id)
+    definition = next((f for f in TENDER_SUMMARY_FIELDS if f[0] == field), None)
+    if definition is None:
+        raise HTTPException(status_code=400, detail="Unknown summary field.")
+    key, label, question = definition
+
+    cache_key = (tender_id, key)
+    cached = TENDER_SUMMARY_CACHE.get(cache_key)
     if cached is not None:
         return cached
 
-    answers = await asyncio.gather(
-        *(_summary_answer(question, tender_id) for _, _, question in TENDER_SUMMARY_FIELDS)
-    )
+    async with TENDER_SUMMARY_LOCK:
+        cached = TENDER_SUMMARY_CACHE.get(cache_key)
+        if cached is not None:
+            return cached
+        answer = await _summary_answer(question, tender_id)
 
-    items = [
-        {
-            "key": key,
-            "label": label,
-            "answer": answer or SUMMARY_FALLBACK,
-            "available": bool(answer) and answer != SUMMARY_FALLBACK,
-        }
-        for (key, label, _), answer in zip(TENDER_SUMMARY_FIELDS, answers)
-    ]
-    payload = {"tender_id": tender_id, "items": items}
-
-    # Cache only complete results so a temporary failure is retried next time.
-    if all(item["available"] for item in items):
-        TENDER_SUMMARY_CACHE[tender_id] = payload
-
+    payload = {
+        "key": key,
+        "label": label,
+        "answer": answer or SUMMARY_FALLBACK,
+        "available": bool(answer) and answer != SUMMARY_FALLBACK,
+    }
+    # Cache only real answers so a temporary failure is retried next time.
+    if payload["available"]:
+        TENDER_SUMMARY_CACHE[cache_key] = payload
     return payload
 
 
