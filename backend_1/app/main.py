@@ -641,6 +641,11 @@ class ConversationMessage(BaseModel):
 
 
 
+class RecipientBody(BaseModel):
+    name: str = Field(default="", max_length=120)
+    email: EmailStr
+
+
 class ChatBody(BaseModel):
 
     question: str = Field(min_length=1, max_length=5000)
@@ -1060,6 +1065,7 @@ TENDER_SUMMARY_FIELDS = [
     ("bid_to_ra", "Bid to RA enabled", "Is bid to RA enabled for this tender?"),
     ("emd_exemption", "EMD exemption", "Is EMD exemption applicable to this tender?"),
     ("payment_terms", "Payment terms", "What are the payment terms of this tender?"),
+    ("pre_bid", "Pre-bid meeting", "What is the pre-bid meeting for this tender?"),
 ]
 
 SUMMARY_FALLBACK = "The information is not available in the retrieved tender documents."
@@ -1122,6 +1128,36 @@ async def tender_summary(tender_id: str, field: str, user=Depends(current_user))
         if cached is not None:
             return cached
         answer = await _summary_answer(question, tender_id)
+
+        # Include the EMD amount in the existing EMD exemption summary.
+        # Use the same question as the chat quick-question card so the
+        # amount is retrieved through the same RAG pipeline.
+        if key == "emd_exemption":
+            emd_amount_answer = await _summary_answer(
+                "What is the EMD amount?",
+                tender_id,
+            )
+
+            amount_is_available = (
+                bool(emd_amount_answer)
+                and emd_amount_answer != SUMMARY_FALLBACK
+                and not re.search(
+                    r"\b(?:not available|not mentioned|not specified|not found|"
+                    r"cannot find|could not find|no emd amount)\b",
+                    emd_amount_answer,
+                    re.IGNORECASE,
+                )
+            )
+
+            if amount_is_available:
+                if answer and answer != SUMMARY_FALLBACK:
+                    answer = f"{answer}\n\nEMD amount: {emd_amount_answer}"
+                else:
+                    answer = (
+                        f"EMD exemption information is not available in the "
+                        f"retrieved tender documents.\n\n"
+                        f"EMD amount: {emd_amount_answer}"
+                    )
 
     payload = {
         "key": key,
@@ -1533,6 +1569,42 @@ async def chat(body: ChatBody, user=Depends(current_user)):
         conn.close()
 
     return {"answer": answer, "chat_id": chat_id}
+
+
+# ============================================================
+# NOTIFICATION RECIPIENTS (EXTRA E-MAIL ADDRESSES)
+# ============================================================
+
+@app.get("/api/recipients")
+def list_recipients(user=Depends(current_user)):
+    return {
+        "recipients": core.list_notification_recipients(user["id"]),
+    }
+
+
+@app.post("/api/recipients")
+def add_recipient(body: RecipientBody, user=Depends(current_user)):
+    ok, message, recipient = core.add_notification_recipient(
+        user["id"],
+        body.name,
+        body.email,
+    )
+
+    if not ok:
+        raise HTTPException(status_code=409, detail=message)
+
+    return {
+        "message": message,
+        "recipient": recipient,
+    }
+
+
+@app.delete("/api/recipients/{recipient_id}")
+def delete_recipient(recipient_id: int, user=Depends(current_user)):
+    if not core.delete_notification_recipient(user["id"], recipient_id):
+        raise HTTPException(status_code=404, detail="Recipient not found.")
+
+    return {"message": "Recipient removed."}
 
 
 # ============================================================

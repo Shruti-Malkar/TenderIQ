@@ -6,9 +6,12 @@ ENV PYTHONDONTWRITEBYTECODE=1
 ENV PYTHONUNBUFFERED=1
 
 # Working directory
-WORKDIR /app
+WORKDIR /appnotepad
 
 # Install required system dependencies
+ENV TZ=Asia/Kolkata
+ENV DEBIAN_FRONTEND=noninteractive
+
 RUN apt-get update && apt-get install -y --no-install-recommends \
     build-essential \
     curl \
@@ -16,6 +19,9 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     libgl1 \
     libglib2.0-0 \
     libgomp1 \
+    tzdata \
+    && ln -snf /usr/share/zoneinfo/Asia/Kolkata /etc/localtime \
+    && echo Asia/Kolkata > /etc/timezone \
     && rm -rf /var/lib/apt/lists/*
 
 # Install CPU-only PyTorch

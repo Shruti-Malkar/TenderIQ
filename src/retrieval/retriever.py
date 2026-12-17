@@ -200,6 +200,15 @@ def detect_query_type(
         return "important_dates"
 
     # --------------------------------------------------------
+    # PRE-BID MEETING / CONFERENCE
+    # Checked before the date detectors so that questions such as
+    # "pre-bid meeting date" are not mistaken for other date types.
+    # --------------------------------------------------------
+
+    if re.search(r"\bpre[\s\-]*bid", q):
+        return "pre_bid"
+
+    # --------------------------------------------------------
     # TENDER ISSUE / DOCUMENT DATE (the PDF header uses "Dated:")
     # --------------------------------------------------------
 
@@ -668,8 +677,24 @@ def detect_query_type(
     if (
         "pre bid" in q
         or "pre-bid" in q
+        or "prebid" in q
     ):
         return "pre_bid"
+
+    # --------------------------------------------------------
+    # PAYMENT (checked before DELIVERY so that "payment terms on
+    # delivery" is treated as a payment question)
+    # --------------------------------------------------------
+
+    if (
+        "payment" in q
+        or "payable" in q
+        or "paid" in q
+        or "treds" in q
+        or "advance payment" in q
+        or "terms of payment" in q
+    ):
+        return "payment"
 
     # --------------------------------------------------------
     # DELIVERY
@@ -677,13 +702,6 @@ def detect_query_type(
 
     if "delivery" in q:
         return "delivery"
-
-    # --------------------------------------------------------
-    # PAYMENT
-    # --------------------------------------------------------
-
-    if "payment" in q:
-        return "payment"
 
     # --------------------------------------------------------
     # ELIGIBILITY
@@ -2028,6 +2046,150 @@ def semantic_search(
 # MAIN RETRIEVE
 # ============================================================
 
+# ============================================================
+# KEYWORD CONTEXT SCORING (payment terms / pre-bid meeting)
+# ============================================================
+
+# "pre-bid", "pre bid", "pre - bid", "Pre–Bid" (any dash), "prebid"
+PRE_BID_PATTERN = re.compile(
+    r"pre[\s\-\u2010-\u2015_.]*bid",
+    flags=re.IGNORECASE,
+)
+PRE_BID_STRONG_PATTERN = re.compile(
+    r"pre[\s\-\u2010-\u2015_.]*bid[\s\-\u2010-\u2015_.()s]{0,12}"
+    r"(date|m\s*ee\s*t\s*ing|conference|venue|detail|time|discussion)",
+    flags=re.IGNORECASE,
+)
+
+PRE_BID_DATE_HEADER = re.compile(
+    r"pre[\s\-\u2010-\u2015_.]*bid"
+    r"(?:\s*m\s*ee\s*t\s*ing|\s*conference)?"
+    r"\s*(?:date|time|venue)\s*(?:(?:and|&|/)?\s*(?:time|venue|date))?",
+    flags=re.IGNORECASE,
+)
+PRE_BID_DATETIME = re.compile(
+    r"\b\d{1,2}[-/]\d{1,2}[-/]\d{4}(?:\s+\d{1,2}:\d{2}(?::\d{2})?)?",
+)
+
+PAYMENT_STRONG_TERMS = (
+    "payment timeline", "payment terms", "terms of payment",
+    "payment schedule", "payment conditions", "mode of payment",
+    "treds", "payments shall be made", "payment shall be made",
+)
+
+
+_STANDALONE_DATETIME_LINE = re.compile(
+    r"(?m)^[ \t|]*(\d{1,2}[-/]\d{1,2}[-/]\d{4}(?:[ \t]+\d{1,2}:\d{2}(?::\d{2})?(?:[ \t]*[AaPp][Mm])?)?)[ \t|]*$"
+)
+
+
+def _clean_heading_text(value: Any) -> str:
+    """Strip OCR garbage / numbering from a heading used as a venue."""
+    text = str(value or "")
+    text = re.sub(r"[^\x20-\x7E]", " ", text)          # garbled non-ASCII
+    text = re.sub(r"^[\s\d.\-)(\[\]<>'\"/|:]+", "", text)  # leading junk / numbering
+    return re.sub(r"\s+", " ", text).strip(" |:-")
+
+
+def extract_prebid_details(bid_chunks: List[Dict[str, Any]]) -> Dict[str, str]:
+    """Pre-bid date/time and venue for tenders where the pre-bid table was
+    split by section detection:
+
+      * the header ("Pre-Bid Date and Time / Pre-Bid Venue") became the
+        subsection title of the following chunks,
+      * the date is a standalone line at the end of one of those chunks,
+      * the venue became the subsection title of the chunk right after them.
+    """
+    def heading(chunk):
+        return " ".join(
+            str(chunk.get(k, "") or "")
+            for k in ("section_title", "subsection_title", "field")
+        )
+
+    pre_idx = [
+        i for i, c in enumerate(bid_chunks)
+        if PRE_BID_PATTERN.search(heading(c))
+    ]
+    if not pre_idx:
+        return {}
+
+    details: Dict[str, str] = {}
+
+    # Date/time: standalone date line inside the pre-bid chunks.
+    for i in pre_idx:
+        text = get_chunk_text(bid_chunks[i])
+        matches = _STANDALONE_DATETIME_LINE.findall(text)
+        if matches:
+            details["date_time"] = re.sub(r"\s+", " ", matches[0]).strip()
+            details["date_chunk_id"] = bid_chunks[i].get("chunk_id", "")
+            break
+
+    # Venue: the heading of the first chunk after the pre-bid block.
+    last = pre_idx[-1]
+    for j in range(last + 1, min(last + 3, len(bid_chunks))):
+        title = _clean_heading_text(bid_chunks[j].get("subsection_title"))
+        if (
+            2 <= len(title) <= 100
+            and re.search(r"[A-Za-z]{2}", title)
+            and not PRE_BID_PATTERN.search(title)
+            and "venue" not in title.lower()
+        ):
+            details["venue"] = title
+            details["venue_chunk_id"] = bid_chunks[j].get("chunk_id", "")
+            break
+
+    return details
+
+
+def keyword_context_score(
+    chunk: Dict[str, Any],
+    query_type: str,
+) -> float:
+    """Score a chunk for payment / pre-bid questions (0 = not relevant).
+
+    The chunk text, its section / subsection titles and its field names are
+    all checked, because the label (e.g. "Pre Bid Detail(s)") is often the
+    section title and not part of the table text.
+    """
+    chunk_text = get_chunk_text(chunk)
+
+    heading_text = " ".join(
+        str(chunk.get(key, "") or "")
+        for key in ("section_title", "subsection_title", "field")
+    )
+
+    try:
+        field_names = " ".join(
+            str(item.get("field", ""))
+            for item in get_all_fields(chunk)
+        )
+    except Exception:
+        field_names = ""
+
+    searchable = f"{heading_text} {field_names} {chunk_text}"
+
+    if query_type == "pre_bid":
+        if PRE_BID_STRONG_PATTERN.search(chunk_text):
+            return 120.0
+        if PRE_BID_PATTERN.search(chunk_text):
+            return 60.0
+        # Only the heading / field name mentions pre-bid: weak signal, so
+        # unrelated tables on the same page do not crowd out the real text.
+        if PRE_BID_PATTERN.search(f"{heading_text} {field_names}"):
+            return 30.0
+        return 0.0
+
+    if query_type == "payment":
+        normalized = normalize_text(searchable)
+        if any(term in normalized for term in PAYMENT_STRONG_TERMS):
+            return 120.0
+        if "payment" in normalized:
+            return 60.0
+        return 0.0
+
+    return 0.0
+
+
 def retrieve(
     query: str,
     selected_bid_number: Optional[str] = None,
@@ -2077,6 +2239,7 @@ def retrieve(
             "tender", "bid", "bidder", "seller", "buyer", "gem/",
             "eligibility", "qualification", "turnover", "experience",
             "emd", "earnest money", "warranty", "delivery", "payment",
+            "pre bid", "pre-bid", "prebid",
             "inspection", "certificate", "documents", "purchase preference",
             "local supplier", "reverse auction", "submission deadline",
             "beneficiary", "product", "item category", "department",
@@ -2420,6 +2583,169 @@ def retrieve(
                 len(document_results), bid_number,
             )
             return document_results[:max(TOP_K, 20)]
+
+    # --------------------------------------------------------
+    # PAYMENT TERMS and PRE-BID MEETING: collect the chunks that really
+    # contain these details. Semantic top-K can miss them because the
+    # relevant rows sit inside long pages about other topics.
+    # --------------------------------------------------------
+
+    if query_type in ("payment", "pre_bid"):
+        keyword_results = []
+        seen_keyword_chunks = set()
+        match_label = (
+            "payment_terms_context"
+            if query_type == "payment"
+            else "pre_bid_context"
+        )
+
+        for chunk in bid_chunks:
+            score = keyword_context_score(chunk, query_type)
+            if not score:
+                continue
+
+            chunk_text = get_chunk_text(chunk)
+            chunk_id = chunk.get("chunk_id")
+            if chunk_id and chunk_id in seen_keyword_chunks:
+                continue
+            if chunk_id:
+                seen_keyword_chunks.add(chunk_id)
+
+            keyword_results.append(make_result(
+                chunk=chunk,
+                score=score,
+                field=match_label,
+                value=chunk_text,
+                match_type=match_label,
+            ))
+
+        # Pre-bid table: the header row ("Pre-Bid Date and Time | Pre-Bid
+        # Venue") can end one chunk while the values row (date, venue) starts
+        # the next one. Add the following chunk so the values are available.
+        if query_type == "pre_bid":
+            position = {
+                c.get("chunk_id"): i
+                for i, c in enumerate(bid_chunks)
+                if c.get("chunk_id")
+            }
+            by_id = {
+                item.get("chunk_id"): item
+                for item in keyword_results
+                if item.get("chunk_id")
+            }
+
+            for chunk in bid_chunks:
+                text = get_chunk_text(chunk)
+                header = PRE_BID_DATE_HEADER.search(text)
+                if not header:
+                    continue
+
+                # The chunk holding the "Pre-Bid Date and Time" header always
+                # ranks first so it can never be cut by the result limit.
+                header_item = by_id.get(chunk.get("chunk_id"))
+                if header_item is not None:
+                    header_item["score"] = 150.0
+                    header_item["final_score"] = 150.0
+
+                if PRE_BID_DATETIME.search(text[header.end():]):
+                    continue  # the values row is in the same chunk
+
+                index = position.get(chunk.get("chunk_id"))
+                if index is None:
+                    continue
+
+                # The values row (date, venue) may start the next chunk, or
+                # come a little later when a page break / empty rows sit
+                # between them, so take the next three chunks.
+                for offset in (1, 2, 3):
+                    if index + offset >= len(bid_chunks):
+                        break
+                    neighbour = bid_chunks[index + offset]
+                    neighbour_id = neighbour.get("chunk_id")
+                    neighbour_score = 140.0 if offset == 1 else 130.0
+                    if neighbour_id and neighbour_id in by_id:
+                        item = by_id[neighbour_id]
+                        item["pre_bid_value_chunk"] = True
+                        item["score"] = max(item.get("score", 0), neighbour_score)
+                        item["final_score"] = item["score"]
+                        continue
+                    neighbour_text = get_chunk_text(neighbour)
+                    new_item = make_result(
+                        chunk=neighbour,
+                        score=neighbour_score,
+                        field=match_label,
+                        value=neighbour_text,
+                        match_type=match_label,
+                        extra={"pre_bid_value_chunk": True},
+                    )
+                    keyword_results.append(new_item)
+                    if neighbour_id:
+                        seen_keyword_chunks.add(neighbour_id)
+                        by_id[neighbour_id] = new_item
+
+        # ---- FALLBACK: date/time + venue wherever they are in the tender ----
+        # The meeting description and the date/venue table are on different
+        # pages. If the header-based lookup above did not bring a chunk that
+        # contains a date, search every chunk of this bid for a pre-bid date
+        # or venue and add those chunks too.
+        if query_type == "pre_bid":
+            have_date = any(
+                PRE_BID_DATETIME.search(item.get("text", "") or "")
+                and PRE_BID_PATTERN.search(item.get("text", "") or "")
+                for item in keyword_results
+            ) or any(item.get("pre_bid_value_chunk") for item in keyword_results)
+
+            if not have_date:
+                already = {i.get("chunk_id") for i in keyword_results}
+                for chunk in bid_chunks:
+                    cid = chunk.get("chunk_id")
+                    if cid in already:
+                        continue
+                    text = get_chunk_text(chunk)
+                    fields_text = " ".join(
+                        f"{f.get('field', '')} {f.get('value', '')}"
+                        for f in get_all_fields(chunk)
+                    )
+                    blob = f"{text} {fields_text}"
+                    near = re.search(
+                        PRE_BID_PATTERN.pattern + r".{0,200}?" + PRE_BID_DATETIME.pattern,
+                        blob, flags=re.IGNORECASE | re.DOTALL,
+                    ) or re.search(
+                        PRE_BID_PATTERN.pattern + r"[\s\-_.]*venue",
+                        blob, flags=re.IGNORECASE,
+                    )
+                    if not near:
+                        continue
+                    keyword_results.append(make_result(
+                        chunk=chunk,
+                        score=145.0,
+                        field=match_label,
+                        value=text,
+                        match_type=match_label,
+                        extra={"pre_bid_value_chunk": True},
+                    ))
+                    already.add(cid)
+                    logger.info("Pre-bid fallback added chunk %s", cid)
+
+        keyword_results.sort(key=lambda item: item.get("score", 0), reverse=True)
+
+        if query_type == "pre_bid" and keyword_results:
+            try:
+                prebid_details = extract_prebid_details(bid_chunks)
+            except Exception:
+                logger.exception("extract_prebid_details failed")
+                prebid_details = {}
+            if prebid_details:
+                keyword_results[0]["pre_bid_details"] = prebid_details
+                logger.info("Pre-bid details extracted: %s", prebid_details)
+
+        if keyword_results:
+            print(f"Retrieval mode      : KEYWORD ({query_type})")
+            logger.info(
+                "Keyword retrieval for %s returned %d chunks for bid=%s",
+                query_type, len(keyword_results), bid_number,
+            )
+            return keyword_results[:max(TOP_K, 12)]
 
     # --------------------------------------------------------
     # EXACT STRUCTURED SEARCH

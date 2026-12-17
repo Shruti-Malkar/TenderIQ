@@ -17,6 +17,8 @@ import re
 from pathlib import Path
 from typing import Any, Dict, List
 
+from docling_core.types.doc import ContentLayer
+
 from docling.document_converter import DocumentConverter
 from docling.datamodel.base_models import InputFormat
 from docling.document_converter import PdfFormatOption
@@ -261,7 +263,12 @@ def extract_layout_elements(document: Any) -> List[Dict]:
     elements: List[Dict] = []
     table_index = 0
 
-    for item, level in document.iterate_items():
+    for item, level in document.iterate_items(
+        included_content_layers={
+            ContentLayer.BODY,
+            ContentLayer.FURNITURE,
+        }
+    ):
         item_type = type(item).__name__.lower()
         label = str(getattr(item, "label", "")).lower()
 

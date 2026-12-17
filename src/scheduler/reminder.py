@@ -40,9 +40,10 @@ SMTP_USE_TLS = os.getenv("TENDERIQ_SMTP_USE_TLS", "true").strip().lower() == "tr
 
 REMINDER_DAYS = {
     7: "7_day",
+    5: "5_day",
     3: "3_day",
+    2: "2_day",
     1: "1_day",
-    0: "0_day",
 }
 
 
@@ -119,6 +120,33 @@ def ensure_tables():
             ADD COLUMN email_error TEXT
         """)
 
+    # Extra e-mail recipients added by registered users.
+    cursor.execute("""
+        CREATE TABLE IF NOT EXISTS notification_recipients (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            added_by_user_id INTEGER NOT NULL,
+            name TEXT,
+            email TEXT NOT NULL,
+            created_at TEXT NOT NULL,
+            UNIQUE(added_by_user_id, email)
+        )
+    """)
+
+    # Tracks reminder e-mails sent to those recipients, so each address
+    # receives each reminder only once (even if several users added it).
+    cursor.execute("""
+        CREATE TABLE IF NOT EXISTS recipient_email_log (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            email TEXT NOT NULL,
+            tender_id TEXT NOT NULL,
+            notification_type TEXT NOT NULL,
+            created_at TEXT NOT NULL,
+            email_sent INTEGER DEFAULT 0,
+            email_error TEXT,
+            UNIQUE(email, tender_id, notification_type)
+        )
+    """)
+
     conn.commit()
     conn.close()
     logger.info("Reminder database tables are ready.")
@@ -147,9 +175,7 @@ def send_email(recipient_email, tender_id, tender_name, closing_date, days_remai
         logger.error("Email reminder cannot be sent: TENDERIQ_SMTP_HOST is not configured.")
         return False, "TENDERIQ_SMTP_HOST is not configured."
 
-    if days_remaining == 0:
-        timing_text = "closes TODAY"
-    elif days_remaining == 1:
+    if days_remaining == 1:
         timing_text = "closes TOMORROW"
     else:
         timing_text = f"closes in {days_remaining} days"
@@ -207,8 +233,6 @@ Tender Intelligence Assistant
 # ============================================================
 
 def build_message(tender_id, tender_name, days_remaining):
-    if days_remaining == 0:
-        return f"🚨 {tender_id} — {tender_name} closes TODAY."
     if days_remaining == 1:
         return f"⚠️ {tender_id} — {tender_name} closes TOMORROW."
     return f"⚠️ {tender_id} — {tender_name} closes in {days_remaining} days."
@@ -248,6 +272,8 @@ def process_reminders():
     new_reminders = 0
     emails_sent = 0
     email_failures = 0
+    recipient_emails_sent = 0
+    recipient_email_failures = 0
 
     for user in users:
         for tender in tenders:
@@ -354,6 +380,108 @@ def process_reminders():
                 )
                 print(f"  FAILED: {error}")
 
+    # --------------------------------------------------------
+    # Extra recipients added by registered users.
+    # Registered users already receive their own reminder above,
+    # so their addresses are skipped here to avoid duplicates.
+    # --------------------------------------------------------
+    registered_emails = {user["email"].strip().lower() for user in users}
+    recipient_rows = cursor.execute("""
+        SELECT DISTINCT LOWER(TRIM(email)) AS email
+        FROM notification_recipients
+        WHERE email IS NOT NULL
+          AND TRIM(email) != ''
+    """).fetchall()
+    extra_recipients = sorted(
+        {row["email"] for row in recipient_rows} - registered_emails
+    )
+
+    logger.info("Extra reminder recipients loaded: %d", len(extra_recipients))
+    print(f"Extra recipients found: {len(extra_recipients)}")
+
+    for recipient in extra_recipients:
+        for tender in tenders:
+            tender_id = tender["tender_id"]
+            tender_name = tender["name"]
+            closing_date = tender["closing_date"]
+
+            try:
+                closing = date.fromisoformat(str(closing_date).strip())
+            except (TypeError, ValueError):
+                continue
+
+            days_remaining = (closing - today).days
+            if days_remaining not in REMINDER_DAYS:
+                continue
+
+            notification_type = REMINDER_DAYS[days_remaining]
+
+            cursor.execute("""
+                INSERT OR IGNORE INTO recipient_email_log (
+                    email, tender_id, notification_type,
+                    created_at, email_sent, email_error
+                )
+                VALUES (?, ?, ?, ?, 0, NULL)
+            """, (
+                recipient, tender_id, notification_type,
+                datetime.now().isoformat(timespec="seconds")
+            ))
+            conn.commit()
+
+            log_row = cursor.execute("""
+                SELECT id, email_sent
+                FROM recipient_email_log
+                WHERE email = ?
+                  AND tender_id = ?
+                  AND notification_type = ?
+            """, (recipient, tender_id, notification_type)).fetchone()
+
+            # Retry failed emails on the next scheduler run.
+            if int(log_row["email_sent"] or 0) == 1:
+                continue
+
+            logger.info(
+                "Attempting %s reminder for extra recipient, tender_id=%s, closing_date=%s",
+                notification_type, tender_id, closing_date
+            )
+            print(
+                f"Sending {notification_type} email -> {recipient} (extra recipient) | "
+                f"{tender_id} | {closing_date}"
+            )
+
+            success, error = send_email(
+                recipient_email=recipient,
+                tender_id=tender_id,
+                tender_name=tender_name,
+                closing_date=closing_date,
+                days_remaining=days_remaining,
+            )
+
+            if success:
+                cursor.execute("""
+                    UPDATE recipient_email_log
+                    SET email_sent = 1,
+                        email_error = NULL
+                    WHERE id = ?
+                """, (log_row["id"],))
+                conn.commit()
+                recipient_emails_sent += 1
+                print("  SUCCESS: email accepted by SMTP server")
+            else:
+                cursor.execute("""
+                    UPDATE recipient_email_log
+                    SET email_sent = 0,
+                        email_error = ?
+                    WHERE id = ?
+                """, (error, log_row["id"]))
+                conn.commit()
+                recipient_email_failures += 1
+                logger.error(
+                    "Reminder email failed for extra recipient: tender_id=%s type=%s error=%s",
+                    tender_id, notification_type, error
+                )
+                print(f"  FAILED: {error}")
+
     conn.close()
 
     logger.info(
@@ -366,6 +494,9 @@ def process_reminders():
     print(f"New reminders : {new_reminders}")
     print(f"Emails sent   : {emails_sent}")
     print(f"Email failures: {email_failures}")
+    print(f"Extra recipients checked : {len(extra_recipients)}")
+    print(f"Extra recipient emails sent: {recipient_emails_sent}")
+    print(f"Extra recipient email failures: {recipient_email_failures}")
     print("=" * 60)
 
 

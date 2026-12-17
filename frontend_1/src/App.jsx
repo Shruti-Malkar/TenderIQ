@@ -16,6 +16,8 @@ const QUICK_QUESTIONS = [
   ["check", "Bid to RA enabled", "Is bid to RA enabled for this tender?"],
   ["shield", "EMD exemption", "Is EMD exemption applicable to this tender?"],
   ["calendarCheck", "Start date", "What is the start date of this tender?"],
+  ["rupee", "Payment terms", "What are the payment terms?"],
+  ["calendar", "Pre-bid meeting", "Is there a pre-bid meeting for this tender?"],
 ];
 
 // Fields shown in the automatic tender summary (answers come from /tender-summary).
@@ -26,12 +28,14 @@ const SUMMARY_LABELS = [
   ["bid_to_ra", "Bid to RA enabled"],
   ["emd_exemption", "EMD exemption"],
   ["payment_terms", "Payment terms"],
+  ["pre_bid", "Pre-bid meeting"],
 ];
 
 /* ---------- UI-only helpers (no application logic) ---------- */
 const CAL = "M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z";
 const ICONS = {
   plus: ["M12 5v14", "M5 12h14"],
+  mail: ["M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z", "m22 7-10 6L2 7"],
   bell: ["M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9", "M10.3 21a1.94 1.94 0 0 0 3.4 0"],
   chevronDown: ["m6 9 6 6 6-6"],
   chevronRight: ["m9 18 6-6-6-6"],
@@ -92,6 +96,22 @@ async function request(path, { token, ...options } = {}) {
   return data;
 }
 
+
+// Renders **bold** parts of an answer line.
+function renderBold(line) {
+  return line.split(/(\*\*[^*]+\*\*)/g).filter(Boolean).map((part, i) =>
+    part.startsWith("**") && part.endsWith("**") ? <strong key={i}>{part.slice(2, -2)}</strong> : part
+  );
+}
+
+// Splits a summary answer into separate lines (bullets start a new line).
+function summaryLines(text) {
+  return String(text || "")
+    .replace(/\s+\*\s+(?=\*\*)/g, "\n")
+    .split("\n")
+    .map((l) => l.trim().replace(/^[*\-•]\s+/, ""))
+    .filter(Boolean);
+}
 
 function Brand() {
   return (
@@ -293,6 +313,13 @@ export default function App() {
   const [summary, setSummary] = useState({});
   const [showChatHistory, setShowChatHistory] = useState(true);
 
+  // Extra e-mail recipients for bid-closing reminders
+  const [recipients, setRecipients] = useState([]);
+  const [recipientName, setRecipientName] = useState("");
+  const [recipientEmail, setRecipientEmail] = useState("");
+  const [recipientBusy, setRecipientBusy] = useState(false);
+  const [showRecipients, setShowRecipients] = useState(true);
+
   const endRef = useRef(null);
   // UI-only state: mobile sidebar drawer + auto-growing message box
   const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -316,7 +343,7 @@ export default function App() {
   const unread = notifications.filter((n) => !n.is_read).length;
 
   useEffect(() => { if (session?.token) localStorage.setItem("tenderiq-session", JSON.stringify(session)); else localStorage.removeItem("tenderiq-session"); }, [session]);
-  useEffect(() => { if (!session?.token) return; (async () => { try { await request("/me", { token: session.token }); await Promise.all([loadTenders(), loadNotifications(), loadChatHistory()]); } catch { setSession(null); } })(); }, [session?.token]);
+  useEffect(() => { if (!session?.token) return; (async () => { try { await request("/me", { token: session.token }); await Promise.all([loadTenders(), loadNotifications(), loadChatHistory(), loadRecipients()]); } catch { setSession(null); } })(); }, [session?.token]);
   // Automatically fetch the summary whenever a tender is selected.
   // Fields are requested one by one so each line appears as soon as it is ready.
   useEffect(() => {
@@ -345,6 +372,29 @@ export default function App() {
   async function loadChatHistory() {
     const data = await request("/chat-history", { token: session.token });
     setChatHistory(data.chats || []);
+  }
+  async function loadRecipients() {
+    const data = await request("/recipients", { token: session.token });
+    setRecipients(data.recipients || []);
+  }
+  async function addRecipient(e) {
+    e.preventDefault();
+    const email = recipientEmail.trim();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { setSuccess(""); setError("Please enter a valid email address."); return; }
+    setRecipientBusy(true); setError(""); setSuccess("");
+    try {
+      const data = await request("/recipients", { token: session.token, method: "POST", body: JSON.stringify({ name: recipientName.trim(), email }) });
+      setRecipients((items) => [data.recipient, ...items]);
+      setRecipientName(""); setRecipientEmail("");
+      setSuccess(`${data.recipient.email} will now receive bid closing reminders.`);
+    } catch (err) { setError(err.message); }
+    finally { setRecipientBusy(false); }
+  }
+  async function removeRecipient(id) {
+    try {
+      await request(`/recipients/${id}`, { token: session.token, method: "DELETE" });
+      setRecipients((items) => items.filter((item) => item.id !== id));
+    } catch (err) { setError(err.message); }
   }
   function newChat() {
     setActiveChatId(null); setMessages([]); setError(""); setSuccess("");
@@ -411,7 +461,7 @@ export default function App() {
     finally { setUploading(false); }
   }
   async function markRead() { try { await request("/notifications/read-all", { token: session.token, method: "POST" }); await loadNotifications(); } catch (err) { setError(err.message); } }
-  async function logout() { try { await request("/auth/logout", { token: session.token, method: "POST" }); } catch {} setSession(null); setMessages([]); setChatHistory([]); setActiveChatId(null); setTenders([]); setNotifications([]); }
+  async function logout() { try { await request("/auth/logout", { token: session.token, method: "POST" }); } catch {} setSession(null); setMessages([]); setChatHistory([]); setActiveChatId(null); setTenders([]); setNotifications([]); setRecipients([]); }
   if (!session?.token) return <AuthPage onLogin={setSession} />;
 
   const hasMessages = messages.length > 0;
@@ -492,6 +542,65 @@ export default function App() {
           <input id="pdf-upload" type="file" accept="application/pdf,.pdf" onChange={(e) => setFile(e.target.files?.[0] || null)} hidden />
           <button className="upload-btn" disabled={!file || uploading} onClick={upload}>{uploading ? "Processing tender…" : <><Icon name="plus" size={15} /> Add PDF</>}</button>
           {uploading && <div className="progress-note">Extracting and indexing your tender document. This may take a few minutes.</div>}
+        </section>
+
+        <section className="side-section recipients-section">
+          <button
+            type="button"
+            className="side-heading"
+            onClick={() => setShowRecipients((prev) => !prev)}
+            aria-expanded={showRecipients}
+            aria-label={showRecipients ? "Collapse Add recipients" : "Expand Add recipients"}
+          >
+            <Icon name="mail" size={15} />
+            <span>Add recipients</span>
+            <span className="chevron"><Icon name={showRecipients ? "chevronDown" : "chevronRight"} size={15} /></span>
+          </button>
+
+          {showRecipients && (
+            <>
+              <form className="recipient-form" onSubmit={addRecipient}>
+                <input
+                  className="recipient-input"
+                  value={recipientName}
+                  onChange={(e) => setRecipientName(e.target.value)}
+                  placeholder="Name (optional)"
+                  maxLength={120}
+                  aria-label="Recipient name"
+                />
+                <input
+                  className="recipient-input"
+                  type="email"
+                  value={recipientEmail}
+                  onChange={(e) => setRecipientEmail(e.target.value)}
+                  placeholder="recipient@company.com"
+                  aria-label="Recipient email address"
+                />
+                <button className="upload-btn" disabled={!recipientEmail.trim() || recipientBusy}>
+                  {recipientBusy ? "Adding…" : <><Icon name="plus" size={15} /> Add recipient</>}
+                </button>
+              </form>
+              <p className="recipient-note">They will receive bid closing reminder emails along with registered users.</p>
+
+              {recipients.length === 0 ? (
+                <p className="side-empty">No extra recipients added yet.</p>
+              ) : (
+                <div className="recipient-list">
+                  {recipients.map((r) => (
+                    <div className="recipient-item" key={r.id}>
+                      <span className="recipient-text" title={r.email}>
+                        {r.name && <strong>{r.name}</strong>}
+                        <small>{r.email}</small>
+                      </span>
+                      <button type="button" className="recipient-delete" title="Remove recipient" aria-label={`Remove ${r.email}`} onClick={() => removeRecipient(r.id)}>
+                        <Icon name="trash" size={15} />
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </>
+          )}
         </section>
       </div>
 
@@ -601,7 +710,16 @@ export default function App() {
                   {SUMMARY_LABELS.map(([key, label]) => {
                     const item = summary[key];
                     const text = !item ? "Loading..." : item.status === "error" ? "Could not load this field." : item.answer;
-                    return <p key={key}><strong>{label}:</strong> {text}</p>;
+                    const lines = summaryLines(text);
+                    if (lines.length <= 1) return <p key={key}><strong>{label}:</strong> {renderBold(lines[0] || text)}</p>;
+                    return (
+                      <div key={key}>
+                        <p><strong>{label}:</strong></p>
+                        <ul style={{ margin: "4px 0 10px", paddingLeft: 22, listStyle: "disc" }}>
+                          {lines.map((line, i) => <li key={i} style={{ margin: "6px 0", lineHeight: 1.6 }}>{renderBold(line)}</li>)}
+                        </ul>
+                      </div>
+                    );
                   })}
                 </section>
               )}

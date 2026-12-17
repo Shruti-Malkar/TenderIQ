@@ -69,13 +69,25 @@ from retrieval.retriever import (
 
 #MODEL_NAME = "qwen3:4b"
 
-MODEL_NAME = "gemini-3.5-flash"
+# Change the model with GEMINI_MODEL in .env (the default matches the model
+# your running backend reported in its quota error).
+MODEL_NAME = os.getenv("GEMINI_MODEL", "gemini-3.6-flash")
+
+# Optional comma-separated backup models, tried when the main model hits its
+# quota (429). Quota is counted per model, e.g.
+# GEMINI_FALLBACK_MODELS=gemini-2.5-flash,gemini-2.5-flash-lite
+FALLBACK_MODELS = [
+    m.strip()
+    for m in os.getenv("GEMINI_FALLBACK_MODELS", "").split(",")
+    if m.strip()
+]
 
 MAX_CONTEXT_CHARS = 18000
 
 NOT_AVAILABLE = (
     "The information is not available in the retrieved tender documents."
 )
+
 
 # Gemini client is initialized lazily so importing this module does not fail
 # when the API key is missing. Set GEMINI_API_KEY in the project .env file.
@@ -99,11 +111,35 @@ def _generate_model_text(prompt: str, system_instruction: str = "") -> str:
             + "\n\nUSER REQUEST:\n" + prompt
         )
 
+    # Quota exhausted (429) on one model -> try the backup models, if any.
+    models_to_try = [MODEL_NAME] + [m for m in FALLBACK_MODELS if m != MODEL_NAME]
+    last_quota_error = None
+    for model_name in models_to_try:
+        try:
+            return _generate_with_model(model_name, contents)
+        except Exception as exc:
+            if _is_quota_error(exc):
+                logger.warning("Gemini quota exhausted for model %s", model_name)
+                last_quota_error = exc
+                continue
+            raise
+    if last_quota_error is not None:
+        raise last_quota_error
+    return ""
+
+
+def _is_quota_error(exc: Exception) -> bool:
+    text = str(exc).lower()
+    return "429" in text or "resource_exhausted" in text or "quota" in text
+
+
+def _generate_with_model(model_name: str, contents: str) -> str:
+    """One model call with retries for temporary overloads (503)."""
     max_attempts = 3
     for attempt in range(max_attempts):
         try:
             response = _gemini_client.models.generate_content(
-                model=MODEL_NAME,
+                model=model_name,
                 contents=contents,
             )
             return str(response.text or "").strip()
@@ -296,65 +332,6 @@ def answer_from_local_memory(question: str, conversation_history: Optional[List[
                 name = name_match.group(1).strip().rstrip(".!? ")
                 if name:
                     return f"You previously told me that your name is {name}."
-
-    # Semantic-style personal fact recall across different word orders.
-    # Example: "My bottle color is purple" should answer both
-    # "What is my bottle color?" and "What is the color of my bottle?".
-    # This normalizes paraphrases in conversation memory; it does not change
-    # tender retrieval or allow unrelated general-knowledge answers.
-    attribute_aliases = {
-        "color": "color", "colour": "color", "size": "size",
-        "height": "height", "weight": "weight", "name": "name",
-        "brand": "brand", "model": "model", "type": "type",
-        "material": "material", "location": "location", "address": "address",
-        "price": "price", "age": "age",
-    }
-    attribute_pattern = "|".join(
-        re.escape(x) for x in sorted(attribute_aliases, key=len, reverse=True)
-    )
-    requested_object = ""
-    requested_attribute = ""
-    semantic_question_patterns = [
-        rf"^(?:what is|what's|tell me) the ({attribute_pattern}) of my (.+)$",
-        rf"^(?:what|which) ({attribute_pattern}) is my (.+)$",
-        rf"^(?:what is|what's|tell me) my (.+?)(?:'s|\s+)({attribute_pattern})$",
-    ]
-    for pattern_index, pattern in enumerate(semantic_question_patterns):
-        qm = re.match(pattern, q, re.I)
-        if not qm:
-            continue
-        if pattern_index in (0, 1):
-            requested_attribute = attribute_aliases.get(normalize(qm.group(1)), normalize(qm.group(1)))
-            requested_object = normalize(qm.group(2)).strip(" ?.!'")
-        else:
-            requested_object = normalize(qm.group(1)).strip(" ?.!'")
-            requested_attribute = attribute_aliases.get(normalize(qm.group(2)), normalize(qm.group(2)))
-        break
-
-    if requested_object and requested_attribute:
-        requested_object_tokens = set(_history_tokens(requested_object))
-        for fact in reversed(facts):
-            clean_fact = fact.strip().rstrip(".! ")
-            fact_patterns = [
-                r"^my\s+(.{2,100}?)\s+(?:is|are|=)\s+(.{1,200})$",
-                r"^(?:the\s+)?(color|colour|size|height|weight|brand|model|type|material|price)\s+of\s+my\s+(.{2,80}?)\s+(?:is|are|=)\s+(.{1,200})$",
-            ]
-            for fact_pattern_index, fact_pattern in enumerate(fact_patterns):
-                fm = re.match(fact_pattern, clean_fact, re.I)
-                if not fm:
-                    continue
-                if fact_pattern_index == 0:
-                    fact_key = normalize(fm.group(1))
-                    value = fm.group(2).strip().rstrip(".! ")
-                else:
-                    fact_key = normalize(f"{fm.group(2)} {fm.group(1)}")
-                    value = fm.group(3).strip().rstrip(".! ")
-                fact_key = fact_key.replace("colour", "color")
-                fact_tokens = set(_history_tokens(fact_key))
-                attribute_in_key = requested_attribute in fact_key.split()
-                object_matches = bool(requested_object_tokens) and requested_object_tokens.issubset(fact_tokens)
-                if attribute_in_key and object_matches and value:
-                    return f"You previously told me that your {requested_object} {requested_attribute} is {value}."
 
     # Generic personal fact recall: "My X is Y" -> "What is my X?".
     # Match the longest question key first so values are not confused with keys.
@@ -1310,123 +1287,98 @@ def extract_beneficiary(
 def answer_documents(
     results: List[Dict[str, Any]],
 ) -> Optional[str]:
-    """Return concise detailed document names and the original GeM checklist.
 
-    The structured field may be missing from a retrieved result even when its
-    row is present in the chunk text. Therefore, inspect both result metadata
-    and raw chunk text. Keep the source heading exactly as "Document required
-    from seller" for the generic checklist.
-    """
-    all_text_parts: List[str] = []
-    generic_items: List[str] = []
-    generic_conditions: List[str] = []
-    seen_generic = set()
+    for result in results:
 
-    def add_generic_value(value: str) -> None:
-        value = re.sub(r"\s+", " ", str(value or "")).strip(" |;\t\r\n")
+        field = normalize(
+            get_field(result)
+        )
+
+        if not (
+            "document required from seller" in field
+            or "documents required from seller" in field
+            or field.strip() in {"document required", "documents required"}
+        ):
+            continue
+
+        value = get_value(result)
+
         if not value:
-            return
-        pieces = re.split(
+            continue
+
+        parts = re.split(
             r"\*?\s*in case any bidder",
             value,
             maxsplit=1,
             flags=re.IGNORECASE,
         )
-        checklist_text = pieces[0]
-        if len(pieces) > 1:
-            condition = (
-                "In case any bidder is seeking exemption from Experience / "
-                "Turnover Criteria, supporting documents proving eligibility "
-                "for exemption must be uploaded for evaluation by the buyer."
+
+        checklist = parts[0].strip()
+
+        items = [
+            item.strip()
+            for item in checklist.split(",")
+            if item.strip()
+        ]
+
+        lines = [
+            "The documents required from the seller are:"
+        ]
+
+        for item in items:
+            lines.append(
+                f"- {item}"
             )
-            if condition.casefold() not in {x.casefold() for x in generic_conditions}:
-                generic_conditions.append(condition)
 
-        for item in checklist_text.split(","):
-            item = re.sub(r"\s+", " ", item).strip(" ;\t\r\n")
-            if item and item.casefold() not in seen_generic:
-                seen_generic.add(item.casefold())
-                generic_items.append(item)
+        if len(parts) > 1:
 
-    for result in results or []:
-        field = normalize(get_field(result))
-        value = str(get_value(result) or "").strip()
-        chunk = result.get("chunk") or {}
-        text = str(get_text(result) or chunk.get("text") or "").strip()
-        if text:
-            all_text_parts.append(text)
+            exemption = parts[1].strip()
 
-        is_generic_document_field = (
-            "document required from seller" in field
-            or "documents required from seller" in field
-            or field in {"document required", "documents required"}
+            lines.append("")
+            lines.append(
+                "Additional condition:"
+            )
+            lines.append(
+                "- In case any bidder "
+                + exemption
+            )
+
+        return "\n".join(lines)
+
+    # Raw text fallback.
+    for result in results:
+
+        text = get_text(result)
+
+        match = re.search(
+            r"Document(?:s)? required(?: from seller)?\s*\|\s*"
+            r"(.*?)(?:\s*\*In case any bidder|$)",
+            text,
+            flags=re.IGNORECASE,
         )
-        if value and is_generic_document_field:
-            add_generic_value(value)
 
-        # Fallback: some retriever results expose the original row only in
-        # chunk text, not in result.field/result.value. Parse that row too.
-        if text:
-            row_match = re.search(
-                r"(?:document\s+required\s+from\s+seller|documents\s+required\s+from\s+seller)\s*[|:]\s*([^\n\r]+)",
-                text,
-                flags=re.IGNORECASE,
-            )
-            if row_match:
-                add_generic_value(row_match.group(1))
+        if match:
 
-    raw_source = "\n".join(all_text_parts)
-    source = re.sub(r"\s+", " ", raw_source).strip()
+            value = match.group(1).strip()
 
-    # Extract concise document names from detailed ATC wording, not full policy
-    # paragraphs. Keep conditional language when it affects applicability.
-    patterns = [
-        (r"(?:undertaking\s*/\s*declaration|undertaking or declaration)[^.]{0,100}?clause\s*(?:no\.?\s*)?29\s+of\s+gem\s+gtc[^.]{0,160}?(?:annexure\s*[-–]?\s*d)?", "Undertaking/Declaration under Clause 29 of GeM GTC (Annexure-D)."),
-        (r"seller declaration stating that the offered product is manufactured by them", "Seller declaration confirming the offered product is manufactured by the bidder."),
-        (r"(?:declaration from the oem|oem declaration)[^.]{0,220}?make in india[^.]{0,100}", "Make in India declaration from the OEM, where applicable (sample format: Annexure-M)."),
-        (r"undertaking/declaration duly signed by the bidder[^.]{0,220}?mse benefits", "Signed MSE Benefits undertaking/declaration."),
-        (r"udyam registration certificate[^.]{0,120}(?:mse benefits|availing mse benefits|if applied)?", "Udyam Registration Certificate, if claiming MSE benefits."),
-        (r"mandate form[^.]{0,100}annexure\s*[-–]?\s*f", "Mandate Form and Annexure-F."),
-        (r"(?:declaration form for gst|gst declaration form)", "GST Declaration Form."),
-        (r"supporting documents[^.]{0,180}(?:exemption|relaxation)[^.]{0,120}(?:experience|turnover|criteria)?", "Supporting documents for any claimed experience/turnover exemption or relaxation, if applicable."),
-        (r"(?:certificate from the oem|oem certificate)[^.]{0,180}local content", "OEM certificate stating local-content percentage and value-addition locations, if claiming Make in India preference."),
-        (r"test certificate\s*\(\s*if applicable\s*\)", "Test certificate, if applicable."),
-        (r"e[- ]invoice\s*if applicable[^.;]{0,100}", "E-invoice, if applicable."),
-        (r"seller'?s? bank details", "Seller's bank details."),
-        (r"original invoice[^.;]{0,100}(?:bill to|shipped to)", 'Original invoice marked “Bill to” and “Shipped to” (after dispatch).'),
-    ]
+            items = [
+                x.strip()
+                for x in value.split(",")
+                if x.strip()
+            ]
 
-    extracted: List[str] = []
-    seen = set()
-    for pattern, label in patterns:
-        if re.search(pattern, source, flags=re.IGNORECASE):
-            key = normalize(label)
-            if key not in seen:
-                seen.add(key)
-                extracted.append(label)
+            lines = [
+                "The documents required from the seller are:"
+            ]
 
-    # Add the checklist under the exact source heading requested by the user.
-    for item in generic_items:
-        cleaned = re.sub(r"\s+", " ", item).strip()
-        if cleaned and normalize(cleaned) not in seen:
-            seen.add(normalize(cleaned))
-            # Checklist items are rendered separately below, not mixed into
-            # the detailed document-name list.
+            for item in items:
+                lines.append(
+                    f"- {item}"
+                )
 
-    if not extracted and not generic_items and not generic_conditions:
-        return None
+            return "\n".join(lines)
 
-    sections: List[str] = []
-    if extracted:
-        sections.append("Detailed documents identified in the tender:\n" + "\n".join(f"- {item}" for item in extracted))
-
-    if generic_items:
-        sections.append("Document required from seller:\n" + "\n".join(f"- {item}" for item in generic_items))
-
-    if generic_conditions:
-        sections.append("Conditions:\n" + "\n".join(f"- {item}" for item in generic_conditions))
-
-    return "\n\n".join(sections)
+    return None
 
 
 # ============================================================
@@ -3307,6 +3259,318 @@ def ensure_eligibility_evidence(
 # CONTEXT BUILDER
 # ============================================================
 
+# ============================================================
+# PAYMENT TERMS (read directly from the tender text; no LLM needed)
+# ============================================================
+
+_PAYMENT_LABELS = (
+    r"Payment\s+Timelines?|Payment\s+Terms?(?:\s+and\s+Conditions)?|"
+    r"Terms\s+of\s+Payment|Payment\s+Schedule|Payment\s+Conditions?|"
+    r"Mode\s+of\s+Payment"
+)
+
+
+def _looks_like_junk(value: str) -> bool:
+    """File names, page footers and other non-sentences are not payment terms."""
+    v = value.strip()
+    if re.search(r"\.(pdf|docx?|xlsx?|png|jpe?g)\s*$", v, flags=re.IGNORECASE):
+        return True
+    if len(v.split()) < 3:
+        return True
+    if not re.search(r"[A-Za-z]{3}", v):
+        return True
+    return False
+
+
+def answer_payment_terms(results: List[Dict[str, Any]]) -> Optional[str]:
+    """Fallback payment answer built directly from the tender text.
+
+    Used only when the LLM cannot answer. Returns a short bullet list with the
+    payment timeline and, if present, the preferred mode of payment (TReDS).
+    """
+    pattern = re.compile(
+        r"(?P<label>" + _PAYMENT_LABELS + r")\s*[|:]\s*(?P<value>[^\n]+)",
+        flags=re.IGNORECASE,
+    )
+
+    timelines: List[str] = []
+    seen = set()
+    treds_sentences: List[str] = []
+    seen_treds = set()
+
+    for result in results or []:
+        for text in (get_value(result), get_text(result)):
+            if not text:
+                continue
+
+            for match in pattern.finditer(text):
+                value = re.sub(r"\s+", " ", match.group("value")).strip(" |")
+                if _looks_like_junk(value):
+                    continue
+                key = normalize(value)
+                if key in seen:
+                    continue
+                seen.add(key)
+                timelines.append(value)
+
+            flat = re.sub(r"\s+", " ", text)
+            for sentence in re.split(r"(?<=[.;])\s+", flat):
+                if "treds" in sentence.lower() and len(sentence) > 25:
+                    key = normalize(sentence)
+                    if key not in seen_treds:
+                        seen_treds.add(key)
+                        treds_sentences.append(sentence.strip())
+
+    if not timelines and not treds_sentences:
+        return None
+
+    lines = []
+    for value in timelines[:2]:
+        lines.append(f"* **Payment Timelines:** {value}")
+    if treds_sentences:
+        lines.append("* **Preferred Mode of Payment:** " + " ".join(treds_sentences[:3]))
+    return "\n".join(lines)
+
+
+# ============================================================
+# PRE-BID MEETING (read directly from the tender text; no LLM needed)
+# ============================================================
+
+_PRE_BID_RE = r"pre[\s\-\u2010-\u2015_.]*bid"
+_PRE_BID_DATE_HEADER_RE = re.compile(
+    _PRE_BID_RE + r"\s*date\s*(?:and|&)?\s*time", flags=re.IGNORECASE
+)
+_PRE_BID_MEETING_RE = re.compile(
+    _PRE_BID_RE + r"\s*m\s*ee\s*t\s*ing", flags=re.IGNORECASE
+)
+_PRE_BID_DATETIME_RE = re.compile(
+    r"\b\d{1,2}[-/]\d{1,2}[-/]\d{4}(?:\s+\d{1,2}:\d{2}(?::\d{2})?)?"
+)
+
+
+def _prebid_venue_after(text: str, position: int) -> Optional[str]:
+    """Venue cell that follows the date/time cell, e.g. '| INHS JEEVANTI'."""
+    rest = text[position:position + 250]
+    match = re.match(r"[\s|:\-]*([^|\n]{2,120})", rest)
+    if not match:
+        return None
+    venue = re.sub(r"\s+", " ", match.group(1)).strip(" |:-")
+    lowered = venue.lower()
+    if (
+        len(venue) < 2
+        or "venue" in lowered
+        or re.search(_PRE_BID_RE, venue, flags=re.IGNORECASE)
+        or not re.search(r"[A-Za-z]{2}", venue)
+        or _PRE_BID_DATETIME_RE.search(venue)
+    ):
+        return None
+    return venue
+
+
+# A table "values row": starts with a date(-time) cell followed by another cell,
+# e.g. "07-11-2026 11:00:00 | INHS JEEVANTI".
+_PRE_BID_VALUES_ROW_RE = re.compile(
+    r"^[ \t|]*(?P<dt>\d{1,2}[-/]\d{1,2}[-/]\d{4}(?:\s+\d{1,2}:\d{2}(?::\d{2})?)?)"
+    r"[ \t]*\|[ \t]*(?P<venue>[^|\n]{2,120})",
+    flags=re.MULTILINE,
+)
+_PRE_BID_VENUE_ROW_RE = re.compile(
+    _PRE_BID_RE + r"[ \t]*venue[^|:\n]{0,40}[|:][ \t]*(?P<venue>[^|\n]{2,120})",
+    flags=re.IGNORECASE,
+)
+
+
+def _result_texts(result: Dict[str, Any]) -> List[str]:
+    """All text of a result: chunk text, value and any structured fields."""
+    texts = []
+    for source in (get_text(result), get_value(result)):
+        if source:
+            texts.append(source)
+
+    chunk = get_chunk(result)
+    structured = chunk.get("structured_fields") if isinstance(chunk, dict) else None
+    if isinstance(structured, list):
+        rows = []
+        for item in structured:
+            if isinstance(item, dict) and item.get("field"):
+                rows.append(f"{item.get('field')} | {item.get('value', '')}")
+        if rows:
+            texts.append("\n".join(rows))
+    return texts
+
+
+def _clean_venue(venue: str) -> Optional[str]:
+    venue = re.sub(r"\s+", " ", venue or "").strip(" |:-")
+    lowered = venue.lower()
+    if (
+        len(venue) < 2
+        or "venue" in lowered
+        or re.search(_PRE_BID_RE, venue, flags=re.IGNORECASE)
+        or not re.search(r"[A-Za-z]{2}", venue)
+        or _PRE_BID_DATETIME_RE.search(venue)
+    ):
+        return None
+    return venue
+
+
+def _prebid_date_and_venue(results: List[Dict[str, Any]]):
+    """Find the pre-bid date/time and venue (header row + values row)."""
+    texts: List[str] = []
+    value_chunks: List[str] = []
+    for result in results or []:
+        for source in _result_texts(result):
+            if source not in texts:
+                texts.append(source)
+                if result.get("pre_bid_value_chunk"):
+                    value_chunks.append(source)
+
+    date_time = None
+    venue = None
+
+    # 1) Header and values in the same chunk (or an inline "label | date" row).
+    for text in texts:
+        header = _PRE_BID_DATE_HEADER_RE.search(text)
+        if not header:
+            continue
+        date_match = _PRE_BID_DATETIME_RE.search(text[header.end():header.end() + 1500])
+        if date_match:
+            end = header.end() + date_match.end()
+            date_time = re.sub(r"\s+", " ", date_match.group(0)).strip()
+            venue = _prebid_venue_after(text, end)
+            break
+
+    # 2) Values row in the chunk(s) that follow the header chunk.
+    if not date_time:
+        for text in value_chunks:
+            row = _PRE_BID_VALUES_ROW_RE.search(text)
+            if row:
+                date_time = re.sub(r"\s+", " ", row.group("dt")).strip()
+                venue = _clean_venue(row.group("venue"))
+                break
+        if not date_time:
+            for text in value_chunks:
+                date_match = _PRE_BID_DATETIME_RE.search(text[:1500])
+                if date_match:
+                    date_time = re.sub(r"\s+", " ", date_match.group(0)).strip()
+                    venue = _prebid_venue_after(text, date_match.end())
+                    break
+
+    # 3) A values row anywhere, but only when the pre-bid header was seen.
+    if not date_time and any(_PRE_BID_DATE_HEADER_RE.search(t) for t in texts):
+        for text in texts:
+            row = _PRE_BID_VALUES_ROW_RE.search(text)
+            if row:
+                date_time = re.sub(r"\s+", " ", row.group("dt")).strip()
+                venue = _clean_venue(row.group("venue"))
+                break
+
+    # 4) An explicit "Pre-Bid Venue | ..." row.
+    if not venue:
+        for text in texts:
+            match = _PRE_BID_VENUE_ROW_RE.search(text)
+            if match:
+                venue = _clean_venue(match.group("venue"))
+                if venue:
+                    break
+
+    return date_time, venue
+
+
+def _prebid_clause(results: List[Dict[str, Any]]) -> Optional[str]:
+    """The tender's own text about the pre-bid meeting (case-insensitive)."""
+    best = None
+    seen = set()
+
+    for result in results or []:
+        for source in (get_text(result), get_value(result)):
+            if not source or source in seen:
+                continue
+            seen.add(source)
+
+            first = _PRE_BID_MEETING_RE.search(source)
+            if not first:
+                continue
+
+            # Start of the sentence that contains the first mention.
+            before = source[:first.start()]
+            start = max(before.rfind(". "), before.rfind("\n"), before.rfind("|")) + 1
+            if start and before[start - 1:start] == ".":
+                start += 1
+
+            # End: the sentence after the last mention within the next 800 chars.
+            window = source[first.start():first.start() + 800]
+            mentions = list(_PRE_BID_MEETING_RE.finditer(window))
+            last_end = first.start() + mentions[-1].end()
+            tail = source[last_end:last_end + 200]
+            stop = re.search(r"[.\n|]", tail)
+            end = last_end + (stop.end() if stop and tail[stop.start()] == "." else (stop.start() if stop else len(tail)))
+
+            clause = re.sub(r"\s+", " ", source[start:end]).strip(" |")
+            if len(clause) < 40 or not re.search(r"[A-Za-z]{4}", clause):
+                continue
+            if best is None or len(clause) > len(best):
+                best = clause[:900]
+
+    return best
+
+
+def _prebid_date_and_venue_loose(results: List[Dict[str, Any]]):
+    """Looser fallback: 'Pre-Bid ... <date>' / 'Pre-Bid Venue: <text>' anywhere."""
+    date_time = None
+    venue = None
+    for result in results or []:
+        for text in _result_texts(result):
+            if not date_time:
+                m = re.search(
+                    _PRE_BID_RE + r"[^\n]{0,80}?(?:date|time|on)?[^\n]{0,120}?"
+                    r"(?P<dt>\d{1,2}[-/.]\d{1,2}[-/.]\d{4}(?:\s+\d{1,2}:\d{2}(?::\d{2})?\s*(?:AM|PM)?)?)",
+                    text, flags=re.IGNORECASE,
+                )
+                if m:
+                    date_time = re.sub(r"\s+", " ", m.group("dt")).strip()
+            if not venue:
+                m = re.search(
+                    _PRE_BID_RE + r"[\s\-_.]*(?:meeting\s*)?venue[^|:\n]{0,40}[|:\-][ \t]*(?P<v>[^|\n]{2,150})",
+                    text, flags=re.IGNORECASE,
+                )
+                if m:
+                    venue = _clean_venue(m.group("v"))
+        if date_time and venue:
+            break
+    return date_time, venue
+
+
+def answer_prebid_meeting(results: List[Dict[str, Any]]) -> Optional[str]:
+    """Pre-bid meeting answer read directly from the tender text.
+
+    Combines (1) the pre-bid date/time and venue table and (2) the tender's
+    own clause about the meeting. Case-insensitive; tolerant to OCR splits
+    such as 'MEE TING'. Returns None when nothing is found.
+    """
+    date_time, venue = _prebid_date_and_venue(results)
+    for _res in results or []:
+        _pre = _res.get("pre_bid_details") if isinstance(_res, dict) else None
+        if _pre:
+            date_time = date_time or _pre.get("date_time")
+            venue = venue or _pre.get("venue")
+            break
+    if not date_time or not venue:
+        fb_dt, fb_venue = _prebid_date_and_venue_loose(results)
+        date_time = date_time or fb_dt
+        venue = venue or fb_venue
+    clause = _prebid_clause(results)
+
+    lines = []
+    if date_time:
+        lines.append(f"* **Pre-Bid Date and Time:** {date_time}")
+    if venue:
+        lines.append(f"* **Pre-Bid Venue:** {venue}")
+    if clause:
+        lines.append(f"* **Pre-Bid Meeting:** {clause}")
+
+    return "\n".join(lines) if lines else None
+
+
 def build_context(
     results: List[Dict[str, Any]],
 ) -> str:
@@ -3558,7 +3822,7 @@ Answer the question using ONLY the tender context.
         logger.info("LLM answer generation completed successfully")
         return answer
 
-    except Exception:
+    except Exception as exc:
         # Keep the traceback in the application log without printing it to stdout.
         logger.exception("LLM answer generation failed")
         return NOT_AVAILABLE
@@ -3646,6 +3910,7 @@ def is_tender_related_question(question: str) -> bool:
         "tender", "bid", "bidder", "seller", "buyer", "gem/",
         "eligibility", "qualification", "turnover", "experience",
         "emd", "earnest money", "warranty", "delivery", "payment",
+        "pre bid", "pre-bid", "prebid",
         "inspection", "certificate", "certification", "documents required",
         "documents to upload", "purchase preference", "local supplier",
         "reverse auction", "bid opening", "bid end", "closing date",
@@ -3747,6 +4012,67 @@ def answer_question(
             ),
             "results": [],
             "sources": [],
+        }
+
+    # ========================================================
+    # IMPORTANT DATES: retrieve each date independently so a single
+    # semantic-search result cannot hide the other structured date fields.
+    # ========================================================
+
+    if question_type == "important_dates":
+        date_requests = [
+            ("Start date", "What is the start date of this tender?", "start_date"),
+            ("End date", "What is the bid closing date?", "bid_end"),
+            ("Bid opening date", "What is the bid opening date?", "bid_opening"),
+        ]
+        date_lines = []
+        combined_date_results = []
+
+        for label, date_question, date_type in date_requests:
+            try:
+                date_results = retrieve(
+                    date_question,
+                    selected_bid_number=bid_number,
+                )
+                if not isinstance(date_results, list):
+                    date_results = []
+                date_results = filter_results_by_bid(date_results, bid_number)
+                combined_date_results.extend(date_results)
+                date_answer = answer_exact(date_results, date_type) if date_results else None
+                if date_answer:
+                    # Keep each item concise and remove the repeated sentence framing.
+                    value = date_answer.strip()
+                    value = re.sub(r"^The tender document date is\s*", "", value, flags=re.I)
+                    value = re.sub(r"^The bid end date/time is\s*", "", value, flags=re.I)
+                    value = re.sub(r"^The bid opening date/time is\s*", "", value, flags=re.I)
+                    value = value.rstrip(".")
+                    date_lines.append(f"- **{label}:** {value}")
+                else:
+                    date_lines.append(f"- **{label}:** {NOT_AVAILABLE}")
+            except Exception:
+                logger.exception("Could not retrieve %s for important-dates response", label)
+                date_lines.append(f"- **{label}:** {NOT_AVAILABLE}")
+
+        # Deduplicate sources while retaining retrieval order.
+        unique_results = []
+        seen_chunk_ids = set()
+        for result in combined_date_results:
+            chunk_id = get_chunk_id(result)
+            if chunk_id and chunk_id in seen_chunk_ids:
+                continue
+            if chunk_id:
+                seen_chunk_ids.add(chunk_id)
+            unique_results.append(result)
+
+        return {
+            "success": any(NOT_AVAILABLE not in line for line in date_lines),
+            "requires_bid_number": False,
+            "query": question,
+            "query_type": "important_dates",
+            "bid_number": bid_number,
+            "answer": "**Important dates**\n" + "\n".join(date_lines),
+            "results": unique_results,
+            "sources": format_sources(unique_results),
         }
 
     # ========================================================
@@ -4202,6 +4528,41 @@ def answer_question(
                     results
                 ),
             }
+
+    # ========================================================
+    # PAYMENT TERMS: the LLM writes the answer (best quality); if it is
+    # unavailable (quota, error) the details are read from the tender text.
+    # PRE-BID MEETING: read directly from the tender text first, LLM second.
+    # ========================================================
+
+    if question_type in ("payment", "pre_bid"):
+        final_answer = None
+
+        # Pre-bid details are tables/clauses that can be read exactly, so they
+        # are extracted directly first (no LLM quota needed).
+        if question_type == "pre_bid":
+            final_answer = answer_prebid_meeting(results)
+
+        if not final_answer:
+            llm_answer = generate_answer(question, build_context(results))
+
+            if llm_answer and NOT_AVAILABLE.lower() not in llm_answer.lower():
+                final_answer = llm_answer
+            elif question_type == "payment":
+                final_answer = answer_payment_terms(results) or NOT_AVAILABLE
+            else:
+                final_answer = NOT_AVAILABLE
+
+        return {
+            "success": True,
+            "requires_bid_number": False,
+            "query": question,
+            "query_type": question_type,
+            "bid_number": bid_number,
+            "answer": clean_answer(final_answer),
+            "results": results,
+            "sources": format_sources(results),
+        }
 
     # ========================================================
     # GENERIC RAG

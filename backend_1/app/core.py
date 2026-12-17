@@ -149,6 +149,8 @@ def init_notification_db():
         )
     """)
 
+    
+
     cursor.execute("""
         CREATE TABLE IF NOT EXISTS notifications (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -159,6 +161,19 @@ def init_notification_db():
             created_at TEXT NOT NULL,
             is_read INTEGER DEFAULT 0,
             UNIQUE(user_id, tender_id, notification_type)
+        )
+    """)
+
+    # Extra e-mail recipients added by registered users. They receive the
+    # same bid-closing reminder e-mails as registered users.
+    cursor.execute("""
+        CREATE TABLE IF NOT EXISTS notification_recipients (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            added_by_user_id INTEGER NOT NULL,
+            name TEXT,
+            email TEXT NOT NULL,
+            created_at TEXT NOT NULL,
+            UNIQUE(added_by_user_id, email)
         )
     """)
 
@@ -356,6 +371,91 @@ def get_unread_notification_count(user_id):
     conn.close()
 
     return count
+
+# ------------------------------------------------------------
+# Extra notification recipients (e-mail only)
+# ------------------------------------------------------------
+
+def list_notification_recipients(user_id):
+    """Return the recipients added by this user, newest first."""
+    conn = sqlite3.connect(AUTH_DB)
+    conn.row_factory = sqlite3.Row
+    try:
+        rows = conn.execute("""
+            SELECT id, name, email, created_at
+            FROM notification_recipients
+            WHERE added_by_user_id = ?
+            ORDER BY id DESC
+        """, (user_id,)).fetchall()
+        return [dict(row) for row in rows]
+    finally:
+        conn.close()
+
+def add_notification_recipient(user_id, name, email):
+    """Add a reminder recipient. Returns (ok, message, recipient_or_None)."""
+    email = (email or "").strip().lower()
+    name = (name or "").strip()
+
+    if not email:
+        return False, "Recipient email is required.", None
+
+    conn = sqlite3.connect(AUTH_DB)
+    try:
+        # Check 1: the email must not belong to a registered user
+        # (registered users already receive reminders).
+        registered = conn.execute("""
+            SELECT 1 FROM users
+            WHERE LOWER(TRIM(email)) = ?
+            LIMIT 1
+        """, (email,)).fetchone()
+        if registered:
+            return False, (
+                "This email belongs to a registered user, "
+                "who already receives reminders."
+            ), None
+
+        # Check 2: the email must not already exist as a recipient
+        # (added by this user or by any other user).
+        existing = conn.execute("""
+            SELECT 1 FROM notification_recipients
+            WHERE LOWER(TRIM(email)) = ?
+            LIMIT 1
+        """, (email,)).fetchone()
+        if existing:
+            return False, "This email address is already added as a recipient.", None
+
+        cursor = conn.execute("""
+            INSERT INTO notification_recipients
+                (added_by_user_id, name, email, created_at)
+            VALUES (?, ?, ?, ?)
+        """, (
+            user_id, name, email,
+            datetime.now().isoformat(timespec="seconds"),
+        ))
+        conn.commit()
+        logger.info("Notification recipient added by user_id=%s", user_id)
+        return True, "Recipient added successfully.", {
+            "id": cursor.lastrowid,
+            "name": name,
+            "email": email,
+        }
+    except sqlite3.IntegrityError:
+        return False, "This email address is already added as a recipient.", None
+    finally:
+        conn.close()
+
+def delete_notification_recipient(user_id, recipient_id):
+    """Delete one recipient, only if it was added by this user."""
+    conn = sqlite3.connect(AUTH_DB)
+    try:
+        cursor = conn.execute("""
+            DELETE FROM notification_recipients
+            WHERE id = ? AND added_by_user_id = ?
+        """, (recipient_id, user_id))
+        conn.commit()
+        return cursor.rowcount > 0
+    finally:
+        conn.close()
 
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
@@ -726,19 +826,36 @@ PIPELINE_SCRIPTS = {
     "embeddings": PROJECT_ROOT / "src" / "embeddings" / "generate_embeddings.py",
 }
 
+
 def run_pipeline_command(command, stage_name):
-    """Run one pipeline stage and raise a useful error if it fails."""
+    """Run one pipeline stage with a maximum execution time."""
     logger.info("Starting pipeline stage: %s", stage_name)
+
     print(f"CORE TRACE: Stage START: {stage_name}", flush=True)
     print(f"CORE TRACE: Command: {command}", flush=True)
-    result = subprocess.run(
-        command,
-        cwd=str(PROJECT_ROOT),
-        text=True,
-        capture_output=True,
-        encoding="utf-8",
-        errors="replace",
-    )
+
+    try:
+        result = subprocess.run(
+            command,
+            cwd=str(PROJECT_ROOT),
+            text=True,
+            capture_output=True,
+            encoding="utf-8",
+            errors="replace",
+            timeout=1500,  # 25 minutes
+        )
+
+    except subprocess.TimeoutExpired:
+        error_message = (
+            f"{stage_name} exceeded the 25-minute processing limit. "
+            "The subprocess was terminated."
+        )
+
+        logger.error(error_message)
+        print(f"CORE TRACE: TIMEOUT: {error_message}", flush=True)
+
+        raise RuntimeError(error_message)
+
     print(
         f"CORE TRACE: Stage PROCESS RETURNED: {stage_name}; "
         f"exit_code={result.returncode}; "
@@ -746,37 +863,43 @@ def run_pipeline_command(command, stage_name):
         f"stderr_chars={len(result.stderr or '')}",
         flush=True,
     )
+
     if result.stdout:
-        print(f"CORE TRACE: {stage_name} STDOUT (last 4000 chars):\n{result.stdout[-4000:]}", flush=True)
+        print(
+            f"CORE TRACE: {stage_name} STDOUT (last 4000 chars):\n"
+            f"{result.stdout[-4000:]}",
+            flush=True,
+        )
+
     if result.stderr:
-        print(f"CORE TRACE: {stage_name} STDERR (last 4000 chars):\n{result.stderr[-4000:]}", flush=True)
+        print(
+            f"CORE TRACE: {stage_name} STDERR (last 4000 chars):\n"
+            f"{result.stderr[-4000:]}",
+            flush=True,
+        )
 
     if result.returncode != 0:
         detail = (result.stderr or result.stdout or "No output").strip()
-        logger.error("Pipeline stage %s failed with exit code %s", stage_name, result.returncode)
+
+        logger.error(
+            "Pipeline stage %s failed with exit code %s",
+            stage_name,
+            result.returncode,
+        )
+
         raise RuntimeError(
             f"{stage_name} failed.\n\n{detail[-6000:]}"
         )
 
     logger.info("Pipeline stage completed: %s", stage_name)
-    print(f"CORE TRACE: Stage COMPLETE: {stage_name}", flush=True)
+
+    print(
+        f"CORE TRACE: Stage COMPLETE: {stage_name}",
+        flush=True,
+    )
+
     return result.stdout
 
-def normalize_lookup(value):
-    return re.sub(r"[^a-z0-9]+", " ", str(value or "").lower()).strip()
-
-def read_chunks_file(path):
-    with open(path, "r", encoding="utf-8") as f:
-        data = json.load(f)
-
-    if isinstance(data, dict):
-        chunks = data.get("chunks", [])
-    elif isinstance(data, list):
-        chunks = data
-    else:
-        chunks = []
-
-    return chunks if isinstance(chunks, list) else []
 
 def get_structured_value(chunk, wanted_fields):
     """Get a value from a chunk's structured_fields."""
@@ -1177,6 +1300,26 @@ def commit_chroma_artifacts(staging_dir, new_chunks, new_mapping, new_embeddings
         raise
 
     return backup_dir, len(combined_chunks), collection.count()
+
+
+
+def read_chunks_file(path):
+    with open(path, "r", encoding="utf-8") as f:
+        data = json.load(f)
+
+    if isinstance(data, dict):
+        chunks = data.get("chunks", [])
+    elif isinstance(data, list):
+        chunks = data
+    else:
+        chunks = []
+
+    return chunks if isinstance(chunks, list) else []
+
+
+def normalize_lookup(value):
+    return re.sub(r"[^a-z0-9]+", " ", str(value or "").lower()).strip()
+
 
 def process_uploaded_tender(pdf_path):
     """
